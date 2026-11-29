@@ -3212,39 +3212,39 @@ if (!function_exists('get_welcome_popup_deals')) {
                 'unit' => '%OFF',
                 'condition' => 'No Min. Buy',
                 'title' => 'Product Coupon',
-                'cap' => 'Capped at RM16.35',
+                'cap' => 'Capped at ৳300',
                 'timer' => 'Time-limited',
                 'code' => 'NEW29',
                 'rate' => 0.29,
-                'max_discount' => 16.35
+                'max_discount' => 300
             ],
             [
                 'id' => 'deal2',
                 'tag' => 'New User',
                 'discount' => '36',
                 'unit' => '%OFF',
-                'condition' => 'Orders RM27.39+',
+                'condition' => 'Orders ৳1,000+',
                 'title' => 'Product Coupon',
-                'cap' => 'Capped at RM26.57',
+                'cap' => 'Capped at ৳500',
                 'timer' => 'Time-limited',
                 'code' => 'NEW36',
                 'rate' => 0.36,
-                'min_spend' => 27.39,
-                'max_discount' => 26.57
+                'min_spend' => 1000,
+                'max_discount' => 500
             ],
             [
                 'id' => 'deal3',
                 'tag' => 'New User',
                 'discount' => '38',
                 'unit' => '%OFF',
-                'condition' => 'Orders RM35.00+',
+                'condition' => 'Orders ৳1,500+',
                 'title' => 'Product Coupon',
-                'cap' => 'Capped at RM34.75',
+                'cap' => 'Capped at ৳800',
                 'timer' => 'Time-limited',
                 'code' => 'NEW38',
                 'rate' => 0.38,
-                'min_spend' => 35.00,
-                'max_discount' => 34.75
+                'min_spend' => 1500,
+                'max_discount' => 800
             ],
         ];
     }

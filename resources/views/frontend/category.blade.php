@@ -92,13 +92,13 @@
                         <input type="radio" name="priceRange" value="all" checked onchange="filterPriceRange('all')"> All Prices
                     </label>
                     <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-                        <input type="radio" name="priceRange" value="25" onchange="filterPriceRange(25)"> Under RM 25.00
+                        <input type="radio" name="priceRange" value="500" onchange="filterPriceRange(500)"> Under ৳ 500
                     </label>
                     <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-                        <input type="radio" name="priceRange" value="50" onchange="filterPriceRange(50)"> Under RM 50.00
+                        <input type="radio" name="priceRange" value="1000" onchange="filterPriceRange(1000)"> Under ৳ 1,000
                     </label>
                     <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-                        <input type="radio" name="priceRange" value="100" onchange="filterPriceRange(100)"> Under RM 100.00
+                        <input type="radio" name="priceRange" value="2500" onchange="filterPriceRange(2500)"> Under ৳ 2,500
                     </label>
                 </div>
             </div>
@@ -210,11 +210,11 @@
 
                                 <div class="product-pricing" style="display: flex; align-items: baseline; gap: 6px; margin-bottom: 4px;">
                                     <span class="current-price is-sale-price" style="font-size: 15px; font-weight: 800; color: #FA2C19;">
-                                        RM {{ number_format($prod['price'], 2) }}
+                                        ৳ {{ number_format($prod['price'], 2) }}
                                     </span>
                                     @if(isset($prod['original_price']) && $prod['original_price'] > $prod['price'])
                                         <span class="original-price" style="font-size: 11px; color: #999; text-decoration: line-through;">
-                                            RM {{ number_format($prod['original_price'], 2) }}
+                                            ৳ {{ number_format($prod['original_price'], 2) }}
                                         </span>
                                     @endif
                                 </div>
@@ -311,7 +311,7 @@
             chip.innerText = 'All Prices';
             cards.forEach(card => card.style.display = 'flex');
         } else {
-            chip.innerText = 'Under RM ' + maxPrice;
+            chip.innerText = 'Under ৳ ' + maxPrice;
             cards.forEach(card => {
                 const price = parseFloat(card.dataset.price || '0');
                 if (price <= parseFloat(maxPrice)) {

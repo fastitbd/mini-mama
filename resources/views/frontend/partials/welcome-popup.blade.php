@@ -105,7 +105,7 @@
                         <!-- Right Coupon Details Section -->
                         <div class="shein-ticket-right">
                             <div class="shein-ticket-title">{{ $deal['title'] ?? 'Product Coupon' }}</div>
-                            <div class="shein-ticket-cap">{{ $deal['cap'] ?? 'Capped at RM16.35' }}</div>
+                            <div class="shein-ticket-cap">{{ $deal['cap'] ?? 'Capped at ৳300' }}</div>
                             <div class="shein-ticket-timer">
                                 <span>{{ $deal['timer'] ?? 'Time-limited' }}</span>
                                 <i class="fa-solid fa-chevron-down" style="font-size: 10px; color: #999;"></i>

@@ -208,10 +208,10 @@
                             </div>
                             <div style="margin-top: 6px;">
                                 <div style="color: #FA2C19; font-size: 15px; font-weight: 800; line-height: 1.1;">
-                                    <span style="font-size: 10px; font-weight: 700; margin-right: 1px;">RM</span>{{ number_format($sd->selling_price, 2) }}
+                                    <span style="font-size: 12px; font-weight: 800; margin-right: 1px;">৳</span>{{ number_format($sd->selling_price, 2) }}
                                 </div>
                                 <div style="color: #767676; font-size: 10px; text-decoration: line-through;">
-                                    RM {{ number_format($sd->dis_selling_price ?: $sd->selling_price * 1.4, 2) }}
+                                    ৳ {{ number_format($sd->dis_selling_price ?: $sd->selling_price * 1.4, 2) }}
                                 </div>
                             </div>
                         </div>
@@ -238,7 +238,7 @@
                             </div>
                             <div style="margin-top: 6px;">
                                 <div style="color: #FA2C19; font-size: 15px; font-weight: 800; line-height: 1.1;">
-                                    <span style="font-size: 10px; font-weight: 700; margin-right: 1px;">RM</span>{{ number_format($tr->selling_price, 2) }}
+                                    <span style="font-size: 12px; font-weight: 800; margin-right: 1px;">৳</span>{{ number_format($tr->selling_price, 2) }}
                                 </div>
                                 <div style="color: #7952b3; font-size: 10px; font-weight: 700; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                                     {{ $tr->badge ?: '#SummerVibes' }}
@@ -288,7 +288,7 @@
                         </a>
                         <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 4px;">
                             <span style="font-size: 14px; font-weight: 800; color: #111;">
-                                <span style="font-size: 10px;">RM</span>{{ number_format($item->selling_price, 2) }}
+                                <span style="font-size: 12px;">৳</span>{{ number_format($item->selling_price, 2) }}
                             </span>
                             <button type="button" onclick="addToBag({{ json_encode($cItem) }})" style="width: 26px; height: 26px; border-radius: 50%; border: 1.2px solid #222; background: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer;" title="Add to Bag">
                                 <i class="fa-solid fa-plus" style="font-size: 11px;"></i>
@@ -343,7 +343,7 @@
                         </div>
                         <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 4px;">
                             <span style="font-size: 14px; font-weight: 800; color: #FA2C19;">
-                                <span style="font-size: 10px;">RM</span>{{ number_format($bItem->selling_price, 2) }}
+                                <span style="font-size: 12px;">৳</span>{{ number_format($bItem->selling_price, 2) }}
                             </span>
                             <button type="button" onclick="addToBag({{ json_encode($cItem) }})" style="width: 26px; height: 26px; border-radius: 50%; border: 1.2px solid #222; background: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer;" title="Add to Bag">
                                 <i class="fa-solid fa-bag-shopping" style="font-size: 11px;"></i>
@@ -420,7 +420,7 @@
 
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 3px;">
                         <div style="font-size: 14.5px; font-weight: 800; color: {{ $isSale ? '#FA2C19' : '#111111' }}; line-height: 1.1;">
-                            <span style="font-size: 10px; font-weight: 700; margin-right: 1px;">RM</span>{{ number_format($prod->selling_price, 2) }}
+                            <span style="font-size: 12px; font-weight: 800; margin-right: 1px;">৳</span>{{ number_format($prod->selling_price, 2) }}
                         </div>
 
                         <button type="button" class="shein-circle-cart-btn" onclick="event.stopPropagation(); addToBag({{ json_encode($cartItem) }})" style="width: 26px; height: 26px; border-radius: 50%; border: 1.2px solid #222222; background: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; transition: all 0.2s ease; flex-shrink: 0;" title="{{ __('Add to Bag') }}">
@@ -439,69 +439,6 @@
             <a href="{{ route('frontend.category', 'all') }}" class="btn-shein-outline" style="display: inline-block; width: auto; padding: 12px 48px; font-weight: 800; font-size: 13px; border-radius: 2px;">
                 EXPLORE ALL STYLES →
             </a>
-        </div>
-    </section>
-
-    <!-- ========================================================
-         8. GIFT IDEAS & RECOMMENDED PRODUCTS
-         ======================================================== -->
-    <section style="background: #fafafa; padding: 36px 0; margin-top: 36px; border-top: 1px solid #eee; border-bottom: 1px solid #eee;">
-        <div class="shein-wrap" style="max-width: 1440px; margin: 0 auto; padding: 0 16px;">
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
-                <div>
-                    <h2 style="font-size: 20px; font-weight: 900; text-transform: uppercase; color: #111111; letter-spacing: 0.5px; margin: 0; display: flex; align-items: center; gap: 8px;">
-                        <span>🎁</span> Gift Ideas & Recommended For You
-                    </h2>
-                    <p style="font-size: 12px; color: #767676; margin: 2px 0 0;">Curated picks for every budget, season & celebration</p>
-                </div>
-                <div style="display: flex; gap: 8px;">
-                    <span style="font-size: 11px; font-weight: 700; background: #fff; padding: 4px 10px; border-radius: 12px; border: 1px solid #ddd; cursor: pointer;">Under RM50</span>
-                    <span style="font-size: 11px; font-weight: 700; background: #fff; padding: 4px 10px; border-radius: 12px; border: 1px solid #ddd; cursor: pointer;">Under RM100</span>
-                    <span style="font-size: 11px; font-weight: 700; background: #000; color: #fff; padding: 4px 10px; border-radius: 12px; cursor: pointer;">Luxury Picks</span>
-                </div>
-            </div>
-
-            <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px;" class="gift-grid">
-                @php
-                    $giftProducts = $dbProducts->slice(5, 4);
-                    if ($giftProducts->count() < 4) $giftProducts = $dbProducts->take(4);
-                @endphp
-                @foreach($giftProducts as $gIdx => $gItem)
-                    @php
-                        $cItem = [
-                            'id' => $gItem->id,
-                            'name' => $gItem->name,
-                            'price' => (float)$gItem->selling_price,
-                            'image' => $gItem->image_url,
-                        ];
-                    @endphp
-                    <div style="background: #ffffff; border-radius: 6px; padding: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); display: flex; flex-direction: column;">
-                        <div style="position: relative; width: 100%; aspect-ratio: 3/4; border-radius: 4px; overflow: hidden; background: #f6f6f6; cursor: pointer;" onclick="window.location='{{ route('frontend.product', $gItem->id) }}'">
-                            <img src="{{ $gItem->image_url }}" alt="{{ $gItem->name }}" loading="lazy" style="width: 100%; height: 100%; object-fit: cover;">
-                            <span style="position: absolute; top: 8px; left: 8px; background: #FA2C19; color: #fff; font-size: 9px; font-weight: 800; padding: 2px 7px; border-radius: 2px;">
-                                🎁 GIFT PICK
-                            </span>
-                        </div>
-                        <div style="margin-top: 10px; flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
-                            <div>
-                                <a href="{{ route('frontend.product', $gItem->id) }}" style="font-size: 12px; font-weight: 600; color: #222; text-decoration: none; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.35;">
-                                    {{ $gItem->name }}
-                                </a>
-                            </div>
-                            <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 8px;">
-                                <div>
-                                    <div style="font-size: 15px; font-weight: 900; color: #111;">
-                                        <span style="font-size: 11px;">RM</span>{{ number_format($gItem->selling_price, 2) }}
-                                    </div>
-                                </div>
-                                <button type="button" onclick="addToBag({{ json_encode($cItem) }})" style="background: #000; color: #fff; font-size: 11px; font-weight: 800; padding: 6px 12px; border-radius: 3px; cursor: pointer; text-transform: uppercase;">
-                                    Add to Bag
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
         </div>
     </section>
 
@@ -629,7 +566,7 @@
                         'url' => route('frontend.blog')
                     ],
                     [
-                        'title' => 'The Ultimate Gift Guide: Fashion Finds Under RM100',
+                        'title' => 'The Ultimate Gift Guide: Fashion Finds Under ৳1,000',
                         'desc' => 'Stuck on gift ideas? Check out our budget-friendly yet chic fashion gift recommendations.',
                         'tag' => 'GIFT GUIDE',
                         'date' => 'Oct 2026',

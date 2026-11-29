@@ -66,8 +66,8 @@
                     <div class="product-brand">SHEGLAM</div>
                     <a href="{{ url('/product/101') }}" class="product-title">SHEGLAM Bold Booster Lip Plumper Lip Combo Makeup</a>
                     <div class="product-pricing">
-                        <span class="current-price is-sale-price">RM 21.00</span>
-                        <span class="original-price">RM 32.00</span>
+                        <span class="current-price is-sale-price">৳ 550.00</span>
+                        <span class="original-price">৳ 850.00</span>
                     </div>
                 </div>
             </div>
@@ -87,8 +87,8 @@
                     <div class="product-brand">DAZY</div>
                     <a href="{{ url('/product/102') }}" class="product-title">Siren Gaze Women Polka Dot Puff Sleeve French Blouse</a>
                     <div class="product-pricing">
-                        <span class="current-price is-sale-price">RM 37.00</span>
-                        <span class="original-price">RM 74.00</span>
+                        <span class="current-price is-sale-price">৳ 950.00</span>
+                        <span class="original-price">৳ 1,850.00</span>
                     </div>
                 </div>
             </div>
@@ -108,8 +108,8 @@
                     <div class="product-brand">ROMWE</div>
                     <a href="{{ url('/product/103') }}" class="product-title">High Waist Straight Leg Vintage Washed Classic Denim Jeans</a>
                     <div class="product-pricing">
-                        <span class="current-price is-sale-price">RM 26.00</span>
-                        <span class="original-price">RM 68.00</span>
+                        <span class="current-price is-sale-price">৳ 680.00</span>
+                        <span class="original-price">৳ 1,650.00</span>
                     </div>
                 </div>
             </div>
@@ -129,8 +129,8 @@
                     <div class="product-brand">{{ strtoupper(get_setting('com_name') ?: 'FAST IT') }}</div>
                     <a href="{{ url('/product/104') }}" class="product-title">Minimalist Crocodile Embossed Shoulder Chain Flap Bag</a>
                     <div class="product-pricing">
-                        <span class="current-price is-sale-price">RM 14.50</span>
-                        <span class="original-price">RM 45.00</span>
+                        <span class="current-price is-sale-price">৳ 450.00</span>
+                        <span class="original-price">৳ 1,250.00</span>
                     </div>
                 </div>
             </div>
@@ -150,8 +150,8 @@
                     <div class="product-brand">CUCCOO</div>
                     <a href="{{ url('/product/105') }}" class="product-title">Faux Pearl Strap Chunky Low Heel Ankle Strap Sandals</a>
                     <div class="product-pricing">
-                        <span class="current-price is-sale-price">RM 28.00</span>
-                        <span class="original-price">RM 78.00</span>
+                        <span class="current-price is-sale-price">৳ 750.00</span>
+                        <span class="original-price">৳ 1,950.00</span>
                     </div>
                 </div>
             </div>
@@ -171,8 +171,8 @@
                     <div class="product-brand">MOTF</div>
                     <a href="{{ url('/product/106') }}" class="product-title">Ruched Drawstring Waist Split Hem Midi Bodycon Dress</a>
                     <div class="product-pricing">
-                        <span class="current-price is-sale-price">RM 23.50</span>
-                        <span class="original-price">RM 59.00</span>
+                        <span class="current-price is-sale-price">৳ 650.00</span>
+                        <span class="original-price">৳ 1,550.00</span>
                     </div>
                 </div>
             </div>
@@ -230,8 +230,8 @@
                         <a href="{{ url('/product') }}/${item.id}" class="product-title">${item.name}</a>
                         
                         <div class="product-pricing">
-                            <span class="current-price is-sale-price">RM ${price.toFixed(2)}</span>
-                            <span class="original-price">RM ${origPrice.toFixed(2)}</span>
+                            <span class="current-price is-sale-price">৳ ${price.toFixed(2)}</span>
+                            <span class="original-price">৳ ${origPrice.toFixed(2)}</span>
                         </div>
 
                         <button type="button" class="shein-btn-primary" style="width: 100%; margin-top: 8px; padding: 8px 0; font-size: 11px;" onclick="moveItemToBag(${idx})">

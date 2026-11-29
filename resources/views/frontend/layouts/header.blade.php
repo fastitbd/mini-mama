@@ -2,18 +2,14 @@
      OFFICIAL FAST IT 1:1 HEADER (DARK THEME)
      ========================================== -->
 <header class="shein-official-header" id="sheinHeader" style="width: 100%; position: sticky; top: 0; z-index: 1000; background: #000000; box-shadow: 0 4px 15px rgba(0,0,0,0.25);">
-    <!-- 1. TOP ANNOUNCEMENT TICKER -->
-    <div class="shein-top-ticker" style="background: #000000; color: #ffffff; font-size: 11px; font-weight: 600; height: 32px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; letter-spacing: 0.3px; border-bottom: 1px solid rgba(255,255,255,0.12);">
-        <div style="display: flex; align-items: center; gap: 8px;">
-            <span style="background: #FA2C19; color: #ffffff; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 2px; text-transform: uppercase;">HOT</span>
-            <span>FREE SHIPPING ON ORDERS OVER RM120 • 20-DAY EASY RETURNS • CASH ON DELIVERY</span>
-        </div>
+    <!-- 1. TOP UTILITY BAR -->
+    <div class="shein-top-ticker" style="background: #000000; color: #ffffff; font-size: 11px; font-weight: 600; height: 32px; display: flex; align-items: center; justify-content: flex-end; padding: 0 24px; letter-spacing: 0.3px; border-bottom: 1px solid rgba(255,255,255,0.12);">
         <div style="display: flex; align-items: center; gap: 20px; font-size: 11px; color: #cccccc;">
             <a href="{{ route('frontend.track_order') }}" style="display: flex; align-items: center; gap: 4px; color: #ffffff; text-decoration: none;">
                 <i class="fa-solid fa-truck-fast" style="color: #FA2C19;"></i> Track Order
             </a>
-            <span style="display: flex; align-items: center; gap: 4px; cursor: pointer; color: #ffffff;" onclick="showToast('Shipping to: Bangladesh & Malaysia')">🇧🇩 BD / 🇲🇾 MY</span>
-            <span style="display: flex; align-items: center; gap: 4px; cursor: pointer; color: #cccccc;" onclick="showToast('24/7 Customer Help Center')"><i class="fa-regular fa-circle-question"></i> Help</span>
+            <span style="display: flex; align-items: center; gap: 4px; cursor: pointer; color: #ffffff;" onclick="showToast('Region: 🇧🇩 Bangladesh | Currency: ৳ BDT')">🇧🇩 Bangladesh (৳ BDT)</span>
+            <a href="{{ url('/contact') }}" style="display: flex; align-items: center; gap: 4px; cursor: pointer; color: #cccccc; text-decoration: none;"><i class="fa-regular fa-circle-question"></i> Help</a>
         </div>
     </div>
 
@@ -154,7 +150,7 @@
                 </div>
 
                 <!-- Region / Language Selector -->
-                <div style="cursor: pointer; font-size: 22px; color: #ffffff; display: flex; align-items: center;" onclick="showToast('Region: 🇲🇾 Malaysia | Currency: RM / MYR | English')" title="Language and Currency">
+                <div style="cursor: pointer; font-size: 22px; color: #ffffff; display: flex; align-items: center;" onclick="showToast('Region: 🇧🇩 Bangladesh | Currency: ৳ / BDT | English')" title="Language and Currency">
                     <i class="fa-solid fa-globe"></i>
                 </div>
             </div>
@@ -256,37 +252,39 @@
                 </div>
             </div>
 
+            @php
+                $womenCat = $navCategories->first(function($c) {
+                    return \Illuminate\Support\Str::contains(strtolower($c->name), 'women');
+                });
+                $kidsCat = $navCategories->first(function($c) {
+                    return \Illuminate\Support\Str::contains(strtolower($c->name), 'kid');
+                });
+                $womenUrl = $womenCat ? route('frontend.category', $womenCat->slug ?: $womenCat->id) : route('frontend.category', 'women');
+                $kidsUrl = $kidsCat ? route('frontend.category', $kidsCat->slug ?: $kidsCat->id) : route('frontend.category', 'kids');
+            @endphp
+
             <!-- Horizontal Scrollable Navigation Strip (White Links) -->
             <div style="flex: 1; overflow: hidden; display: flex; align-items: center; position: relative; margin: 0 10px;">
-                <div class="bs-nav__content-inner" id="categoryNavInner" style="display: flex; align-items: center; gap: 20px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; scroll-behavior: smooth;">
-                    <!-- Fixed Navigation Links -->
+                <div class="bs-nav__content-inner" id="categoryNavInner" style="display: flex; align-items: center; gap: 22px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; scroll-behavior: smooth;">
+                    <!-- Navigation Links: Home, Shop All, Women, Kids, New Arrivals, Offers, Blog, Contact Us -->
                     <a href="{{ route('frontend.home') }}" style="font-size: 12px; font-weight: 900; color: #ffffff; text-decoration: none; padding: 4px 0; flex-shrink: 0; border-bottom: 2px solid #FA2C19;">
                         <i class="fa-solid fa-house" style="margin-right: 3px; font-size: 10px;"></i> Home
                     </a>
                     <a href="{{ route('frontend.category', 'all') }}" style="font-size: 12px; font-weight: 700; color: #ffffff; text-decoration: none; padding: 4px 0; flex-shrink: 0;">
                         Shop All
                     </a>
+                    <a href="{{ $womenUrl }}" style="font-size: 12px; font-weight: 700; color: #ffffff; text-decoration: none; padding: 4px 0; flex-shrink: 0;">
+                        Women
+                    </a>
+                    <a href="{{ $kidsUrl }}" style="font-size: 12px; font-weight: 700; color: #ffffff; text-decoration: none; padding: 4px 0; flex-shrink: 0;">
+                        Kids
+                    </a>
                     <a href="{{ route('frontend.category', 'new-in') }}" style="font-size: 12px; font-weight: 900; color: #4ADE80; text-decoration: none; padding: 4px 0; flex-shrink: 0;">
                         🆕 New Arrivals
                     </a>
-                    <a href="{{ route('frontend.category', 'best-sellers') }}" style="font-size: 12px; font-weight: 700; color: #FFB800; text-decoration: none; padding: 4px 0; flex-shrink: 0;">
-                        🔥 Best Sellers
-                    </a>
                     <a href="{{ route('frontend.category', 'sale') }}" style="font-size: 12px; font-weight: 900; color: #FA2C19; text-decoration: none; padding: 4px 0; flex-shrink: 0; animation: salePulse 1.5s ease-in-out infinite;">
-                        💥 Offers / Sale
+                        💥 Offers
                     </a>
-
-                    <span style="color: rgba(255,255,255,0.3); font-size: 10px; flex-shrink: 0;">|</span>
-
-                    <!-- Dynamic Category Links -->
-                    @foreach($navCategories as $cat)
-                        @php
-                            $isHot = ($cat->badge || \Illuminate\Support\Str::contains(strtolower($cat->name), 'sale'));
-                        @endphp
-                        <a href="{{ route('frontend.category', $cat->slug ?: $cat->id) }}" style="font-size: 12px; font-weight: {{ $isHot ? '900' : '700' }}; color: {{ $isHot ? '#FA2C19' : '#ffffff' }}; text-decoration: none; padding: 4px 0; flex-shrink: 0;">
-                            {{ $cat->name }}
-                        </a>
-                    @endforeach
 
                     <span style="color: rgba(255,255,255,0.3); font-size: 10px; flex-shrink: 0;">|</span>
 
@@ -298,16 +296,6 @@
                         <i class="fa-regular fa-envelope" style="margin-right: 3px; font-size: 10px;"></i> Contact Us
                     </a>
                 </div>
-            </div>
-
-            <!-- Left / Right Scroll Controls (Translucent Dark Badges with White Icons) -->
-            <div style="display: flex; align-items: center; gap: 4px; flex-shrink: 0;">
-                <button type="button" aria-label="Scroll left" onclick="scrollCatNav(-260)" style="width: 24px; height: 24px; border: none; background: rgba(255,255,255,0.18); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #ffffff; font-size: 11px;">
-                    <i class="fa-solid fa-chevron-left"></i>
-                </button>
-                <button type="button" aria-label="Scroll right" onclick="scrollCatNav(260)" style="width: 24px; height: 24px; border: none; background: rgba(255,255,255,0.18); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #ffffff; font-size: 11px;">
-                    <i class="fa-solid fa-chevron-right"></i>
-                </button>
             </div>
         </div>
     </div>
@@ -343,14 +331,17 @@
         <a href="{{ route('frontend.category', 'all') }}" class="mobile-nav-link" style="display: flex; align-items: center; gap: 12px; padding: 13px 20px; font-size: 14px; font-weight: 600; color: #222222; border-bottom: 1px solid #f2f2f2; text-decoration: none;">
             <i class="fa-solid fa-store" style="width: 20px; text-align: center; color: #666;"></i> Shop All
         </a>
+        <a href="{{ $womenUrl }}" class="mobile-nav-link" style="display: flex; align-items: center; gap: 12px; padding: 13px 20px; font-size: 14px; font-weight: 600; color: #222222; border-bottom: 1px solid #f2f2f2; text-decoration: none;">
+            <i class="fa-solid fa-shirt" style="width: 20px; text-align: center; color: #666;"></i> Women
+        </a>
+        <a href="{{ $kidsUrl }}" class="mobile-nav-link" style="display: flex; align-items: center; gap: 12px; padding: 13px 20px; font-size: 14px; font-weight: 600; color: #222222; border-bottom: 1px solid #f2f2f2; text-decoration: none;">
+            <i class="fa-solid fa-child" style="width: 20px; text-align: center; color: #666;"></i> Kids
+        </a>
         <a href="{{ route('frontend.category', 'new-in') }}" class="mobile-nav-link" style="display: flex; align-items: center; gap: 12px; padding: 13px 20px; font-size: 14px; font-weight: 700; color: #4ADE80; border-bottom: 1px solid #f2f2f2; text-decoration: none;">
             <i class="fa-solid fa-sparkles" style="width: 20px; text-align: center;"></i> 🆕 New Arrivals
         </a>
-        <a href="{{ route('frontend.category', 'best-sellers') }}" class="mobile-nav-link" style="display: flex; align-items: center; gap: 12px; padding: 13px 20px; font-size: 14px; font-weight: 700; color: #FFB800; border-bottom: 1px solid #f2f2f2; text-decoration: none;">
-            <i class="fa-solid fa-fire" style="width: 20px; text-align: center;"></i> 🔥 Best Sellers
-        </a>
         <a href="{{ route('frontend.category', 'sale') }}" class="mobile-nav-link" style="display: flex; align-items: center; gap: 12px; padding: 13px 20px; font-size: 14px; font-weight: 800; color: #FA2C19; border-bottom: 1px solid #f2f2f2; text-decoration: none;">
-            <i class="fa-solid fa-tags" style="width: 20px; text-align: center;"></i> 💥 Offers / Sale
+            <i class="fa-solid fa-tags" style="width: 20px; text-align: center;"></i> 💥 Offers
         </a>
 
         <!-- Divider -->

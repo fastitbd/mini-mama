@@ -16,9 +16,9 @@
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
             <div style="font-size: 13px; font-weight: 700; color: var(--shein-red); display: flex; align-items: center; gap: 8px;">
                 <i class="fa-solid fa-truck-fast"></i>
-                <span id="pageMeterText">Add RM 120.00 more to unlock FREE STANDARD SHIPPING!</span>
+                <span id="pageMeterText">Add ৳ 1,500.00 more to unlock FREE STANDARD SHIPPING!</span>
             </div>
-            <span style="font-size: 12px; font-weight: 800; color: #222;">Standard Shipping: RM 15.00</span>
+            <span style="font-size: 12px; font-weight: 800; color: #222;">Standard Shipping: ৳ 70.00</span>
         </div>
         <div style="background: #FFE4DE; height: 7px; border-radius: 4px; overflow: hidden;">
             <div id="pageMeterFill" style="background: var(--shein-red); height: 100%; width: 0%; transition: width 0.3s ease;"></div>
@@ -68,7 +68,7 @@
                 <div>
                     <i class="fa-solid fa-money-bill-wave" style="font-size: 20px; color: #222; margin-bottom: 6px;"></i>
                     <div style="font-weight: 700;">Cash On Delivery</div>
-                    <div style="color: #767676; font-size: 11px;">Available across Malaysia</div>
+                    <div style="color: #767676; font-size: 11px;">Available across Bangladesh</div>
                 </div>
             </div>
         </div>
@@ -90,14 +90,14 @@
                         APPLY
                     </button>
                 </div>
-                <div style="font-size: 11px; color: #888; margin-top: 4px;">Popular: <strong>NEW15</strong> (15% off), <strong>MY10</strong> (RM10 off), <strong>MY25</strong> (RM25 off)</div>
+                <div style="font-size: 11px; color: #888; margin-top: 4px;">Popular: <strong>NEW15</strong> (15% off), <strong>BD10</strong> (10% off), <strong>BD20</strong> (20% off)</div>
             </div>
 
             <!-- Points Redemption Box -->
             <div style="background: #FFFBF0; border: 1px solid #FFE8A3; padding: 12px; border-radius: 4px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between;">
                 <div>
                     <div style="font-size: 12px; font-weight: 700; color: #9A6700;">🎁 {{ get_setting('com_name') ?: 'FAST IT' }} Bonus Points</div>
-                    <div style="font-size: 11px; color: #666;">You have <strong>350 Points</strong> (Save RM 15.75)</div>
+                    <div style="font-size: 11px; color: #666;">You have <strong>350 Points</strong> (Save ৳ 150.00)</div>
                 </div>
                 <input type="checkbox" id="pointsToggle" onchange="togglePointsDiscount(this)" style="width: 18px; height: 18px; cursor: pointer;">
             </div>
@@ -105,29 +105,29 @@
             <!-- Price Breakdown Rows -->
             <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 10px; color: #555;">
                 <span>Retail Price Subtotal</span>
-                <span id="summarySubtotal" style="font-weight: 700; color: #222;">RM 0.00</span>
+                <span id="summarySubtotal" style="font-weight: 700; color: #222;">৳ 0.00</span>
             </div>
 
             <div id="summaryCouponRow" style="display: none; justify-content: space-between; font-size: 13px; margin-bottom: 10px; color: var(--shein-red);">
                 <span>Coupon Discount (<span id="summaryCouponName"></span>)</span>
-                <span id="summaryCouponVal" style="font-weight: 700;">-RM 0.00</span>
+                <span id="summaryCouponVal" style="font-weight: 700;">-৳ 0.00</span>
             </div>
 
             <div id="summaryPointsRow" style="display: none; justify-content: space-between; font-size: 13px; margin-bottom: 10px; color: #9A6700;">
                 <span>Points Discount</span>
-                <span style="font-weight: 700;">-RM 15.75</span>
+                <span style="font-weight: 700;">-৳ 150.00</span>
             </div>
 
             <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 14px; color: #555;">
                 <span>Estimated Shipping</span>
-                <span id="summaryShipping" style="font-weight: 700; color: #222;">RM 15.00</span>
+                <span id="summaryShipping" style="font-weight: 700; color: #222;">৳ 70.00</span>
             </div>
 
             <!-- Grand Total -->
             <div style="border-top: 2px solid #222; padding-top: 14px; margin-top: 10px; display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 20px;">
                 <span style="font-size: 16px; font-weight: 900; text-transform: uppercase;">Total</span>
                 <div style="text-align: right;">
-                    <div style="font-size: 24px; font-weight: 900; color: var(--shein-red);" id="summaryTotal">RM 0.00</div>
+                    <div style="font-size: 24px; font-weight: 900; color: var(--shein-red);" id="summaryTotal">৳ 0.00</div>
                     <div style="font-size: 10px; color: #999;">All import duties & taxes included</div>
                 </div>
             </div>
@@ -241,8 +241,8 @@
 
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px;">
                             <div style="display: flex; align-items: baseline; gap: 8px;">
-                                <span style="font-size: 18px; font-weight: 900; color: var(--shein-red);">RM ${item.price.toFixed(2)}</span>
-                                <span style="font-size: 12px; color: #999; text-decoration: line-through;">RM ${(item.price * 1.8).toFixed(2)}</span>
+                                <span style="font-size: 18px; font-weight: 900; color: var(--shein-red);">৳ ${item.price.toFixed(2)}</span>
+                                <span style="font-size: 12px; color: #999; text-decoration: line-through;">৳ ${(item.price * 1.8).toFixed(2)}</span>
                             </div>
 
                             <div style="display: flex; align-items: center; border: 1px solid #ccc; border-radius: 2px;">
@@ -286,7 +286,7 @@
     }
 
     function calculatePageTotals(subtotal) {
-        const freeShippingThreshold = 120.00;
+        const freeShippingThreshold = 1500.00;
         const meterText = document.getElementById('pageMeterText');
         const meterFill = document.getElementById('pageMeterFill');
 
@@ -296,22 +296,22 @@
         } else {
             const gap = (freeShippingThreshold - subtotal).toFixed(2);
             const pct = Math.min(100, (subtotal / freeShippingThreshold) * 100);
-            meterText.innerHTML = `Add <strong>RM ${gap}</strong> more to unlock FREE STANDARD SHIPPING!`;
+            meterText.innerHTML = `Add <strong>৳ ${gap}</strong> more to unlock FREE STANDARD SHIPPING!`;
             meterFill.style.width = `${pct}%`;
         }
 
         const discountVal = subtotal * discountRate;
-        const pointsVal = (usePoints && subtotal > 30) ? 15.75 : 0.00;
-        const shippingVal = (subtotal >= freeShippingThreshold || subtotal === 0) ? 0.00 : 15.00;
+        const pointsVal = (usePoints && subtotal > 300) ? 150.00 : 0.00;
+        const shippingVal = (subtotal >= freeShippingThreshold || subtotal === 0) ? 0.00 : 70.00;
         const grandTotal = Math.max(0, subtotal - discountVal - pointsVal + shippingVal);
 
-        document.getElementById('summarySubtotal').innerText = `RM ${subtotal.toFixed(2)}`;
+        document.getElementById('summarySubtotal').innerText = `৳ ${subtotal.toFixed(2)}`;
 
         const couponRow = document.getElementById('summaryCouponRow');
         if (discountRate > 0) {
             couponRow.style.display = 'flex';
             document.getElementById('summaryCouponName').innerText = discountCodeName;
-            document.getElementById('summaryCouponVal').innerText = `-RM ${discountVal.toFixed(2)}`;
+            document.getElementById('summaryCouponVal').innerText = `-৳ ${discountVal.toFixed(2)}`;
         } else {
             couponRow.style.display = 'none';
         }
@@ -319,8 +319,8 @@
         const pointsRow = document.getElementById('summaryPointsRow');
         pointsRow.style.display = pointsVal > 0 ? 'flex' : 'none';
 
-        document.getElementById('summaryShipping').innerText = shippingVal === 0 ? 'FREE' : `RM ${shippingVal.toFixed(2)}`;
-        document.getElementById('summaryTotal').innerText = `RM ${grandTotal.toFixed(2)}`;
+        document.getElementById('summaryShipping').innerText = shippingVal === 0 ? 'FREE' : `৳ ${shippingVal.toFixed(2)}`;
+        document.getElementById('summaryTotal').innerText = `৳ ${grandTotal.toFixed(2)}`;
     }
 
     function applyCartPageCoupon() {
@@ -344,15 +344,15 @@
             discountRate = 0.38;
             discountCodeName = code;
             showToast('🎉 38% OFF Special Deal coupon applied!');
-        } else if (code === 'MY10' || code === 'SHEIN10') {
+        } else if (code === 'MY10' || code === 'BD10' || code === 'SHEIN10') {
             discountRate = 0.10;
             discountCodeName = code;
             showToast('🎉 10% OFF coupon applied successfully!');
-        } else if (code === 'MY25') {
+        } else if (code === 'MY25' || code === 'BD20') {
             discountRate = 0.20;
             discountCodeName = code;
             showToast('🎉 20% OFF coupon applied successfully!');
-        } else if (code === 'MY50') {
+        } else if (code === 'MY50' || code === 'BD25') {
             discountRate = 0.25;
             discountCodeName = code;
             showToast('🎉 25% OFF coupon applied successfully!');
@@ -367,7 +367,7 @@
     function togglePointsDiscount(checkbox) {
         usePoints = checkbox.checked;
         if (usePoints) {
-            showToast('🎁 350 ' + {!! json_encode(get_setting('com_name') ?: 'FAST IT') !!} + ' points applied (-RM 15.75)');
+            showToast('🎁 350 ' + {!! json_encode(get_setting('com_name') ?: 'FAST IT') !!} + ' points applied (-৳ 150.00)');
         }
         renderFullCartPage();
     }

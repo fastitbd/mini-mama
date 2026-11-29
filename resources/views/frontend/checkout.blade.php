@@ -196,7 +196,7 @@
                             <div style="flex: 1;">
                                 <div style="display: flex; justify-content: space-between; align-items: center;">
                                     <span style="font-size: 13px; font-weight: 800; color: #000;">Standard Home Delivery</span>
-                                    <span style="font-size: 13px; font-weight: 800; color: #FA2C19;" id="shipCostLabel">RM 8.00 / ৳70</span>
+                                    <span style="font-size: 13px; font-weight: 800; color: #FA2C19;" id="shipCostLabel">৳ 70.00</span>
                                 </div>
                                 <div style="font-size: 12px; color: #666; margin-top: 4px;" id="shipEstimateText">Estimated Delivery: 2-4 Days</div>
                                 <div style="font-size: 11px; color: #10B981; font-weight: 600; margin-top: 2px;">✓ Real-time SMS & courier tracking updates</div>
@@ -209,7 +209,7 @@
                             <div style="flex: 1;">
                                 <div style="display: flex; justify-content: space-between; align-items: center;">
                                     <span style="font-size: 13px; font-weight: 800; color: #000;">Priority Fast Delivery</span>
-                                    <span style="font-size: 13px; font-weight: 800; color: #222;" id="shipExpCostLabel">RM 16.00 / ৳150</span>
+                                    <span style="font-size: 13px; font-weight: 800; color: #222;" id="shipExpCostLabel">৳ 150.00</span>
                                 </div>
                                 <div style="font-size: 12px; color: #666; margin-top: 4px;">Estimated Delivery: 24-48 Hours Express</div>
                             </div>
@@ -298,15 +298,15 @@
                 <div style="display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: #555; margin-bottom: 16px;">
                     <div style="display: flex; justify-content: space-between;">
                         <span>Retail Price Subtotal</span>
-                        <span id="coSubtotalText" style="font-weight: 700; color: #222;">RM 0.00</span>
+                        <span id="coSubtotalText" style="font-weight: 700; color: #222;">৳ 0.00</span>
                     </div>
                     <div id="coCouponRow" style="display: none; justify-content: space-between; color: #FA2C19;">
                         <span>Coupon Discount (<span id="coCouponCodeName"></span>)</span>
-                        <span id="coCouponDiscountText" style="font-weight: 700;">-RM 0.00</span>
+                        <span id="coCouponDiscountText" style="font-weight: 700;">-৳ 0.00</span>
                     </div>
                     <div style="display: flex; justify-content: space-between;">
                         <span>Delivery Fee</span>
-                        <span id="coShippingText" style="font-weight: 700; color: #222;">RM 8.00</span>
+                        <span id="coShippingText" style="font-weight: 700; color: #222;">৳ 70.00</span>
                     </div>
                 </div>
 
@@ -314,7 +314,7 @@
                 <div style="border-top: 2px solid #222; padding-top: 14px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: baseline;">
                     <span style="font-size: 16px; font-weight: 900; text-transform: uppercase;">Total</span>
                     <div style="text-align: right;">
-                        <div style="font-size: 26px; font-weight: 900; color: #FA2C19;" id="coTotalText">RM 0.00</div>
+                        <div style="font-size: 26px; font-weight: 900; color: #FA2C19;" id="coTotalText">৳ 0.00</div>
                         <div style="font-size: 10px; color: #888;">All Taxes & Duties Included</div>
                     </div>
                 </div>
@@ -356,7 +356,7 @@
     let checkoutCouponCode = '';
     let isFreeShippingCoupon = false;
     let selectedCountry = 'Bangladesh';
-    let baseDeliveryFee = 8.00;
+    let baseDeliveryFee = 70.00;
     let shippingTier = 'standard'; // 'standard' or 'express'
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -398,12 +398,12 @@
             bdFields.style.display = 'grid';
             myFields.style.display = 'none';
             prefix.innerText = '+880';
-            baseDeliveryFee = 8.00; // ৳70
+            baseDeliveryFee = 70.00;
         } else {
             bdFields.style.display = 'none';
             myFields.style.display = 'grid';
             prefix.innerText = '+60';
-            baseDeliveryFee = 10.00;
+            baseDeliveryFee = 150.00;
         }
 
         calculateDeliveryFee();
@@ -411,13 +411,13 @@
     }
 
     function updateBdDivision(div) {
-        // Inside Dhaka = RM 8.00; Outside Dhaka = RM 13.00
+        // Inside Dhaka = ৳70; Outside Dhaka = ৳130
         if (div === 'Dhaka') {
-            baseDeliveryFee = 8.00;
-            showToast('🚚 Delivery Charge for Dhaka: RM 8.00 / ৳70');
+            baseDeliveryFee = 70.00;
+            showToast('🚚 Delivery Charge for Dhaka: ৳ 70.00');
         } else {
-            baseDeliveryFee = 13.00;
-            showToast('🚚 Delivery Charge outside Dhaka: RM 13.00 / ৳130');
+            baseDeliveryFee = 130.00;
+            showToast('🚚 Delivery Charge outside Dhaka: ৳ 130.00');
         }
         calculateDeliveryFee();
         renderCheckoutPreview();
@@ -425,11 +425,11 @@
 
     function updateMyState(state) {
         if (state === 'Sabah' || state === 'Sarawak') {
-            baseDeliveryFee = 18.00;
-            showToast('🚚 Delivery Charge for East Malaysia: RM 18.00');
+            baseDeliveryFee = 250.00;
+            showToast('🚚 Delivery Charge for East Malaysia: ৳ 250.00');
         } else {
-            baseDeliveryFee = 10.00;
-            showToast('🚚 Delivery Charge for West Malaysia: RM 10.00');
+            baseDeliveryFee = 150.00;
+            showToast('🚚 Delivery Charge for West Malaysia: ৳ 150.00');
         }
         calculateDeliveryFee();
         renderCheckoutPreview();
@@ -461,15 +461,15 @@
         let actualFee = baseDeliveryFee;
 
         if (shippingTier === 'express') {
-            actualFee = baseDeliveryFee + 8.00;
+            actualFee = baseDeliveryFee + 80.00;
         }
 
-        // Free delivery threshold: RM 120 or coupon
-        if (subtotal >= 120.00 || checkoutCouponCode === 'FREESHIP' || isFreeShippingCoupon) {
+        // Free delivery threshold: ৳ 1500 or coupon
+        if (subtotal >= 1500.00 || checkoutCouponCode === 'FREESHIP' || isFreeShippingCoupon) {
             actualFee = 0.00;
         }
 
-        document.getElementById('shipCostLabel').innerText = (subtotal >= 120.00 || checkoutCouponCode === 'FREESHIP' || isFreeShippingCoupon) ? 'FREE' : `RM ${baseDeliveryFee.toFixed(2)}`;
+        document.getElementById('shipCostLabel').innerText = (subtotal >= 1500.00 || checkoutCouponCode === 'FREESHIP' || isFreeShippingCoupon) ? 'FREE' : `৳ ${baseDeliveryFee.toFixed(2)}`;
         return actualFee;
     }
 
@@ -489,7 +489,7 @@
                     <div style="flex: 1; min-width: 0;">
                         <div style="font-size: 12px; font-weight: 600; color: #222; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${item.name}</div>
                         <div style="font-size: 11px; color: #777; margin: 2px 0;">Size: <strong>${item.size || 'M'}</strong> | Qty: <strong>${item.qty}</strong></div>
-                        <div style="font-size: 13px; font-weight: 800; color: #000;">RM ${(item.price * item.qty).toFixed(2)}</div>
+                        <div style="font-size: 13px; font-weight: 800; color: #000;">৳ ${(item.price * item.qty).toFixed(2)}</div>
                     </div>
                 </div>
             `;
@@ -502,19 +502,19 @@
         const grandTotal = Math.max(0, subtotal - discVal + actualShipping);
 
         // Update UI
-        document.getElementById('coSubtotalText').innerText = `RM ${subtotal.toFixed(2)}`;
+        document.getElementById('coSubtotalText').innerText = `৳ ${subtotal.toFixed(2)}`;
         
         const cpRow = document.getElementById('coCouponRow');
         if (discVal > 0 || isFreeShippingCoupon) {
             cpRow.style.display = 'flex';
             document.getElementById('coCouponCodeName').innerText = checkoutCouponCode;
-            document.getElementById('coCouponDiscountText').innerText = discVal > 0 ? `-RM ${discVal.toFixed(2)}` : 'FREE SHIPPING';
+            document.getElementById('coCouponDiscountText').innerText = discVal > 0 ? `-৳ ${discVal.toFixed(2)}` : 'FREE SHIPPING';
         } else {
             cpRow.style.display = 'none';
         }
 
-        document.getElementById('coShippingText').innerText = actualShipping === 0 ? 'FREE' : `RM ${actualShipping.toFixed(2)}`;
-        document.getElementById('coTotalText').innerText = `RM ${grandTotal.toFixed(2)}`;
+        document.getElementById('coShippingText').innerText = actualShipping === 0 ? 'FREE' : `৳ ${actualShipping.toFixed(2)}`;
+        document.getElementById('coTotalText').innerText = `৳ ${grandTotal.toFixed(2)}`;
 
         // Sync hidden form inputs
         document.getElementById('inputCartItemsJson').value = JSON.stringify(checkoutCart);

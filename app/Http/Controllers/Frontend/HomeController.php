@@ -1016,7 +1016,7 @@ class HomeController extends Controller
                 'badge' => '85% OFF',
                 'is_sale' => true,
                 'mega_menu' => [
-                    'Special Offers' => ['Flash Deals', 'Under RM 10.00', 'Under RM 20.00', 'Clearance Outlet'],
+                    'Special Offers' => ['Flash Deals', 'Under ৳ 500', 'Under ৳ 1,000', 'Clearance Outlet'],
                     'Discounts' => ['Up to 85% Off', 'Buy 2 Get 1 Free', 'Half Price Steals', 'Final Sale'],
                     'Categories' => ['Dresses on Sale', 'Tops on Sale', 'Bags & Shoes Sale', 'Plus Size Deals'],
                     'Brands' => ['DAZY Sale', 'ROMWE Deals', 'MOTF Outlet', 'SHEGLAM Specials'],
@@ -1164,7 +1164,7 @@ class HomeController extends Controller
                 'tag' => '#BigSaleMania',
                 'trend_tag' => '#BigSaleMania',
                 'title' => '10.10 MEGA VOUCHER FIESTA',
-                'subtitle' => 'CLAIM RM 50 OFF • FREE SHIPPING SITEWIDE',
+                'subtitle' => 'CLAIM ৳ 500 OFF • FREE SHIPPING SITEWIDE',
                 'code' => 'MY50',
                 'cta' => 'CLAIM VOUCHERS',
                 'image' => 'https://images.unsplash.com/photo-1469334031218-e382a71b716b?q=80&w=1600&auto=format&fit=crop',
@@ -1188,9 +1188,9 @@ class HomeController extends Controller
     public function getVouchers()
     {
         return [
-            ['id' => 'v1', 'discount' => 'RM 10 OFF', 'condition' => 'Orders RM70+', 'code' => 'MY10', 'expiry' => 'Expires in 2 days'],
-            ['id' => 'v2', 'discount' => 'RM 25 OFF', 'condition' => 'Orders RM140+', 'code' => 'MY25', 'expiry' => 'Expires in 3 days'],
-            ['id' => 'v3', 'discount' => 'RM 50 OFF', 'condition' => 'Orders RM260+', 'code' => 'MY50', 'expiry' => 'Expires in 4 days'],
+            ['id' => 'v1', 'discount' => '৳ 100 OFF', 'condition' => 'Orders ৳700+', 'code' => 'BD10', 'expiry' => 'Expires in 2 days'],
+            ['id' => 'v2', 'discount' => '৳ 250 OFF', 'condition' => 'Orders ৳1,500+', 'code' => 'BD20', 'expiry' => 'Expires in 3 days'],
+            ['id' => 'v3', 'discount' => '৳ 500 OFF', 'condition' => 'Orders ৳2,500+', 'code' => 'BD25', 'expiry' => 'Expires in 4 days'],
             ['id' => 'v4', 'discount' => '15% OFF', 'condition' => 'First Order Sitewide', 'code' => 'NEW15', 'expiry' => 'No Minimum Spend'],
         ];
     }
@@ -1313,15 +1313,15 @@ class HomeController extends Controller
     {
         return [
             [
-                'title' => 'UNDER RM 19.99',
+                'title' => 'UNDER ৳ 500',
                 'subtitle' => 'Trendy Chic On A Budget',
                 'tag' => 'BEST VALUE',
                 'image' => 'https://images.unsplash.com/photo-1509631179647-0177331693ae?q=80&w=600&auto=format&fit=crop',
                 'link' => route('frontend.category', 'sale')
             ],
             [
-                'title' => 'BEST SELLERS 100',
-                'subtitle' => 'Ranked #1 Across Malaysia',
+                'title' => 'TOP PICKS 100',
+                'subtitle' => 'Ranked #1 Across Bangladesh',
                 'tag' => 'HOT 100',
                 'image' => 'https://images.unsplash.com/photo-1485230895905-ec40ba36b9bc?q=80&w=600&auto=format&fit=crop',
                 'link' => route('frontend.category', 'trending')

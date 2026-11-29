@@ -120,8 +120,8 @@
                         </div>
                     </div>
                     <div style="text-align: right;">
-                        <div style="font-size: 14px; font-weight: 800; color: #000;">RM {{ number_format(($item['price'] ?? 54.00) * ($item['qty'] ?? 1), 2) }}</div>
-                        <div style="font-size: 11px; color: #999;">RM {{ number_format($item['price'] ?? 54.00, 2) }} each</div>
+                        <div style="font-size: 14px; font-weight: 800; color: #000;">৳ {{ number_format(($item['price'] ?? 54.00) * ($item['qty'] ?? 1), 2) }}</div>
+                        <div style="font-size: 11px; color: #999;">৳ {{ number_format($item['price'] ?? 54.00, 2) }} each</div>
                     </div>
                 </div>
             @empty
@@ -135,7 +135,7 @@
                         </div>
                     </div>
                     <div style="text-align: right;">
-                        <div style="font-size: 14px; font-weight: 800; color: #000;">RM 54.00</div>
+                        <div style="font-size: 14px; font-weight: 800; color: #000;">৳ 540.00</div>
                     </div>
                 </div>
             @endforelse
@@ -146,19 +146,19 @@
             <div class="order-breakdown-box" style="width: 320px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: #555;">
                 <div style="display: flex; justify-content: space-between;">
                     <span>Retail Price Subtotal:</span>
-                    <span style="font-weight: 700; color: #222;">RM {{ number_format($order['subtotal'] ?? 91.00, 2) }}</span>
+                    <span style="font-weight: 700; color: #222;">৳ {{ number_format($order['subtotal'] ?? 91.00, 2) }}</span>
                 </div>
                 <div style="display: flex; justify-content: space-between; color: #FA2C19;">
                     <span>Discount Savings:</span>
-                    <span style="font-weight: 700;">-RM {{ number_format($order['discount'] ?? 10.00, 2) }}</span>
+                    <span style="font-weight: 700;">-৳ {{ number_format($order['discount'] ?? 10.00, 2) }}</span>
                 </div>
                 <div style="display: flex; justify-content: space-between;">
                     <span>Shipping Fee:</span>
-                    <span style="font-weight: 700; color: #222;">{{ ($order['shipping_fee'] ?? 0) == 0 ? 'FREE' : ('RM ' . number_format($order['shipping_fee'], 2)) }}</span>
+                    <span style="font-weight: 700; color: #222;">{{ ($order['shipping_fee'] ?? 0) == 0 ? 'FREE' : ('৳ ' . number_format($order['shipping_fee'], 2)) }}</span>
                 </div>
                 <div style="border-top: 2px solid #222; padding-top: 10px; margin-top: 4px; display: flex; justify-content: space-between; font-size: 16px; font-weight: 900; color: #000;">
                     <span>Order Total:</span>
-                    <span style="color: #FA2C19; font-size: 20px;">RM {{ number_format($order['total'] ?? 81.00, 2) }}</span>
+                    <span style="color: #FA2C19; font-size: 20px;">৳ {{ number_format($order['total'] ?? 81.00, 2) }}</span>
                 </div>
             </div>
         </div>
@@ -197,7 +197,7 @@
                             {{ $prod['name'] }}
                         </div>
                         <div style="font-size: 14px; font-weight: 900; color: #000; margin-top: 4px;">
-                            RM {{ number_format($prod['price'], 2) }}
+                            ৳ {{ number_format($prod['price'], 2) }}
                         </div>
                     </div>
                 </div>

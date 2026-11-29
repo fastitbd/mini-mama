@@ -133,7 +133,7 @@
                         <div style="font-size: 13px; color: #444; line-height: 1.6;">
                             Courier: <strong>{{ $foundOrder->courier_service ?: 'Standard Delivery' }}</strong><br>
                             Payment: <strong>{{ $foundOrder->payment_method }}</strong><br>
-                            Total Payable: <strong style="color: #FA2C19; font-size: 15px;">RM {{ number_format($foundOrder->total_amount, 2) }}</strong>
+                            Total Payable: <strong style="color: #FA2C19; font-size: 15px;">৳ {{ number_format($foundOrder->total_amount, 2) }}</strong>
                         </div>
                     </div>
                 </div>
@@ -153,7 +153,7 @@
                                 </div>
                             </div>
                             <div style="font-size: 14px; font-weight: 800; color: #111;">
-                                RM {{ number_format($item->subtotal, 2) }}
+                                ৳ {{ number_format($item->subtotal, 2) }}
                             </div>
                         </div>
                     @endforeach

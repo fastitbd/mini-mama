@@ -86,8 +86,8 @@
             <div style="background: #FFF7F5; padding: 14px 18px; border-radius: 4px; border: 1px solid #FFE4DE; margin-bottom: 18px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                     <div style="display: flex; align-items: baseline; gap: 12px;">
-                        <span style="font-size: 28px; font-weight: 900; color: #FA2C19;">RM {{ number_format($product['price'], 2) }}</span>
-                        <span style="font-size: 15px; color: #999; text-decoration: line-through;">RM {{ number_format($product['original_price'], 2) }}</span>
+                        <span style="font-size: 28px; font-weight: 900; color: #FA2C19;">৳ {{ number_format($product['price'], 2) }}</span>
+                        <span style="font-size: 15px; color: #999; text-decoration: line-through;">৳ {{ number_format($product['original_price'], 2) }}</span>
                         <span style="background: #FA2C19; color: #fff; font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 2px;">
                             -{{ $product['discount'] }}% OFF
                         </span>
@@ -199,9 +199,9 @@
 
             <!-- Guarantee Perks Box -->
             <div style="background: #fafafa; border: 1px solid #eee; padding: 16px; border-radius: 4px; font-size: 12px; line-height: 1.8; color: #444; margin-bottom: 24px;">
-                <div>🚚 <strong>Free Shipping:</strong> On orders RM 120.00+ (Est. delivery 3-5 business days)</div>
+                <div>🚚 <strong>Free Shipping:</strong> On orders ৳ 1,500+ (Est. delivery 2-4 business days)</div>
                 <div>🔄 <strong>Easy 20-Day Return:</strong> Return for free if sizing or fit is unsuitable</div>
-                <div>💵 <strong>Cash on Delivery:</strong> Doorstep payment available in Malaysia & Bangladesh</div>
+                <div>💵 <strong>Cash on Delivery:</strong> Doorstep payment available across Bangladesh</div>
                 <div>🛡️ <strong>100% Genuine Quality:</strong> Official standard inspection verified</div>
             </div>
 
@@ -295,7 +295,7 @@
                             {{ $rel['name'] }}
                         </a>
                         <div style="font-size: 13px; font-weight: 800; color: #FA2C19; margin-top: 2px;">
-                            RM {{ number_format($rel['price'], 2) }}
+                            ৳ {{ number_format($rel['price'], 2) }}
                         </div>
                     </div>
                 </div>
@@ -388,7 +388,7 @@
 <div class="mobile-sticky-buy-bar" style="display: none; position: fixed; bottom: 0; left: 0; right: 0; background: #ffffff; border-top: 1px solid #e0e0e0; padding: 10px 14px; z-index: 1010; box-shadow: 0 -4px 16px rgba(0,0,0,0.08);">
     <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
         <div>
-            <div style="font-size: 16px; font-weight: 900; color: #FA2C19; line-height: 1;">RM {{ number_format($product['price'], 2) }}</div>
+            <div style="font-size: 16px; font-weight: 900; color: #FA2C19; line-height: 1;">৳ {{ number_format($product['price'], 2) }}</div>
             <div style="font-size: 10px; color: #888;">{{ $product['in_stock'] ? 'In Stock' : 'Out of Stock' }}</div>
         </div>
         <div style="display: flex; gap: 8px; flex: 1; max-width: 250px;">

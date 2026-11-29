@@ -10,7 +10,7 @@
             <div style="font-size: 28px;">🎁</div>
             <div>
                 <div style="font-size: 13px; font-weight: 800; color: #FA2C19; text-transform: uppercase;">NEW USER WELCOME GIFT</div>
-                <div style="font-size: 11px; color: #555;">Get <strong>RM 15.00 OFF</strong> voucher + <strong>FREE SHIPPING</strong> on your first order!</div>
+                <div style="font-size: 11px; color: #555;">Get <strong>৳ 150 OFF</strong> voucher + <strong>FREE SHIPPING</strong> on your first order!</div>
             </div>
         </div>
     </div>
@@ -182,7 +182,7 @@
         if (type === 'signin') {
             showToast('🎉 Welcome back! Signed in successfully.');
         } else {
-            showToast('🎉 Account registered! RM15 coupon added to your wallet.');
+            showToast('🎉 Account registered! ৳150 coupon added to your wallet.');
         }
         setTimeout(() => {
             window.location.href = "{{ route('frontend.home') }}";

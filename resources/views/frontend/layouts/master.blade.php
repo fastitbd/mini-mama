@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Shop The Latest Styles | Fashion Clothes for Women, Men & Kids Online | ' . (get_setting('com_name') ?: 'FAST IT'))</title>
-    <meta name="description" content="Shop affordable and fashionable items on Women, Men, Kids, Home & more! ✓Get RM10 Off Your First Order ✓Cash On Delivery ✓Free Shipping On Orders RM120+ ✓Secured Checkout ✓20-Day Easy Return ✓1000+ New Arrivals Dropped Daily, Types: Dresses, Tops, Pants, Skirts, Shoes, and Accessories.">
+    <meta name="description" content="Shop affordable and fashionable items on Women, Kids & more! ✓Get ৳100 Off Your First Order ✓Cash On Delivery ✓Free Shipping On Orders ৳1,500+ ✓Secured Checkout ✓20-Day Easy Return ✓1000+ New Arrivals Dropped Daily, Types: Dresses, Tops, Pants, Skirts, Shoes, and Accessories.">
     <link rel="icon" type="image/png" href="{{ !empty(get_setting('system_icon')) && file_exists(public_path('uploads/logo/' . get_setting('system_icon'))) ? url('uploads/logo/' . get_setting('system_icon')) : 'https://sc.ltwebstatic.com/she_dist/images/touch-icon-ipad-144-47ceee2d97.png' }}">
     
     <!-- Shein Fonts: Muli and Jost -->
@@ -903,7 +903,7 @@
                     <i class="fa-solid fa-truck-fast" style="font-size:24px; color:#000;"></i>
                     <div>
                         <div style="font-size:12px; font-weight:800; text-transform:uppercase;">FREE SHIPPING</div>
-                        <div style="font-size:11px; color:#666;">On all orders over RM 120.00 / ৳1500</div>
+                        <div style="font-size:11px; color:#666;">On all orders over ৳1,500</div>
                     </div>
                 </div>
                 <div style="display:flex; align-items:center; gap:12px;">
@@ -944,7 +944,7 @@
         </div>
 
         <div class="cart-shipping-banner">
-            <div id="drawerMeterText">🚚 Add RM 120.00 more to unlock FREE SHIPPING!</div>
+            <div id="drawerMeterText">🚚 Add ৳ 1,500.00 more to unlock FREE SHIPPING!</div>
             <div class="shipping-meter-bg">
                 <div class="shipping-meter-fill" id="drawerMeterFill" style="width:0%;"></div>
             </div>
@@ -962,19 +962,19 @@
 
             <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px; color:#666;">
                 <span>Subtotal</span>
-                <span id="drawerSubtotalText">RM 0.00</span>
+                <span id="drawerSubtotalText">৳ 0.00</span>
             </div>
             <div id="drawerDiscountRow" style="display:none; justify-content:space-between; font-size:12px; margin-bottom:5px; color:var(--shein-red);">
                 <span>Discount (<span id="drawerDiscountCode"></span>)</span>
-                <span id="drawerDiscountVal">-RM 0.00</span>
+                <span id="drawerDiscountVal">-৳ 0.00</span>
             </div>
             <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px; color:#666;">
                 <span>Shipping</span>
-                <span id="drawerShippingVal">RM 15.00</span>
+                <span id="drawerShippingVal">৳ 70.00</span>
             </div>
             <div style="display:flex; justify-content:space-between; font-size:15px; font-weight:900; color:#000; border-top:1px solid #f2f2f2; padding-top:8px; margin-top:8px;">
                 <span>Estimated Total</span>
-                <span id="drawerTotalText">RM 0.00</span>
+                <span id="drawerTotalText">৳ 0.00</span>
             </div>
 
             <div style="display:flex; gap:10px; margin-top:12px;">
@@ -1019,7 +1019,7 @@
                 </button>
 
                 <div style="font-size:11px; color:#666; line-height:1.6; margin-top:10px;">
-                    ✓ Free Shipping on orders over RM120<br>
+                    ✓ Free Shipping on orders over ৳1,500<br>
                     ✓ 20-Day Easy Return Policy<br>
                     ✓ Cash on Delivery Available
                 </div>
@@ -1282,7 +1282,7 @@
                             <div style="font-size:12px; font-weight:600; line-height:1.3; margin-bottom:4px;">${item.name}</div>
                             <div style="font-size:11px; color:#767676; margin-bottom:6px;">Size: <strong>${item.size}</strong></div>
                             <div style="display:flex; justify-content:space-between; align-items:center;">
-                                <span style="font-size:13px; font-weight:800; color:var(--shein-red);">RM ${item.price.toFixed(2)}</span>
+                                <span style="font-size:13px; font-weight:800; color:var(--shein-red);">৳ ${item.price.toFixed(2)}</span>
                                 <div style="display:flex; align-items:center; border:1px solid #ddd; border-radius:2px;">
                                     <button style="width:22px; height:22px;" onclick="alterCartQty(${idx}, -1)">-</button>
                                     <span style="width:26px; text-align:center; font-size:11px; font-weight:700;">${item.qty}</span>
@@ -1312,7 +1312,7 @@
         }
 
         function calculateDrawerTotals(subtotal) {
-            const freeThresh = 120.00;
+            const freeThresh = 1500.00;
             const meterText = document.getElementById('drawerMeterText');
             const meterFill = document.getElementById('drawerMeterFill');
 
@@ -1322,25 +1322,25 @@
             } else {
                 const diff = (freeThresh - subtotal).toFixed(2);
                 const pct = Math.min(100, (subtotal / freeThresh) * 100);
-                meterText.innerHTML = `🚚 Add <strong>RM ${diff}</strong> more to unlock FREE SHIPPING!`;
+                meterText.innerHTML = `🚚 Add <strong>৳ ${diff}</strong> more to unlock FREE SHIPPING!`;
                 meterFill.style.width = `${pct}%`;
             }
 
             const discount = subtotal * discountRate;
-            const shipping = (subtotal >= freeThresh || subtotal === 0) ? 0.00 : 15.00;
+            const shipping = (subtotal >= freeThresh || subtotal === 0) ? 0.00 : 70.00;
             const finalTotal = Math.max(0, subtotal - discount + shipping);
 
-            document.getElementById('drawerSubtotalText').innerText = `RM ${subtotal.toFixed(2)}`;
+            document.getElementById('drawerSubtotalText').innerText = `৳ ${subtotal.toFixed(2)}`;
             if (discountRate > 0) {
                 document.getElementById('drawerDiscountRow').style.display = 'flex';
                 document.getElementById('drawerDiscountCode').innerText = discountCodeName;
-                document.getElementById('drawerDiscountVal').innerText = `-RM ${discount.toFixed(2)}`;
+                document.getElementById('drawerDiscountVal').innerText = `-৳ ${discount.toFixed(2)}`;
             } else {
                 document.getElementById('drawerDiscountRow').style.display = 'none';
             }
 
-            document.getElementById('drawerShippingVal').innerText = shipping === 0 ? 'FREE' : `RM ${shipping.toFixed(2)}`;
-            document.getElementById('drawerTotalText').innerText = `RM ${finalTotal.toFixed(2)}`;
+            document.getElementById('drawerShippingVal').innerText = shipping === 0 ? 'FREE' : `৳ ${shipping.toFixed(2)}`;
+            document.getElementById('drawerTotalText').innerText = `৳ ${finalTotal.toFixed(2)}`;
         }
 
         function applyDrawerPromo() {
@@ -1444,8 +1444,8 @@
             document.getElementById('qModalImg').src = item.image_primary || item.image || item.img;
             document.getElementById('qModalBrand').innerText = item.brand || {!! json_encode(get_setting('com_name') ?: 'FAST IT') !!};
             document.getElementById('qModalTitle').innerText = item.name;
-            document.getElementById('qModalPrice').innerText = `RM ${parseFloat(item.price).toFixed(2)}`;
-            document.getElementById('qModalOrigPrice').innerText = `RM ${parseFloat(item.original_price || item.orig_price || item.price * 1.8).toFixed(2)}`;
+            document.getElementById('qModalPrice').innerText = `৳ ${parseFloat(item.price).toFixed(2)}`;
+            document.getElementById('qModalOrigPrice').innerText = `৳ ${parseFloat(item.original_price || item.orig_price || item.price * 1.8).toFixed(2)}`;
             document.getElementById('qModalDisc').innerText = item.discount ? `-${item.discount}%` : '-50%';
             document.getElementById('qModalQtyVal').innerText = currentModalQty;
 
