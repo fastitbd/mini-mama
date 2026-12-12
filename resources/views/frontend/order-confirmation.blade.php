@@ -72,12 +72,24 @@
                     <span style="color: #777;">Payment Method:</span>
                     <span style="font-weight: 700; color: #222;">{{ $order['payment_method'] ?? 'Cash On Delivery (COD)' }}</span>
                 </div>
-                <div style="display: flex; justify-content: space-between;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
                     <span style="color: #777;">Payment Status:</span>
-                    <span style="background: #E8F5E9; color: #2E7D32; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 2px;">
-                        {{ str_contains(strtolower($order['payment_method'] ?? ''), 'cash') ? 'Payment Due upon Delivery' : 'Paid' }}
-                    </span>
+                    @if(!empty($order['advance_paid']) && ($order['advance_amount'] ?? 0) > 0)
+                        <span style="background: #DCFCE7; color: #166534; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px; border: 1px solid #86EFAC;">
+                            ✓ PAID (৳ {{ number_format($order['advance_amount'], 0) }} Advance)
+                        </span>
+                    @else
+                        <span style="background: #E8F5E9; color: #2E7D32; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 2px;">
+                            {{ str_contains(strtolower($order['payment_method'] ?? ''), 'cash') ? 'Payment Due upon Delivery' : 'Paid' }}
+                        </span>
+                    @endif
                 </div>
+                @if(!empty($order['advance_paid']) && !empty($order['advance_transaction_id']))
+                    <div style="display: flex; justify-content: space-between; background: #ECFDF5; padding: 6px 10px; border-radius: 4px; font-size: 12px;">
+                        <span style="color: #065F46; font-weight: 700;">Advance Receipt ({{ $order['advance_payment_method'] ?? 'bKash' }}):</span>
+                        <span style="font-weight: 800; color: #047857;">TrxID: {{ $order['advance_transaction_id'] }}</span>
+                    </div>
+                @endif
             </div>
         </div>
 
@@ -153,13 +165,30 @@
                     <span style="font-weight: 700;">-৳ {{ number_format($order['discount'] ?? 10.00, 2) }}</span>
                 </div>
                 <div style="display: flex; justify-content: space-between;">
-                    <span>Shipping Fee:</span>
-                    <span style="font-weight: 700; color: #222;">{{ ($order['shipping_fee'] ?? 0) == 0 ? 'FREE' : ('৳ ' . number_format($order['shipping_fee'], 2)) }}</span>
+                    <span>Delivery Fee:</span>
+                    <span style="font-weight: 700; color: #222;">
+                        @if(!empty($order['advance_paid']))
+                            <span style="background: #DCFCE7; color: #166534; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; margin-right: 4px;">PAID</span>
+                        @endif
+                        ৳ {{ number_format($order['shipping_fee'] ?? 70, 2) }}
+                    </span>
                 </div>
+                @if(!empty($order['advance_paid']) && ($order['advance_amount'] ?? 0) > 0)
+                    <div style="display: flex; justify-content: space-between; color: #059669;">
+                        <span>Advance Delivery Paid ({{ $order['advance_payment_method'] ?? 'bKash' }}):</span>
+                        <span style="font-weight: 700;">-৳ {{ number_format($order['advance_amount'], 2) }}</span>
+                    </div>
+                @endif
                 <div style="border-top: 2px solid #222; padding-top: 10px; margin-top: 4px; display: flex; justify-content: space-between; font-size: 16px; font-weight: 900; color: #000;">
                     <span>Order Total:</span>
                     <span style="color: #FA2C19; font-size: 20px;">৳ {{ number_format($order['total'] ?? 81.00, 2) }}</span>
                 </div>
+                @if(!empty($order['advance_paid']) && ($order['advance_amount'] ?? 0) > 0)
+                    <div style="background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 4px; padding: 8px 10px; display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; color: #065F46;">
+                        <span>Remaining COD Payable:</span>
+                        <span>৳ {{ number_format($order['due_amount'] ?? max(0, ($order['total'] ?? 0) - $order['advance_amount']), 2) }}</span>
+                    </div>
+                @endif
             </div>
         </div>
     </div>

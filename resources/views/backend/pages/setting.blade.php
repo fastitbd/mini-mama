@@ -95,6 +95,66 @@
                     </div>
                 </div>
 
+                <p class="section-label mt-6">{{ __('Social Media Links') }}</p>
+
+                <div class="field-grid grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+                    <div class="field">
+                        <label>{{ __('Facebook Page URL') }}</label>
+                        <input type="hidden" name="types[]" value="facebook_url">
+                        <input type="text" name="facebook_url" value="{{ get_setting('facebook_url') ?: 'https://www.facebook.com/miniandmamabd' }}" placeholder="https://www.facebook.com/miniandmamabd">
+                    </div>
+                    <div class="field">
+                        <label>{{ __('Instagram Profile URL') }}</label>
+                        <input type="hidden" name="types[]" value="instagram_url">
+                        <input type="text" name="instagram_url" value="{{ get_setting('instagram_url') ?: 'https://www.instagram.com/miniandmama5' }}" placeholder="https://www.instagram.com/miniandmama5">
+                    </div>
+                    <div class="field">
+                        <label>{{ __('TikTok Profile URL') }}</label>
+                        <input type="hidden" name="types[]" value="tiktok_url">
+                        <input type="text" name="tiktok_url" value="{{ get_setting('tiktok_url') ?: 'https://www.tiktok.com/@miniandmamabd' }}" placeholder="https://www.tiktok.com/@miniandmamabd">
+                    </div>
+                    <div class="field">
+                        <label>{{ __('YouTube Channel URL') }}</label>
+                        <input type="hidden" name="types[]" value="youtube_url">
+                        <input type="text" name="youtube_url" value="{{ get_setting('youtube_url') ?: 'https://www.youtube.com/channel/UCZw-ODWVyPpJd01fwFOwK0Q' }}" placeholder="https://www.youtube.com/channel/...">
+                    </div>
+                </div>
+
+                <p class="section-label mt-6">{{ __('Outside Dhaka Advance Delivery (৳ 150) — bKash & Bank Details') }}</p>
+
+                <div class="field-grid grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+                    <div class="field">
+                        <label>{{ __('bKash Number (Personal / Merchant)') }}</label>
+                        <input type="hidden" name="types[]" value="advance_bkash_number">
+                        <input type="text" name="advance_bkash_number" value="{{ get_setting('advance_bkash_number') ?: (get_setting('com_phone') ?: '01910-405112') }}" placeholder="01XXXXXXXXX">
+                    </div>
+                    <div class="field">
+                        <label>{{ __('bKash Account Type') }}</label>
+                        <input type="hidden" name="types[]" value="advance_bkash_type">
+                        <input type="text" name="advance_bkash_type" value="{{ get_setting('advance_bkash_type') ?: 'Send Money (Personal)' }}" placeholder="Send Money (Personal) / Payment (Merchant)">
+                    </div>
+                    <div class="field">
+                        <label>{{ __('Bank Name') }}</label>
+                        <input type="hidden" name="types[]" value="advance_bank_name">
+                        <input type="text" name="advance_bank_name" value="{{ get_setting('advance_bank_name') ?: 'Dutch-Bangla Bank PLC (DBBL)' }}" placeholder="e.g. Dutch-Bangla Bank / City Bank">
+                    </div>
+                    <div class="field">
+                        <label>{{ __('Bank Account Name') }}</label>
+                        <input type="hidden" name="types[]" value="advance_bank_account_name">
+                        <input type="text" name="advance_bank_account_name" value="{{ get_setting('advance_bank_account_name') ?: (get_setting('com_name') ?: 'Mini & Mama') }}" placeholder="Account Holder Name">
+                    </div>
+                    <div class="field">
+                        <label>{{ __('Bank Account Number') }}</label>
+                        <input type="hidden" name="types[]" value="advance_bank_account_no">
+                        <input type="text" name="advance_bank_account_no" value="{{ get_setting('advance_bank_account_no') ?: '105.110.0000000' }}" placeholder="Bank A/C Number">
+                    </div>
+                    <div class="field">
+                        <label>{{ __('Bank Branch / Routing Note') }}</label>
+                        <input type="hidden" name="types[]" value="advance_bank_branch">
+                        <input type="text" name="advance_bank_branch" value="{{ get_setting('advance_bank_branch') ?: 'Mirpur Branch, Dhaka' }}" placeholder="Branch Name & Routing No">
+                    </div>
+                </div>
+
                 <p class="section-label mt-6">{{ __('Special Deals Welcome Popup') }}</p>
 
                 <div class="field-grid grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">

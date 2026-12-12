@@ -510,41 +510,18 @@
             <p style="font-size: 13px; color: #64748B; margin: 0;">Shop by category — carefully chosen daily trend highlights</p>
         </div>
 
-        {{-- Category Tabs Bar --}}
-        <div class="shein-tab-nav-bar" style="display: flex; justify-content: center; align-items: center; gap: 26px; border-bottom: 1px solid #FCE7F3; overflow-x: auto; white-space: nowrap; margin-bottom: 20px; padding-bottom: 0;">
-            <button type="button" class="shein-tab-pill active" onclick="switchCategoryTab('women', this)">Women</button>
-            <button type="button" class="shein-tab-pill" onclick="switchCategoryTab('men', this)">Men</button>
-            <button type="button" class="shein-tab-pill" onclick="switchCategoryTab('plus', this)">Plus Size</button>
-            <button type="button" class="shein-tab-pill" onclick="switchCategoryTab('kids', this)">Kids</button>
-            <button type="button" class="shein-tab-pill" onclick="switchCategoryTab('home', this)">Home & Living</button>
-            <button type="button" class="shein-tab-pill" onclick="switchCategoryTab('beauty', this)">Beauty & Health</button>
-            <button type="button" class="shein-tab-pill" onclick="switchCategoryTab('shoes', this)">Shoes & Bags</button>
+        {{-- Dynamic Store Category Tabs Bar --}}
+        <div class="shein-tab-nav-bar" style="display: flex; justify-content: flex-start; align-items: center; gap: 22px; border-bottom: 1px solid #FCE7F3; overflow-x: auto; white-space: nowrap; margin-bottom: 20px; padding-bottom: 0;">
+            <button type="button" class="shein-tab-pill active" onclick="switchCategoryTab('all', this)">All Products</button>
+            @foreach($sidebarCategories as $tabCat)
+                <button type="button" class="shein-tab-pill" onclick="switchCategoryTab('cat-{{ $tabCat->id }}', this)">{{ $tabCat->name }}</button>
+            @endforeach
         </div>
 
         {{-- 5-Column Responsive Product Grid --}}
         <div class="shein-card-grid" id="sheinMainProductGrid" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px 12px;">
             @foreach($dbProducts as $prod)
                 @php
-                    $nameLower = strtolower($prod->name);
-                    $catLower = strtolower($prod->category?->name ?? '');
-
-                    $tab = 'women';
-                    if (str_contains($nameLower, 'plus') || str_contains($nameLower, 'curve') || str_contains($catLower, 'plus')) {
-                        $tab = 'plus';
-                    } elseif (str_contains($nameLower, 'kid') || str_contains($nameLower, 'baby') || str_contains($catLower, 'kid')) {
-                        $tab = 'kids';
-                    } elseif (str_contains($nameLower, 'shoe') || str_contains($nameLower, 'bag') || str_contains($nameLower, 'heel') || str_contains($nameLower, 'mule') || str_contains($catLower, 'shoe') || str_contains($catLower, 'bag') || str_contains($catLower, 'footwear')) {
-                        $tab = 'shoes';
-                    } elseif (str_contains($nameLower, 'beauty') || str_contains($nameLower, 'makeup') || str_contains($catLower, 'beauty')) {
-                        $tab = 'beauty';
-                    } elseif (str_contains($nameLower, 'home') || str_contains($nameLower, 'living') || str_contains($catLower, 'home')) {
-                        $tab = 'home';
-                    } elseif (preg_match('/\bmen(\'s)?\b/i', $nameLower) && !str_contains($nameLower, 'women')) {
-                        $tab = 'men';
-                    } else {
-                        $tab = 'women';
-                    }
-
                     $isSale = ($prod->discount > 0) || !empty($prod->badge) || ($prod->selling_price < $prod->dis_selling_price);
                     $cartItem = [
                         'id' => $prod->id,
@@ -553,7 +530,7 @@
                         'image' => $prod->image_url,
                     ];
                 @endphp
-                <div class="shein-product-item" data-tab-group="{{ $tab }}" style="display: flex; flex-direction: column; background: #ffffff; border: 1px solid #F3E8F0; border-radius: 14px; padding: 10px; box-shadow: 0 3px 12px rgba(233,30,99,0.04); transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-3px)'; this.style.boxShadow='0 8px 20px rgba(233,30,99,0.1)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 3px 12px rgba(233,30,99,0.04)';">
+                <div class="shein-product-item" data-tab-cat="cat-{{ $prod->category_id ?? 0 }}" style="display: flex; flex-direction: column; background: #ffffff; border: 1px solid #F3E8F0; border-radius: 14px; padding: 10px; box-shadow: 0 3px 12px rgba(233,30,99,0.04); transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-3px)'; this.style.boxShadow='0 8px 20px rgba(233,30,99,0.1)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 3px 12px rgba(233,30,99,0.04)';">
                     <div style="position: relative; width: 100%; aspect-ratio: 3/4; border-radius: 10px; overflow: hidden; background: #FFF9FC; cursor: pointer;" onclick="window.location='{{ route('frontend.product', $prod->id) }}'">
                         <img src="{{ $prod->image_url }}" alt="{{ $prod->name }}" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 0.15s ease;" onmouseover="this.style.opacity='0.92'" onmouseout="this.style.opacity='1'">
                         <button type="button" class="shein-heart-btn" data-id="{{ $prod->id }}" onclick="event.stopPropagation(); toggleWishlist({{ json_encode($cartItem) }})" style="width: 28px; height: 28px; top: 8px; right: 8px; font-size: 13px;"><i class="fa-regular fa-heart"></i></button>
@@ -574,6 +551,11 @@
                     </div>
                 </div>
             @endforeach
+        </div>
+
+        <div id="featuredCategoryEmpty" style="display: none; text-align: center; padding: 36px 20px; background: #FFF9FC; border: 1px dashed #FBCFE8; border-radius: 16px; margin-top: 12px;">
+            <div style="font-size: 14px; font-weight: 700; color: #64748B; margin-bottom: 10px;">No featured products found in this category yet.</div>
+            <button type="button" onclick="switchCategoryTab('all', document.querySelector('.shein-tab-pill'))" style="background: #E91E63; color: #fff; font-size: 12px; font-weight: 800; padding: 8px 20px; border-radius: 999px; border: none; cursor: pointer;">Show All Products</button>
         </div>
 
         <div style="text-align: center; margin-top: 32px;">
@@ -598,17 +580,12 @@
             <h2 style="font-size: 22px; font-weight: 900; text-transform: uppercase; color: #1E293B; letter-spacing: 0.5px; margin: 0 0 6px;">
                 Customer Reviews & Experiences
             </h2>
-            <p style="font-size: 13px; color: #64748B; margin: 0;">Trusted by over 50,000+ happy customers worldwide</p>
+            <p style="font-size: 13px; color: #64748B; margin: 0;">Real feedback from verified {{ get_setting('com_name') ?: 'Mini & Mama' }} customers</p>
         </div>
 
         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;" class="reviews-grid">
             @php
                 $dbReviews = \App\Models\ProductReview::with('product')->approved()->latest()->take(6)->get();
-                $fallbackReviews = [
-                    ['name' => 'Sarah M.', 'rating' => 5, 'text' => 'The fabric quality exceeded my expectations! Delivered within 3 days and fits perfectly. Will definitely order again.', 'product' => 'Summer Floral Maxi Dress', 'verified' => true],
-                    ['name' => 'Aisyah K.', 'rating' => 5, 'text' => 'Super fast delivery and cash on delivery made it completely worry-free. Customer support was also very helpful!', 'product' => 'Ribbed Knit Casual Top', 'verified' => true],
-                    ['name' => 'Farhana Z.', 'rating' => 5, 'text' => 'Great value for money! I got the 15% discount on my first order. 10/10 recommend to all fashion lovers.', 'product' => 'High Waist Wide Leg Pants', 'verified' => true],
-                ];
             @endphp
             @if($dbReviews->isNotEmpty())
                 @foreach($dbReviews as $rev)
@@ -616,11 +593,11 @@
                         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
                             <div style="display: flex; align-items: center; gap: 10px;">
                                 <div style="width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #FF1E74 0%, #8B5CF6 100%); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px;">
-                                    {{ substr($rev->customer_name, 0, 1) }}
+                                    {{ strtoupper(substr($rev->customer_name, 0, 1)) }}
                                 </div>
                                 <div>
                                     <div style="font-size: 13px; font-weight: 800; color: #1E293B;">{{ $rev->customer_name }}</div>
-                                    @if($rev->is_verified_buyer)
+                                    @if($rev->verified_purchase)
                                         <div style="font-size: 10px; color: #10B981; font-weight: 700;">
                                             <i class="fa-solid fa-circle-check"></i> Verified Buyer
                                         </div>
@@ -633,47 +610,26 @@
                                 @endfor
                             </div>
                         </div>
+                        @if(!empty($rev->review_title))
+                            <div style="font-size: 13px; font-weight: 800; color: #1E293B; margin-bottom: 6px;">{{ $rev->review_title }}</div>
+                        @endif
                         <p style="font-size: 13px; color: #475569; line-height: 1.5; margin: 0 0 14px; font-style: italic;">
                             "{{ $rev->comment }}"
                         </p>
                         @if($rev->product)
                             <div style="border-top: 1px solid #FCE7F3; padding-top: 10px; font-size: 11px; color: #64748B;">
-                                <i class="fa-solid fa-tag" style="margin-right: 4px; color: #E91E63;"></i> Purchased: <strong>{{ $rev->product->name }}</strong>
+                                <i class="fa-solid fa-tag" style="margin-right: 4px; color: #E91E63;"></i> Purchased: <a href="{{ route('frontend.product', $rev->product->id) }}" style="color: #1E293B; font-weight: 700; text-decoration: none;">{{ $rev->product->name }}</a>
                             </div>
                         @endif
                     </div>
                 @endforeach
             @else
-                @foreach($fallbackReviews as $rev)
-                    <div style="background: linear-gradient(180deg, #FFFFFF 0%, #FFF9FC 100%); border: 1px solid #FCE7F3; border-radius: 16px; padding: 22px; box-shadow: 0 4px 14px rgba(233,30,99,0.05);">
-                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
-                            <div style="display: flex; align-items: center; gap: 10px;">
-                                <div style="width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #FF1E74 0%, #8B5CF6 100%); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px;">
-                                    {{ substr($rev['name'], 0, 1) }}
-                                </div>
-                                <div>
-                                    <div style="font-size: 13px; font-weight: 800; color: #1E293B;">{{ $rev['name'] }}</div>
-                                    @if($rev['verified'])
-                                        <div style="font-size: 10px; color: #10B981; font-weight: 700;">
-                                            <i class="fa-solid fa-circle-check"></i> Verified Buyer
-                                        </div>
-                                    @endif
-                                </div>
-                            </div>
-                            <div style="color: #F59E0B; font-size: 12px;">
-                                @for($s = 0; $s < $rev['rating']; $s++)
-                                    <i class="fa-solid fa-star"></i>
-                                @endfor
-                            </div>
-                        </div>
-                        <p style="font-size: 13px; color: #475569; line-height: 1.5; margin: 0 0 14px; font-style: italic;">
-                            "{{ $rev['text'] }}"
-                        </p>
-                        <div style="border-top: 1px solid #FCE7F3; padding-top: 10px; font-size: 11px; color: #64748B;">
-                            <i class="fa-solid fa-tag" style="margin-right: 4px; color: #E91E63;"></i> Purchased: <strong>{{ $rev['product'] }}</strong>
-                        </div>
-                    </div>
-                @endforeach
+                <div style="grid-column: 1 / -1; background: linear-gradient(180deg, #FFFFFF 0%, #FFF9FC 100%); border: 1px dashed #FBCFE8; border-radius: 16px; padding: 34px 20px; text-align: center;">
+                    <div style="font-size: 28px; margin-bottom: 8px;">💬</div>
+                    <div style="font-size: 15px; font-weight: 800; color: #1E293B; margin-bottom: 6px;">No customer reviews published yet</div>
+                    <p style="font-size: 13px; color: #64748B; max-width: 520px; margin: 0 auto 14px;">We publish only genuine customer feedback. Shop with us and share your real experience on any product page!</p>
+                    <a href="{{ route('frontend.category', 'all') }}" style="display: inline-block; background: linear-gradient(90deg, #FF1E74 0%, #D80B65 100%); color: #fff; font-size: 12px; font-weight: 800; padding: 9px 22px; border-radius: 999px; text-decoration: none;">Browse Products</a>
+                </div>
             @endif
         </div>
     </section>
@@ -1038,10 +994,11 @@
         btn.style.borderBottom = '3px solid #E91E63';
 
         const items = document.querySelectorAll('.shein-product-item');
+        const emptyBox = document.getElementById('featuredCategoryEmpty');
         let matchCount = 0;
         items.forEach(item => {
-            const itemTab = item.getAttribute('data-tab-group');
-            if (tab === 'all' || itemTab === tab) {
+            const itemCat = item.getAttribute('data-tab-cat');
+            if (tab === 'all' || itemCat === tab) {
                 item.style.display = 'flex';
                 matchCount++;
             } else {
@@ -1049,15 +1006,15 @@
             }
         });
 
-        if (matchCount === 0) {
-            items.forEach(item => item.style.display = 'flex');
+        if (emptyBox) {
+            emptyBox.style.display = matchCount === 0 ? 'block' : 'none';
         }
     }
 
     document.addEventListener('DOMContentLoaded', function() {
         const defaultTab = document.querySelector('.shein-tab-pill.active');
         if (defaultTab) {
-            switchCategoryTab('women', defaultTab);
+            switchCategoryTab('all', defaultTab);
         }
     });
 </script>

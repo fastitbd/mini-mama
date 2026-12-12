@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Shop The Latest Styles | Fashion Clothes for Women, Men & Kids Online | ' . (get_setting('com_name') ?: 'FAST IT'))</title>
-    <meta name="description" content="Shop affordable and fashionable items on Women, Kids & more! ✓Get ৳100 Off Your First Order ✓Cash On Delivery ✓Free Shipping On Orders ৳1,500+ ✓Secured Checkout ✓20-Day Easy Return ✓1000+ New Arrivals Dropped Daily, Types: Dresses, Tops, Pants, Skirts, Shoes, and Accessories.">
+    <meta name="description" content="Shop affordable and fashionable items on Women, Kids & more! ✓Get ৳100 Off Your First Order ✓Cash On Delivery ✓Inside Dhaka ৳70 & Outside Dhaka ৳150 Delivery ✓Secured Checkout ✓20-Day Easy Return ✓1000+ New Arrivals Dropped Daily.">
     <link rel="icon" type="image/png" href="{{ !empty(get_setting('system_icon')) && file_exists(public_path('uploads/logo/' . get_setting('system_icon'))) ? url('uploads/logo/' . get_setting('system_icon')) : 'https://sc.ltwebstatic.com/she_dist/images/touch-icon-ipad-144-47ceee2d97.png' }}">
     
     <!-- Shein Fonts: Muli and Jost -->
@@ -925,8 +925,8 @@
                         <i class="fa-solid fa-truck-fast"></i>
                     </div>
                     <div>
-                        <div style="font-size:12px; font-weight:800; color:#1E293B; text-transform:uppercase;">FAST DELIVERY</div>
-                        <div style="font-size:11px; color:#64748B;">Free on orders over ৳1,500</div>
+                        <div style="font-size:12px; font-weight:800; color:#1E293B; text-transform:uppercase;">NATIONWIDE DELIVERY</div>
+                        <div style="font-size:11px; color:#64748B;">Dhaka ৳70 • Outside Dhaka ৳150 Advance</div>
                     </div>
                 </div>
                 <div style="display:flex; align-items:center; gap:14px; background:#ffffff; padding:14px 16px; border-radius:14px; border:1px solid #DCFCE7; box-shadow:0 3px 10px rgba(16,185,129,0.05);">
@@ -974,9 +974,9 @@
         </div>
 
         <div class="cart-shipping-banner">
-            <div id="drawerMeterText">🚚 Add ৳ 1,500.00 more to unlock FREE SHIPPING!</div>
+            <div id="drawerMeterText">🚚 Delivery Charge: <strong>৳ 70</strong> (Dhaka) | <strong>৳ 150</strong> (Outside Dhaka Advance)</div>
             <div class="shipping-meter-bg">
-                <div class="shipping-meter-fill" id="drawerMeterFill" style="width:0%;"></div>
+                <div class="shipping-meter-fill" id="drawerMeterFill" style="width:100%;"></div>
             </div>
         </div>
 
@@ -1049,7 +1049,7 @@
                 </button>
 
                 <div style="font-size:11px; color:#666; line-height:1.6; margin-top:10px;">
-                    ✓ Free Shipping on orders over ৳1,500<br>
+                    ✓ Inside Dhaka Delivery: ৳ 70 | Outside Dhaka: ৳ 150 (Advance)<br>
                     ✓ 20-Day Easy Return Policy<br>
                     ✓ Cash on Delivery Available
                 </div>
@@ -1362,22 +1362,18 @@
         }
 
         function calculateDrawerTotals(subtotal) {
-            const freeThresh = 1500.00;
             const meterText = document.getElementById('drawerMeterText');
             const meterFill = document.getElementById('drawerMeterFill');
 
-            if (subtotal >= freeThresh) {
-                meterText.innerHTML = `🎉 Congratulations! You unlocked <strong>FREE SHIPPING!</strong>`;
-                meterFill.style.width = '100%';
-            } else {
-                const diff = (freeThresh - subtotal).toFixed(2);
-                const pct = Math.min(100, (subtotal / freeThresh) * 100);
-                meterText.innerHTML = `🚚 Add <strong>৳ ${diff}</strong> more to unlock FREE SHIPPING!`;
-                meterFill.style.width = `${pct}%`;
+            if (meterText) {
+                meterText.innerHTML = `🚚 Delivery Charge: <strong>৳ 70</strong> (Dhaka) &bull; <strong>৳ 150 Advance</strong> (Outside Dhaka)`;
+            }
+            if (meterFill) {
+                meterFill.style.width = subtotal > 0 ? '100%' : '0%';
             }
 
             const discount = subtotal * discountRate;
-            const shipping = (subtotal >= freeThresh || subtotal === 0) ? 0.00 : 70.00;
+            const shipping = subtotal === 0 ? 0.00 : 70.00;
             const finalTotal = Math.max(0, subtotal - discount + shipping);
 
             document.getElementById('drawerSubtotalText').innerText = `৳ ${subtotal.toFixed(2)}`;
@@ -1389,7 +1385,7 @@
                 document.getElementById('drawerDiscountRow').style.display = 'none';
             }
 
-            document.getElementById('drawerShippingVal').innerText = shipping === 0 ? 'FREE' : `৳ ${shipping.toFixed(2)}`;
+            document.getElementById('drawerShippingVal').innerText = shipping === 0 ? '৳ 0.00' : `৳ ${shipping.toFixed(2)}`;
             document.getElementById('drawerTotalText').innerText = `৳ ${finalTotal.toFixed(2)}`;
         }
 

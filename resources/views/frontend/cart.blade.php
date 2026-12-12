@@ -11,17 +11,17 @@
         <span style="color: #111; font-weight: 600;">Shopping Bag</span>
     </div>
 
-    <!-- Free Shipping Progress Notice -->
+    <!-- Delivery Policy Notice -->
     <div style="background: #FFF7F5; border: 1px solid #FFE4DE; padding: 16px 24px; border-radius: 4px; margin-bottom: 28px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
             <div style="font-size: 13px; font-weight: 700; color: var(--shein-red); display: flex; align-items: center; gap: 8px;">
                 <i class="fa-solid fa-truck-fast"></i>
-                <span id="pageMeterText">Add ৳ 1,500.00 more to unlock FREE STANDARD SHIPPING!</span>
+                <span id="pageMeterText">Delivery Charge: Inside Dhaka ৳ 70 | Outside Dhaka ৳ 150 (Advance Payment Required)</span>
             </div>
-            <span style="font-size: 12px; font-weight: 800; color: #222;">Standard Shipping: ৳ 70.00</span>
+            <span style="font-size: 12px; font-weight: 800; color: #222;">Dhaka: ৳ 70 • Outside Dhaka: ৳ 150</span>
         </div>
         <div style="background: #FFE4DE; height: 7px; border-radius: 4px; overflow: hidden;">
-            <div id="pageMeterFill" style="background: var(--shein-red); height: 100%; width: 0%; transition: width 0.3s ease;"></div>
+            <div id="pageMeterFill" style="background: var(--shein-red); height: 100%; width: 100%; transition: width 0.3s ease;"></div>
         </div>
     </div>
 
@@ -119,7 +119,7 @@
             </div>
 
             <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 14px; color: #555;">
-                <span>Estimated Shipping</span>
+                <span>Delivery Fee (Dhaka ৳70 / Outside ৳150)</span>
                 <span id="summaryShipping" style="font-weight: 700; color: #222;">৳ 70.00</span>
             </div>
 
@@ -286,23 +286,19 @@
     }
 
     function calculatePageTotals(subtotal) {
-        const freeShippingThreshold = 1500.00;
         const meterText = document.getElementById('pageMeterText');
         const meterFill = document.getElementById('pageMeterFill');
 
-        if (subtotal >= freeShippingThreshold) {
-            meterText.innerHTML = `🎉 Congratulations! You have unlocked <strong>FREE STANDARD SHIPPING!</strong>`;
-            meterFill.style.width = '100%';
-        } else {
-            const gap = (freeShippingThreshold - subtotal).toFixed(2);
-            const pct = Math.min(100, (subtotal / freeShippingThreshold) * 100);
-            meterText.innerHTML = `Add <strong>৳ ${gap}</strong> more to unlock FREE STANDARD SHIPPING!`;
-            meterFill.style.width = `${pct}%`;
+        if (meterText) {
+            meterText.innerHTML = `Delivery Charge: <strong>Inside Dhaka ৳ 70</strong> | <strong>Outside Dhaka ৳ 150 (Advance via bKash / Bank)</strong>`;
+        }
+        if (meterFill) {
+            meterFill.style.width = subtotal > 0 ? '100%' : '0%';
         }
 
         const discountVal = subtotal * discountRate;
         const pointsVal = (usePoints && subtotal > 300) ? 150.00 : 0.00;
-        const shippingVal = (subtotal >= freeShippingThreshold || subtotal === 0) ? 0.00 : 70.00;
+        const shippingVal = subtotal === 0 ? 0.00 : 70.00;
         const grandTotal = Math.max(0, subtotal - discountVal - pointsVal + shippingVal);
 
         document.getElementById('summarySubtotal').innerText = `৳ ${subtotal.toFixed(2)}`;
@@ -319,7 +315,7 @@
         const pointsRow = document.getElementById('summaryPointsRow');
         pointsRow.style.display = pointsVal > 0 ? 'flex' : 'none';
 
-        document.getElementById('summaryShipping').innerText = shippingVal === 0 ? 'FREE' : `৳ ${shippingVal.toFixed(2)}`;
+        document.getElementById('summaryShipping').innerText = shippingVal === 0 ? '৳ 0.00' : `৳ ${shippingVal.toFixed(2)}`;
         document.getElementById('summaryTotal').innerText = `৳ ${grandTotal.toFixed(2)}`;
     }
 

@@ -3,9 +3,14 @@
      ========================================== -->
 @php
     $headerPhone = get_setting('com_phone') ?: '01910-405112';
-    $headerFb = get_setting('facebook_url') ?: 'https://facebook.com';
-    $headerIg = get_setting('instagram_url') ?: 'https://instagram.com';
-    $headerYt = get_setting('youtube_url') ?: 'https://youtube.com';
+    $rawFb = get_setting('facebook_url');
+    $headerFb = ($rawFb && !in_array(rtrim($rawFb, '/'), ['https://facebook.com', 'http://facebook.com'])) ? $rawFb : 'https://www.facebook.com/miniandmamabd';
+    $rawIg = get_setting('instagram_url');
+    $headerIg = ($rawIg && !in_array(rtrim($rawIg, '/'), ['https://instagram.com', 'http://instagram.com'])) ? $rawIg : 'https://www.instagram.com/miniandmama5';
+    $rawTt = get_setting('tiktok_url');
+    $headerTt = ($rawTt && !in_array(rtrim($rawTt, '/'), ['https://tiktok.com', 'http://tiktok.com'])) ? $rawTt : 'https://www.tiktok.com/@miniandmamabd';
+    $rawYt = get_setting('youtube_url');
+    $headerYt = ($rawYt && !in_array(rtrim($rawYt, '/'), ['https://youtube.com', 'http://youtube.com'])) ? $rawYt : 'https://www.youtube.com/channel/UCZw-ODWVyPpJd01fwFOwK0Q';
     $isCustomerLoggedIn = session()->has('customer_auth');
     $cust = session('customer_auth');
 @endphp
@@ -22,9 +27,10 @@
         </div>
         <div style="display: flex; align-items: center; gap: 16px; font-size: 11px; color: #ffffff;">
             <div class="top-social-icons" style="display: flex; align-items: center; gap: 10px; font-size: 13px;">
-                <a href="{{ $headerFb }}" target="_blank" style="color: #ffffff;"><i class="fa-brands fa-facebook"></i></a>
-                <a href="{{ $headerIg }}" target="_blank" style="color: #ffffff;"><i class="fa-brands fa-instagram"></i></a>
-                <a href="{{ $headerYt }}" target="_blank" style="color: #ffffff;"><i class="fa-brands fa-youtube"></i></a>
+                <a href="{{ $headerFb }}" target="_blank" rel="noopener noreferrer" title="Facebook" style="color: #ffffff;"><i class="fa-brands fa-facebook"></i></a>
+                <a href="{{ $headerIg }}" target="_blank" rel="noopener noreferrer" title="Instagram" style="color: #ffffff;"><i class="fa-brands fa-instagram"></i></a>
+                <a href="{{ $headerTt }}" target="_blank" rel="noopener noreferrer" title="TikTok" style="color: #ffffff;"><i class="fa-brands fa-tiktok"></i></a>
+                <a href="{{ $headerYt }}" target="_blank" rel="noopener noreferrer" title="YouTube" style="color: #ffffff;"><i class="fa-brands fa-youtube"></i></a>
             </div>
             <a href="{{ route('frontend.track_order') }}" style="display: flex; align-items: center; gap: 4px; color: #ffffff; text-decoration: none;">
                 <i class="fa-solid fa-location-dot"></i> Track Order

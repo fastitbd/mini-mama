@@ -221,6 +221,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified',
     Route::controller(\App\Http\Controllers\Backend\ProductReviewController::class)->prefix('reviews')->name('reviews.')->group(function () {
         Route::get('/', 'index')->name('index');
         Route::post('/', 'store')->name('store');
+        Route::put('/{id}', 'update')->name('update');
         Route::post('/{id}/status', 'updateStatus')->name('status');
         Route::delete('/{id}', 'destroy')->name('destroy');
     });

@@ -29,6 +29,7 @@ class ProductReviewController extends Controller
         }
 
         $reviews = $query->paginate(15)->appends($request->all());
+        $products = Product::orderBy('name')->get(['id', 'name']);
 
         $counts = [
             'all' => ProductReview::count(),
@@ -37,7 +38,7 @@ class ProductReviewController extends Controller
             'rejected' => ProductReview::where('status', 'rejected')->count(),
         ];
 
-        return view('backend.pages.reviews.index', compact('reviews', 'counts'));
+        return view('backend.pages.reviews.index', compact('reviews', 'counts', 'products'));
     }
 
     public function store(Request $request)
@@ -63,16 +64,44 @@ class ProductReviewController extends Controller
         return redirect()->back()->with('success', 'Customer review added successfully!');
     }
 
+    public function update(Request $request, $id)
+    {
+        $request->validate([
+            'customer_name' => 'required|max:100',
+            'rating' => 'required|integer|min:1|max:5',
+            'comment' => 'required',
+        ]);
+
+        $review = ProductReview::findOrFail($id);
+        $review->update([
+            'product_id' => $request->product_id ?: null,
+            'customer_name' => $request->customer_name,
+            'customer_email' => $request->customer_email,
+            'customer_phone' => $request->customer_phone,
+            'rating' => (int)$request->rating,
+            'review_title' => $request->review_title,
+            'comment' => $request->comment,
+            'status' => $request->status ?: $review->status,
+            'verified_purchase' => $request->has('verified_purchase') ? 1 : 0,
+        ]);
+
+        return redirect()->back()->with('success', 'Customer review updated successfully!');
+    }
+
     public function updateStatus(Request $request, $id)
     {
         $review = ProductReview::findOrFail($id);
         $review->status = $request->status;
         $review->save();
 
-        return response()->json([
-            'status' => 'success',
-            'message' => 'Review status updated to ' . $review->status,
-        ]);
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Review status updated to ' . $review->status,
+            ]);
+        }
+
+        return redirect()->back()->with('success', 'Review status updated to ' . ucfirst($review->status) . '!');
     }
 
     public function destroy($id)

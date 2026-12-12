@@ -32,14 +32,25 @@
         <span style="font-size: 12px; color: #15803D;">🔒 100% Secure 256-Bit SSL Checkout</span>
     </div>
 
+    @if(session('error'))
+        <div style="background: #FEF2F2; border: 1px solid #FCA5A5; color: #DC2626; padding: 14px 20px; border-radius: 4px; margin-bottom: 20px; font-size: 13px; font-weight: 700;">
+            <i class="fa-solid fa-triangle-exclamation" style="margin-right: 6px;"></i> {{ session('error') }}
+        </div>
+    @endif
+
     <!-- Main Checkout Form Layout -->
     <form action="{{ route('frontend.place_order') }}" method="POST" id="sheinCheckoutForm" onsubmit="return handleCheckoutSubmit(event)">
         @csrf
         <input type="hidden" name="cart_items_json" id="inputCartItemsJson" value="">
         <input type="hidden" name="order_subtotal" id="inputOrderSubtotal" value="0">
         <input type="hidden" name="order_discount" id="inputOrderDiscount" value="0">
-        <input type="hidden" name="shipping_fee" id="inputShippingFee" value="0">
+        <input type="hidden" name="shipping_fee" id="inputShippingFee" value="70">
         <input type="hidden" name="order_total" id="inputOrderTotal" value="0">
+        <input type="hidden" name="advance_paid" id="inputAdvancePaid" value="0">
+        <input type="hidden" name="advance_amount" id="inputAdvanceAmount" value="0">
+        <input type="hidden" name="advance_payment_method" id="inputAdvanceMethod" value="bKash">
+        <input type="hidden" name="advance_sender_number" id="inputAdvanceSender" value="">
+        <input type="hidden" name="advance_transaction_id" id="inputAdvanceTrx" value="">
 
         <div style="display: grid; grid-template-columns: 1fr 400px; gap: 36px; align-items: start;" class="checkout-grid">
             
@@ -113,7 +124,7 @@
                         </div>
                         <div>
                             <label style="display: block; font-size: 12px; font-weight: 700; color: #222; margin-bottom: 6px;">District *</label>
-                            <select name="city" id="bdDistrict" style="width: 100%; height: 42px; border: 1px solid #d5d5d5; border-radius: 2px; padding: 0 8px; font-size: 12px; font-family: inherit; outline: none; background: #fff; box-sizing: border-box;">
+                            <select name="city" id="bdDistrict" onchange="updateBdDistrict(this.value)" style="width: 100%; height: 42px; border: 1px solid #d5d5d5; border-radius: 2px; padding: 0 8px; font-size: 12px; font-family: inherit; outline: none; background: #fff; box-sizing: border-box;">
                                 <option value="Dhaka" selected>Dhaka</option>
                                 <option value="Gazipur">Gazipur</option>
                                 <option value="Narayanganj">Narayanganj</option>
@@ -195,11 +206,11 @@
                             <input type="radio" name="shipping_method" value="Standard Home Delivery" checked onchange="selectShippingMethod('standard')" style="margin-top: 3px; accent-color: #000000;">
                             <div style="flex: 1;">
                                 <div style="display: flex; justify-content: space-between; align-items: center;">
-                                    <span style="font-size: 13px; font-weight: 800; color: #000;">Standard Home Delivery</span>
+                                    <span style="font-size: 13px; font-weight: 800; color: #000;" id="shipStdTitle">Standard Home Delivery (Inside Dhaka ৳ 70)</span>
                                     <span style="font-size: 13px; font-weight: 800; color: #FA2C19;" id="shipCostLabel">৳ 70.00</span>
                                 </div>
-                                <div style="font-size: 12px; color: #666; margin-top: 4px;" id="shipEstimateText">Estimated Delivery: 2-4 Days</div>
-                                <div style="font-size: 11px; color: #10B981; font-weight: 600; margin-top: 2px;">✓ Real-time SMS & courier tracking updates</div>
+                                <div style="font-size: 12px; color: #666; margin-top: 4px;" id="shipEstimateText">Inside Dhaka: ৳ 70 (1-2 Days) • Outside Dhaka: ৳ 150 (2-4 Days, Advance Payment Required)</div>
+                                <div style="font-size: 11px; color: #10B981; font-weight: 600; margin-top: 2px;">✓ Real-time SMS & courier tracking updates (No Free Shipping)</div>
                             </div>
                         </label>
 
@@ -267,6 +278,98 @@
                             </div>
                         </label>
                     </div>
+
+                    <!-- OUTSIDE DHAKA ৳ 150 ADVANCE DELIVERY PAYMENT BOX -->
+                    @php
+                        $advBkashNo = get_setting('advance_bkash_number') ?: (get_setting('com_phone') ?: '01910-405112');
+                        $advBkashType = get_setting('advance_bkash_type') ?: 'Send Money (Personal)';
+                        $advBankName = get_setting('advance_bank_name') ?: 'Dutch-Bangla Bank PLC (DBBL)';
+                        $advBankAccName = get_setting('advance_bank_account_name') ?: (get_setting('com_name') ?: 'Mini & Mama');
+                        $advBankAccNo = get_setting('advance_bank_account_no') ?: '105.110.0000000';
+                        $advBankBranch = get_setting('advance_bank_branch') ?: 'Mirpur Branch, Dhaka';
+                    @endphp
+                    <div id="outsideDhakaAdvanceBox" style="display: none; margin-top: 18px; border: 2px solid #E91E63; border-radius: 8px; padding: 18px; background: linear-gradient(180deg, #FFF5F8 0%, #FFFFFF 100%);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px dashed #FBCFE8;">
+                            <div>
+                                <div style="font-size: 13px; font-weight: 900; color: #BE185D; display: flex; align-items: center; gap: 6px;">
+                                    <i class="fa-solid fa-shield-halved"></i>
+                                    <span>OUTSIDE DHAKA ADVANCE DELIVERY PAYMENT (৳ 150)</span>
+                                </div>
+                                <div style="font-size: 11px; color: #64748B; margin-top: 2px;">
+                                    ঢাকার বাইরে ডেলিভারি চার্জ <strong>৳ ১৫০ টাকা অগ্রিম</strong> পেমেন্ট করতে হবে। পেমেন্ট করে নিচে TrxID দিয়ে কনফার্ম করুন।
+                                </div>
+                            </div>
+                            <span id="advancePaidBadge" style="background: #FEE2E2; color: #DC2626; font-size: 11px; font-weight: 900; padding: 4px 10px; border-radius: 999px; border: 1px solid #FCA5A5;">
+                                UNPAID — ৳ 150 Required
+                            </span>
+                        </div>
+
+                        <!-- Payment Account Cards: bKash & Bank -->
+                        <div class="checkout-advance-cards" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+                            <!-- bKash Card -->
+                            <div id="advCardBkash" onclick="selectAdvanceChannel('bKash')" style="border: 2px solid #E2136E; background: #FFF0F6; border-radius: 6px; padding: 12px; cursor: pointer; position: relative;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                    <span style="background: #E2136E; color: #fff; font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 4px;">bKash</span>
+                                    <span style="font-size: 11px; font-weight: 800; color: #E2136E;">{{ $advBkashType }}</span>
+                                </div>
+                                <div style="font-size: 11px; color: #555;">bKash Number:</div>
+                                <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 2px 0 4px;">
+                                    <strong style="font-size: 15px; color: #111; font-family: monospace;">{{ $advBkashNo }}</strong>
+                                    <button type="button" onclick="event.stopPropagation(); copyPaymentText('{{ $advBkashNo }}', 'bKash Number')" style="background: #fff; border: 1px solid #E2136E; color: #E2136E; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 4px; cursor: pointer;">Copy</button>
+                                </div>
+                                <div style="font-size: 11px; color: #059669; font-weight: 800;">Amount: ৳ 150.00</div>
+                            </div>
+
+                            <!-- Bank Card -->
+                            <div id="advCardBank" onclick="selectAdvanceChannel('Bank Transfer')" style="border: 1px solid #CBD5E1; background: #F8FAFC; border-radius: 6px; padding: 12px; cursor: pointer; position: relative;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                    <span style="background: #0F172A; color: #fff; font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 4px;">BANK TRANSFER</span>
+                                    <span style="font-size: 10px; font-weight: 700; color: #475569;">{{ $advBankName }}</span>
+                                </div>
+                                <div style="font-size: 11px; color: #334155; line-height: 1.4;">
+                                    A/C Name: <strong>{{ $advBankAccName }}</strong><br>
+                                    A/C No: <strong style="font-family: monospace;">{{ $advBankAccNo }}</strong>
+                                    <button type="button" onclick="event.stopPropagation(); copyPaymentText('{{ $advBankAccNo }}', 'Bank Account Number')" style="background: #fff; border: 1px solid #64748B; color: #0F172A; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 4px; cursor: pointer; margin-left: 4px;">Copy</button><br>
+                                    Branch: {{ $advBankBranch }}
+                                </div>
+                                <div style="font-size: 11px; color: #059669; font-weight: 800; margin-top: 3px;">Amount: ৳ 150.00</div>
+                            </div>
+                        </div>
+
+                        <!-- Verification Form Inside Box -->
+                        <div id="advanceUnpaidForm">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;" class="checkout-advance-inputs">
+                                <div>
+                                    <label style="display: block; font-size: 11px; font-weight: 800; color: #1E293B; margin-bottom: 4px;" id="advSenderLabel">Your bKash Number *</label>
+                                    <input type="text" id="advSenderInput" placeholder="e.g. 017XXXXXXXX" style="width: 100%; height: 38px; border: 1px solid #CBD5E1; border-radius: 4px; padding: 0 10px; font-size: 12px; background: #fff; box-sizing: border-box;">
+                                </div>
+                                <div>
+                                    <label style="display: block; font-size: 11px; font-weight: 800; color: #1E293B; margin-bottom: 4px;" id="advTrxLabel">Transaction ID (TrxID) *</label>
+                                    <input type="text" id="advTrxInput" placeholder="e.g. 9A7B6C5D4E" style="width: 100%; height: 38px; border: 1px solid #CBD5E1; border-radius: 4px; padding: 0 10px; font-size: 12px; text-transform: uppercase; background: #fff; box-sizing: border-box;">
+                                </div>
+                            </div>
+                            <button type="button" onclick="confirmAdvancePayment()" style="width: 100%; height: 40px; background: linear-gradient(90deg, #E2136E 0%, #BE185D 100%); color: #fff; border: none; border-radius: 6px; font-size: 12px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                                <i class="fa-solid fa-circle-check"></i>
+                                <span>CONFIRM &amp; MARK ৳ 150 AS PAID</span>
+                            </button>
+                        </div>
+
+                        <!-- Paid Confirmation Banner -->
+                        <div id="advancePaidBanner" style="display: none; background: #ECFDF5; border: 1px solid #10B981; border-radius: 6px; padding: 12px 14px; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div style="width: 32px; height: 32px; border-radius: 50%; background: #10B981; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;">
+                                    <i class="fa-solid fa-check"></i>
+                                </div>
+                                <div>
+                                    <div style="font-size: 13px; font-weight: 900; color: #065F46;">PAID — ৳ 150.00 Advance Delivery Charge Confirmed!</div>
+                                    <div style="font-size: 11px; color: #047857;" id="advancePaidMetaText">Method: bKash | TrxID: ---</div>
+                                </div>
+                            </div>
+                            <button type="button" onclick="editAdvancePayment()" style="background: #fff; border: 1px solid #10B981; color: #047857; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 4px; cursor: pointer;">
+                                Edit Details
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
             </div>
@@ -291,7 +394,7 @@
                         <input type="text" id="checkoutCouponInput" placeholder="Code (e.g. NEW15)" style="flex: 1; height: 38px; border: 1px solid #ccc; padding: 0 12px; font-size: 12px; font-weight: 700; text-transform: uppercase; outline: none; border-radius: 2px;">
                         <button type="button" onclick="applyCheckoutCoupon()" style="background: #000; color: #fff; font-weight: 800; font-size: 11px; padding: 0 16px; border: none; cursor: pointer; text-transform: uppercase; border-radius: 2px;">APPLY</button>
                     </div>
-                    <div style="font-size: 11px; color: #888; margin-top: 4px;">Popular: <strong>NEW15</strong> (15% OFF) | <strong>FREESHIP</strong></div>
+                    <div style="font-size: 11px; color: #888; margin-top: 4px;">Popular: <strong>NEW15</strong> (15% OFF)</div>
                 </div>
 
                 <!-- Financial Calculation Breakdown -->
@@ -304,19 +407,31 @@
                         <span>Coupon Discount (<span id="coCouponCodeName"></span>)</span>
                         <span id="coCouponDiscountText" style="font-weight: 700;">-৳ 0.00</span>
                     </div>
-                    <div style="display: flex; justify-content: space-between;">
-                        <span>Delivery Fee</span>
-                        <span id="coShippingText" style="font-weight: 700; color: #222;">৳ 70.00</span>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span>Delivery Fee <small id="coDeliveryZoneHint" style="color: #888;">(Inside Dhaka)</small></span>
+                        <span style="display: flex; align-items: center; gap: 6px;">
+                            <span id="coShippingPaidBadge" style="display: none; background: #DCFCE7; color: #166534; font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 4px;">PAID</span>
+                            <span id="coShippingText" style="font-weight: 700; color: #222;">৳ 70.00</span>
+                        </span>
+                    </div>
+                    <div id="coAdvancePaidRow" style="display: none; justify-content: space-between; color: #059669; font-weight: 700;">
+                        <span>Advance Delivery Paid (bKash/Bank)</span>
+                        <span id="coAdvancePaidText">-৳ 150.00</span>
                     </div>
                 </div>
 
                 <!-- Grand Total -->
-                <div style="border-top: 2px solid #222; padding-top: 14px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: baseline;">
-                    <span style="font-size: 16px; font-weight: 900; text-transform: uppercase;">Total</span>
+                <div style="border-top: 2px solid #222; padding-top: 14px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: baseline;">
+                    <span style="font-size: 16px; font-weight: 900; text-transform: uppercase;">Order Total</span>
                     <div style="text-align: right;">
                         <div style="font-size: 26px; font-weight: 900; color: #FA2C19;" id="coTotalText">৳ 0.00</div>
                         <div style="font-size: 10px; color: #888;">All Taxes & Duties Included</div>
                     </div>
+                </div>
+
+                <div id="coRemainingDueBox" style="display: none; background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 6px; padding: 10px 12px; margin-bottom: 18px; justify-content: space-between; align-items: center; font-size: 13px;">
+                    <span style="font-weight: 800; color: #065F46;">Remaining COD Payable:</span>
+                    <span id="coRemainingDueText" style="font-size: 16px; font-weight: 900; color: #059669;">৳ 0.00</span>
                 </div>
 
                 <!-- Place Order Button -->
@@ -328,7 +443,7 @@
                 <!-- Guarantee -->
                 <div style="margin-top: 18px; text-align: center; font-size: 11px; color: #767676; line-height: 1.6;">
                     <div>🛡️ <strong>100% Safe & Secure Checkout</strong></div>
-                    <div>20-Day Easy Returns • Cash On Delivery Supported</div>
+                    <div>7-Day Easy Returns • Dhaka ৳ 70 / Outside Dhaka ৳ 150 Advance</div>
                 </div>
             </div>
 
@@ -354,13 +469,16 @@
     let checkoutDiscountRate = 0;
     let checkoutDiscountAmount = 0;
     let checkoutCouponCode = '';
-    let isFreeShippingCoupon = false;
     let selectedCountry = 'Bangladesh';
     let baseDeliveryFee = 70.00;
     let shippingTier = 'standard'; // 'standard' or 'express'
+    let outsideDhakaAdvanceRequired = false;
+    let advancePaid = false;
+    let selectedAdvanceMethod = 'bKash';
 
     document.addEventListener('DOMContentLoaded', () => {
         loadCheckoutData();
+        syncDeliveryZoneState();
     });
 
     function loadCheckoutData() {
@@ -374,9 +492,9 @@
             checkoutCart = [
                 {
                     id: 101,
-                    name: "Aloruh Women's Elegant Chiffon Contrast Lace Blouse White",
-                    price: 54.00,
-                    size: 'M',
+                    name: "Mini & Mama Stylish Hair Bow & Clip Set",
+                    price: 350.00,
+                    size: 'Free Size',
                     qty: 1,
                     image: '//img.ltwebstatic.com/v4/j/pi/2025/08/20/a7/175567516072f9ba261241443373b007e93789199a_thumbnail_405x552.jpg'
                 }
@@ -386,6 +504,66 @@
 
         calculateDeliveryFee();
         renderCheckoutPreview();
+    }
+
+    function isOutsideDhaka() {
+        if (selectedCountry !== 'Bangladesh') return false;
+        const div = (document.getElementById('bdDivision')?.value || 'Dhaka').trim();
+        const dist = (document.getElementById('bdDistrict')?.value || 'Dhaka').trim();
+        return div !== 'Dhaka' || dist !== 'Dhaka';
+    }
+
+    function syncDeliveryZoneState(showNotice = false) {
+        const advBox = document.getElementById('outsideDhakaAdvanceBox');
+        const zoneHint = document.getElementById('coDeliveryZoneHint');
+        const stdTitle = document.getElementById('shipStdTitle');
+
+        if (selectedCountry === 'Bangladesh') {
+            outsideDhakaAdvanceRequired = isOutsideDhaka();
+            if (outsideDhakaAdvanceRequired) {
+                baseDeliveryFee = 150.00;
+                if (advBox) advBox.style.display = 'block';
+                if (zoneHint) zoneHint.innerText = '(Outside Dhaka • Advance)';
+                if (stdTitle) stdTitle.innerText = 'Standard Home Delivery (Outside Dhaka ৳ 150 Advance)';
+                if (showNotice) showToast('🚚 Outside Dhaka Delivery: ৳ 150 Advance Payment Required via bKash/Bank');
+            } else {
+                baseDeliveryFee = 70.00;
+                advancePaid = false;
+                if (advBox) advBox.style.display = 'none';
+                if (zoneHint) zoneHint.innerText = '(Inside Dhaka)';
+                if (stdTitle) stdTitle.innerText = 'Standard Home Delivery (Inside Dhaka ৳ 70)';
+                resetAdvanceUi();
+                if (showNotice) showToast('🚚 Delivery Charge for Dhaka: ৳ 70.00');
+            }
+        } else {
+            outsideDhakaAdvanceRequired = false;
+            advancePaid = false;
+            if (advBox) advBox.style.display = 'none';
+            if (zoneHint) zoneHint.innerText = '(International)';
+            if (stdTitle) stdTitle.innerText = 'Standard International Delivery';
+            resetAdvanceUi();
+        }
+
+        calculateDeliveryFee();
+        renderCheckoutPreview();
+    }
+
+    function resetAdvanceUi() {
+        const badge = document.getElementById('advancePaidBadge');
+        const form = document.getElementById('advanceUnpaidForm');
+        const banner = document.getElementById('advancePaidBanner');
+        if (badge) {
+            badge.innerText = 'UNPAID — ৳ 150 Required';
+            badge.style.background = '#FEE2E2';
+            badge.style.color = '#DC2626';
+            badge.style.borderColor = '#FCA5A5';
+        }
+        if (form) form.style.display = 'block';
+        if (banner) banner.style.display = 'none';
+        document.getElementById('inputAdvancePaid').value = '0';
+        document.getElementById('inputAdvanceAmount').value = '0';
+        document.getElementById('inputAdvanceSender').value = '';
+        document.getElementById('inputAdvanceTrx').value = '';
     }
 
     function switchCountry(country) {
@@ -398,29 +576,31 @@
             bdFields.style.display = 'grid';
             myFields.style.display = 'none';
             prefix.innerText = '+880';
-            baseDeliveryFee = 70.00;
+            syncDeliveryZoneState(true);
         } else {
             bdFields.style.display = 'none';
             myFields.style.display = 'grid';
             prefix.innerText = '+60';
             baseDeliveryFee = 150.00;
+            syncDeliveryZoneState(false);
         }
-
-        calculateDeliveryFee();
-        renderCheckoutPreview();
     }
 
     function updateBdDivision(div) {
-        // Inside Dhaka = ৳70; Outside Dhaka = ৳130
-        if (div === 'Dhaka') {
-            baseDeliveryFee = 70.00;
-            showToast('🚚 Delivery Charge for Dhaka: ৳ 70.00');
-        } else {
-            baseDeliveryFee = 130.00;
-            showToast('🚚 Delivery Charge outside Dhaka: ৳ 130.00');
+        const distEl = document.getElementById('bdDistrict');
+        if (distEl && div !== 'Dhaka' && distEl.value === 'Dhaka') {
+            for (let i = 0; i < distEl.options.length; i++) {
+                if (distEl.options[i].value === div) {
+                    distEl.value = div;
+                    break;
+                }
+            }
         }
-        calculateDeliveryFee();
-        renderCheckoutPreview();
+        syncDeliveryZoneState(true);
+    }
+
+    function updateBdDistrict(dist) {
+        syncDeliveryZoneState(true);
     }
 
     function updateMyState(state) {
@@ -456,20 +636,117 @@
         renderCheckoutPreview();
     }
 
+    function selectAdvanceChannel(method) {
+        selectedAdvanceMethod = method;
+        document.getElementById('inputAdvanceMethod').value = method;
+
+        const bkashCard = document.getElementById('advCardBkash');
+        const bankCard = document.getElementById('advCardBank');
+        const senderLabel = document.getElementById('advSenderLabel');
+        const senderInput = document.getElementById('advSenderInput');
+        const trxLabel = document.getElementById('advTrxLabel');
+        const trxInput = document.getElementById('advTrxInput');
+
+        if (method === 'bKash') {
+            bkashCard.style.border = '2px solid #E2136E';
+            bkashCard.style.background = '#FFF0F6';
+            bankCard.style.border = '1px solid #CBD5E1';
+            bankCard.style.background = '#F8FAFC';
+            if (senderLabel) senderLabel.innerText = 'Your bKash Number *';
+            if (senderInput) senderInput.placeholder = 'e.g. 017XXXXXXXX';
+            if (trxLabel) trxLabel.innerText = 'bKash Transaction ID (TrxID) *';
+            if (trxInput) trxInput.placeholder = 'e.g. 9A7B6C5D4E';
+        } else {
+            bankCard.style.border = '2px solid #0F172A';
+            bankCard.style.background = '#EFF6FF';
+            bkashCard.style.border = '1px solid #CBD5E1';
+            bkashCard.style.background = '#FFF9FC';
+            if (senderLabel) senderLabel.innerText = 'Sender Bank Account / Name *';
+            if (senderInput) senderInput.placeholder = 'e.g. A/C 105... or Depositor Name';
+            if (trxLabel) trxLabel.innerText = 'Bank Reference / Slip No *';
+            if (trxInput) trxInput.placeholder = 'e.g. TXN-123456';
+        }
+    }
+
+    function copyPaymentText(val, label) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(val).then(() => showToast('📋 ' + label + ' copied: ' + val));
+        } else {
+            showToast('📋 ' + label + ': ' + val);
+        }
+    }
+
+    function confirmAdvancePayment() {
+        const sender = (document.getElementById('advSenderInput')?.value || '').trim();
+        const trx = (document.getElementById('advTrxInput')?.value || '').trim().toUpperCase();
+
+        if (!sender) {
+            showToast('⚠️ Please enter your ' + selectedAdvanceMethod + ' sender number/account.');
+            document.getElementById('advSenderInput')?.focus();
+            return;
+        }
+        if (!trx) {
+            showToast('⚠️ Please enter the Transaction ID (TrxID) / Reference Number.');
+            document.getElementById('advTrxInput')?.focus();
+            return;
+        }
+
+        advancePaid = true;
+        document.getElementById('inputAdvancePaid').value = '1';
+        document.getElementById('inputAdvanceAmount').value = '150.00';
+        document.getElementById('inputAdvanceMethod').value = selectedAdvanceMethod;
+        document.getElementById('inputAdvanceSender').value = sender;
+        document.getElementById('inputAdvanceTrx').value = trx;
+
+        const badge = document.getElementById('advancePaidBadge');
+        if (badge) {
+            badge.innerText = '✓ PAID (৳ 150.00)';
+            badge.style.background = '#DCFCE7';
+            badge.style.color = '#166534';
+            badge.style.borderColor = '#86EFAC';
+        }
+
+        document.getElementById('advanceUnpaidForm').style.display = 'none';
+        const banner = document.getElementById('advancePaidBanner');
+        if (banner) banner.style.display = 'flex';
+        document.getElementById('advancePaidMetaText').innerText = `Method: ${selectedAdvanceMethod} | From: ${sender} | TrxID: ${trx}`;
+
+        const advBox = document.getElementById('outsideDhakaAdvanceBox');
+        if (advBox) advBox.style.borderColor = '#10B981';
+
+        showToast('✅ ৳ 150 Advance Delivery Charge marked as PAID!');
+        renderCheckoutPreview();
+    }
+
+    function editAdvancePayment() {
+        advancePaid = false;
+        const badge = document.getElementById('advancePaidBadge');
+        if (badge) {
+            badge.innerText = 'UNPAID — ৳ 150 Required';
+            badge.style.background = '#FEE2E2';
+            badge.style.color = '#DC2626';
+            badge.style.borderColor = '#FCA5A5';
+        }
+        document.getElementById('advanceUnpaidForm').style.display = 'block';
+        document.getElementById('advancePaidBanner').style.display = 'none';
+        document.getElementById('inputAdvancePaid').value = '0';
+        document.getElementById('inputAdvanceAmount').value = '0';
+        const advBox = document.getElementById('outsideDhakaAdvanceBox');
+        if (advBox) advBox.style.borderColor = '#E91E63';
+        renderCheckoutPreview();
+    }
+
     function calculateDeliveryFee() {
-        let subtotal = checkoutCart.reduce((sum, it) => sum + (it.price * it.qty), 0);
         let actualFee = baseDeliveryFee;
 
         if (shippingTier === 'express') {
             actualFee = baseDeliveryFee + 80.00;
         }
 
-        // Free delivery threshold: ৳ 1500 or coupon
-        if (subtotal >= 1500.00 || checkoutCouponCode === 'FREESHIP' || isFreeShippingCoupon) {
-            actualFee = 0.00;
-        }
-
-        document.getElementById('shipCostLabel').innerText = (subtotal >= 1500.00 || checkoutCouponCode === 'FREESHIP' || isFreeShippingCoupon) ? 'FREE' : `৳ ${baseDeliveryFee.toFixed(2)}`;
+        const stdLabel = document.getElementById('shipCostLabel');
+        if (stdLabel) stdLabel.innerText = `৳ ${baseDeliveryFee.toFixed(2)}`;
+        const expLabel = document.getElementById('shipExpCostLabel');
+        if (expLabel) expLabel.innerText = `৳ ${(baseDeliveryFee + 80.00).toFixed(2)}`;
         return actualFee;
     }
 
@@ -500,21 +777,38 @@
         const actualShipping = calculateDeliveryFee();
         const discVal = checkoutDiscountAmount > 0 ? checkoutDiscountAmount : (subtotal * checkoutDiscountRate);
         const grandTotal = Math.max(0, subtotal - discVal + actualShipping);
+        const advAmount = (outsideDhakaAdvanceRequired && advancePaid) ? 150.00 : 0.00;
+        const remainingDue = Math.max(0, grandTotal - advAmount);
 
         // Update UI
         document.getElementById('coSubtotalText').innerText = `৳ ${subtotal.toFixed(2)}`;
         
         const cpRow = document.getElementById('coCouponRow');
-        if (discVal > 0 || isFreeShippingCoupon) {
+        if (discVal > 0) {
             cpRow.style.display = 'flex';
             document.getElementById('coCouponCodeName').innerText = checkoutCouponCode;
-            document.getElementById('coCouponDiscountText').innerText = discVal > 0 ? `-৳ ${discVal.toFixed(2)}` : 'FREE SHIPPING';
+            document.getElementById('coCouponDiscountText').innerText = `-৳ ${discVal.toFixed(2)}`;
         } else {
             cpRow.style.display = 'none';
         }
 
-        document.getElementById('coShippingText').innerText = actualShipping === 0 ? 'FREE' : `৳ ${actualShipping.toFixed(2)}`;
+        document.getElementById('coShippingText').innerText = `৳ ${actualShipping.toFixed(2)}`;
         document.getElementById('coTotalText').innerText = `৳ ${grandTotal.toFixed(2)}`;
+
+        const paidBadge = document.getElementById('coShippingPaidBadge');
+        const advRow = document.getElementById('coAdvancePaidRow');
+        const dueBox = document.getElementById('coRemainingDueBox');
+        if (advAmount > 0) {
+            if (paidBadge) paidBadge.style.display = 'inline-block';
+            if (advRow) advRow.style.display = 'flex';
+            if (dueBox) dueBox.style.display = 'flex';
+            document.getElementById('coAdvancePaidText').innerText = `-৳ ${advAmount.toFixed(2)}`;
+            document.getElementById('coRemainingDueText').innerText = `৳ ${remainingDue.toFixed(2)}`;
+        } else {
+            if (paidBadge) paidBadge.style.display = 'none';
+            if (advRow) advRow.style.display = 'none';
+            if (dueBox) dueBox.style.display = 'none';
+        }
 
         // Sync hidden form inputs
         document.getElementById('inputCartItemsJson').value = JSON.stringify(checkoutCart);
@@ -552,7 +846,6 @@
                     checkoutDiscountRate = 0;
                     checkoutDiscountAmount = data.discount_amount;
                 }
-                isFreeShippingCoupon = data.free_shipping;
                 showToast('🎉 ' + data.message);
                 renderCheckoutPreview();
             } else {
@@ -565,10 +858,6 @@
                 checkoutDiscountAmount = 0;
                 checkoutCouponCode = 'NEW15';
                 showToast('🎉 15% OFF Coupon Applied!');
-            } else if (code === 'FREESHIP') {
-                isFreeShippingCoupon = true;
-                checkoutCouponCode = 'FREESHIP';
-                showToast('🚚 Free Shipping Applied!');
             } else {
                 showToast(`❌ Coupon "${code}" is invalid or expired.`);
                 return;
@@ -597,6 +886,16 @@
     }
 
     function handleCheckoutSubmit(e) {
+        if (outsideDhakaAdvanceRequired && !advancePaid) {
+            e.preventDefault();
+            showToast('⚠️ Outside Dhaka orders require ৳ 150 advance delivery payment! Please confirm below.');
+            const advBox = document.getElementById('outsideDhakaAdvanceBox');
+            if (advBox) {
+                advBox.style.border = '2px solid #DC2626';
+                advBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            return false;
+        }
         localStorage.removeItem('shein_cart');
         return true;
     }
@@ -616,7 +915,7 @@
             grid-template-columns: 1fr !important;
             gap: 12px !important;
         }
-        .checkout-name-row, .checkout-contact-row {
+        .checkout-name-row, .checkout-contact-row, .checkout-advance-cards, .checkout-advance-inputs {
             grid-template-columns: 1fr !important;
             gap: 12px !important;
         }

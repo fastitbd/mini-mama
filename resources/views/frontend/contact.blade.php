@@ -78,8 +78,8 @@
             </div>
             <h3 style="font-size: 15px; font-weight: 800; margin: 0 0 6px; text-transform: uppercase;">Delivery & Shipping</h3>
             <p style="font-size: 12px; color: #666; line-height: 1.5; margin: 0 0 12px;">
-                Inside Dhaka: <strong>৳ 60</strong> (24-48 hrs).<br>
-                Outside Dhaka: <strong>৳ 120</strong> (2-4 days). Free express shipping on select minimum orders!
+                Inside Dhaka: <strong>৳ 70</strong> (24-48 hrs).<br>
+                Outside Dhaka: <strong>৳ 150</strong> (2-4 days, Advance Payment Required).
             </p>
             <a href="#faq" style="font-size: 11px; font-weight: 800; color: #059669; text-decoration: none;">
                 View Delivery Rates &rarr;
@@ -268,9 +268,8 @@
                     <i class="fa-solid fa-chevron-down faq-icon" style="font-size: 12px; color: #888; transition: transform 0.2s;"></i>
                 </button>
                 <div class="faq-content" style="display: none; padding: 0 20px 18px; font-size: 13px; color: #555; line-height: 1.6; border-top: 1px solid #f2f2f2; background: #fafafa;">
-                    <strong>Inside Dhaka:</strong> Delivery charge is <strong>৳ 60</strong>, arriving within 24 to 48 hours.<br>
-                    <strong>Outside Dhaka (All 64 districts):</strong> Delivery charge is <strong>৳ 120</strong>, arriving within 2 to 4 business days via Steadfast Courier / RedX.<br>
-                    Orders meeting the free shipping threshold enjoy 100% free delivery!
+                    <strong>Inside Dhaka:</strong> Delivery charge is <strong>৳ 70</strong>, arriving within 24 to 48 hours.<br>
+                    <strong>Outside Dhaka (All 64 districts):</strong> Delivery charge is <strong>৳ 150</strong>, arriving within 2 to 4 business days via Steadfast Courier / RedX. Outside Dhaka delivery charge (৳ 150) must be paid in advance via bKash or Bank Transfer at checkout.
                 </div>
             </div>
 

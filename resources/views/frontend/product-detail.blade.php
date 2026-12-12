@@ -199,7 +199,7 @@
 
             <!-- Guarantee Perks Box -->
             <div style="background: #fafafa; border: 1px solid #eee; padding: 16px; border-radius: 4px; font-size: 12px; line-height: 1.8; color: #444; margin-bottom: 24px;">
-                <div>🚚 <strong>Free Shipping:</strong> On orders ৳ 1,500+ (Est. delivery 2-4 business days)</div>
+                <div>🚚 <strong>Delivery Charge:</strong> Inside Dhaka <strong>৳ 70</strong> | Outside Dhaka <strong>৳ 150 (Advance via bKash/Bank)</strong></div>
                 <div>🔄 <strong>Easy 20-Day Return:</strong> Return for free if sizing or fit is unsuitable</div>
                 <div>💵 <strong>Cash on Delivery:</strong> Doorstep payment available across Bangladesh</div>
                 <div>🛡️ <strong>100% Genuine Quality:</strong> Official standard inspection verified</div>

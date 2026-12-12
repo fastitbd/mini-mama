@@ -240,7 +240,7 @@ class HomeController extends Controller
             'rating' => (int)$request->rating,
             'comment' => $request->comment,
             'status' => 'pending',
-            'is_verified_buyer' => session()->has('customer_auth'),
+            'verified_purchase' => session()->has('customer_auth') ? 1 : 0,
         ]);
 
         return response()->json([
@@ -294,7 +294,7 @@ class HomeController extends Controller
             'discount_type' => $coupon->discount_type,
             'discount_value' => (float)$coupon->discount_value,
             'discount_amount' => $discount,
-            'free_shipping' => (bool)$coupon->free_shipping,
+            'free_shipping' => false,
             'message' => "Coupon '{$coupon->code}' applied successfully!"
         ]);
     }
@@ -772,21 +772,52 @@ class HomeController extends Controller
         }
 
         $cartItems = json_decode($request->input('cart_items_json', '[]'), true) ?: [];
-        $subtotal = (float)$request->input('order_subtotal', 85.00);
-        $shippingFee = (float)$request->input('shipping_fee', 0.00);
+        $subtotal = (float)$request->input('order_subtotal', 350.00);
         $discount = (float)$request->input('order_discount', 0.00);
-        $total = (float)$request->input('order_total', ($subtotal + $shippingFee - $discount));
 
-        $webOrder = \App\Models\WebsiteOrder::create([
+        $country = $request->input('country', 'Bangladesh');
+        $state = $country === 'Malaysia' ? trim((string)$request->input('my_state', 'Kuala Lumpur')) : trim((string)$request->input('state', 'Dhaka'));
+        $city = $country === 'Malaysia' ? trim((string)$request->input('my_city', 'Kuala Lumpur')) : trim((string)$request->input('city', 'Dhaka'));
+        $postcode = $country === 'Malaysia' ? trim((string)$request->input('my_postcode', '55000')) : trim((string)$request->input('postcode', '1205'));
+        $shippingMethod = trim((string)$request->input('shipping_method', 'Standard Home Delivery'));
+
+        $isOutsideDhaka = ($country === 'Bangladesh') && ($state !== 'Dhaka' || $city !== 'Dhaka');
+        $baseDelivery = $country === 'Bangladesh' ? ($isOutsideDhaka ? 150.00 : 70.00) : (float)$request->input('shipping_fee', 150.00);
+        $shippingFee = str_contains(strtolower($shippingMethod), 'express') ? ($baseDelivery + 80.00) : $baseDelivery;
+        $total = max(0, $subtotal + $shippingFee - $discount);
+
+        $advanceMethod = trim((string)$request->input('advance_payment_method', 'bKash'));
+        $advanceSender = trim((string)$request->input('advance_sender_number', ''));
+        $advanceTrx = strtoupper(trim((string)$request->input('advance_transaction_id', '')));
+        $advancePaid = $isOutsideDhaka && $request->boolean('advance_paid') && !empty($advanceTrx);
+
+        if ($isOutsideDhaka && !$advancePaid) {
+            return redirect()->back()->withInput()->with('error', 'ঢাকার বাইরে ডেলিভারির জন্য ৳ ১৫০ অগ্রিম পেমেন্ট (bKash বা Bank Transfer) এবং Transaction ID দেওয়া বাধ্যতামূলক।');
+        }
+
+        $advanceAmount = $advancePaid ? 150.00 : 0.00;
+        $dueAmount = max(0, $total - $advanceAmount);
+
+        $paymentMethod = trim((string)$request->input('payment_method', 'Cash On Delivery (COD)'));
+        if ($advancePaid) {
+            $paymentMethod .= " (Advance ৳150 Paid via {$advanceMethod})";
+        }
+
+        $note = trim((string)$request->input('order_note', 'Order placed via Online Website Checkout'));
+        if ($advancePaid) {
+            $note .= " | Advance Delivery: PAID ৳ 150.00 via {$advanceMethod} (From: {$advanceSender}, TrxID: {$advanceTrx}) | Remaining COD Payable: ৳ " . number_format($dueAmount, 2);
+        }
+
+        $orderPayload = [
             'order_no' => $orderNumber,
             'customer_name' => $fullName,
-            'customer_email' => $request->input('email', function_exists('get_setting') && get_setting('com_email') ? get_setting('com_email') : 'customer@fastit.com'),
-            'customer_phone' => $request->input('phone', '01910-405112'),
-            'customer_address' => $request->input('address', 'No. 45, Jalan Ampang Hilir 2'),
-            'customer_city' => $request->input('city', 'Kuala Lumpur'),
-            'customer_state' => $request->input('state', 'Wilayah Persekutuan Kuala Lumpur'),
-            'customer_postcode' => $request->input('postcode', '55000'),
-            'customer_country' => $request->input('country', 'Malaysia'),
+            'customer_email' => $request->input('email', function_exists('get_setting') && get_setting('com_email') ? get_setting('com_email') : 'support@minimama.com.bd'),
+            'customer_phone' => $request->input('phone', function_exists('get_setting') && get_setting('com_phone') ? get_setting('com_phone') : '01910-405112'),
+            'customer_address' => $request->input('address', 'Mirpur, Dhaka'),
+            'customer_city' => $city,
+            'customer_state' => $state,
+            'customer_postcode' => $postcode,
+            'customer_country' => $country,
             'status' => 'processing',
             'courier_service' => 'Steadfast Courier',
             'stock_transfer_mode' => 'Without Manage Stock (Direct Transfer)',
@@ -794,13 +825,25 @@ class HomeController extends Controller
             'shipping_fee' => $shippingFee,
             'discount' => $discount,
             'total_amount' => $total,
-            'payment_method' => $request->input('payment_method', 'Cash On Delivery (COD)'),
-            'note' => $request->input('order_note', 'Order placed via Online Website Checkout'),
+            'payment_method' => $paymentMethod,
+            'note' => $note,
             'note_updated_at' => now(),
-            'tags' => 'Website',
+            'tags' => $advancePaid ? 'Website,Advance Paid' : 'Website',
             'site' => 'Website',
             'ip_address' => $request->ip(),
-        ]);
+        ];
+
+        if (\Illuminate\Support\Facades\Schema::hasColumn('website_orders', 'advance_paid')) {
+            $orderPayload['advance_paid'] = $advancePaid ? 1 : 0;
+            $orderPayload['advance_amount'] = $advanceAmount;
+            $orderPayload['advance_payment_method'] = $advancePaid ? $advanceMethod : null;
+            $orderPayload['advance_sender_number'] = $advancePaid ? $advanceSender : null;
+            $orderPayload['advance_transaction_id'] = $advancePaid ? $advanceTrx : null;
+            $orderPayload['advance_paid_at'] = $advancePaid ? now() : null;
+            $orderPayload['due_amount'] = $dueAmount;
+        }
+
+        $webOrder = \App\Models\WebsiteOrder::create($orderPayload);
 
         if (!empty($cartItems)) {
             foreach ($cartItems as $item) {
@@ -849,15 +892,21 @@ class HomeController extends Controller
             'state' => $webOrder->customer_state,
             'postcode' => $webOrder->customer_postcode,
             'country' => $webOrder->customer_country,
-            'shipping_method' => $request->input('shipping_method', 'Standard Shipping (5-8 Business Days)'),
+            'shipping_method' => $shippingMethod ?: 'Standard Home Delivery',
             'shipping_fee' => $shippingFee,
             'payment_method' => $webOrder->payment_method,
+            'advance_paid' => $advancePaid,
+            'advance_amount' => $advanceAmount,
+            'advance_payment_method' => $advancePaid ? $advanceMethod : null,
+            'advance_sender_number' => $advancePaid ? $advanceSender : null,
+            'advance_transaction_id' => $advancePaid ? $advanceTrx : null,
+            'due_amount' => $dueAmount,
             'items' => $cartItems,
             'subtotal' => $subtotal,
             'discount' => $discount,
             'total' => $total,
             'created_at' => now()->format('d M Y, h:i A'),
-            'est_delivery' => now()->addDays(5)->format('d M Y') . ' - ' . now()->addDays(8)->format('d M Y'),
+            'est_delivery' => now()->addDays(2)->format('d M Y') . ' - ' . now()->addDays(4)->format('d M Y'),
         ];
 
         session(['latest_order' => $orderData]);
@@ -876,6 +925,18 @@ class HomeController extends Controller
         if ($order_number) {
             $dbOrder = \App\Models\WebsiteOrder::where('order_no', $order_number)->with('items')->first();
             if ($dbOrder) {
+                $advPaid = (bool)($dbOrder->is_advance_paid ?? false);
+                $advAmt = (float)($dbOrder->resolved_advance_amount ?? ($advPaid ? 150.00 : 0.00));
+                $advMethod = $dbOrder->advance_payment_method ?? null;
+                $advTrx = $dbOrder->advance_transaction_id ?? null;
+                $advSender = $dbOrder->advance_sender_number ?? null;
+                if (!$advTrx && !empty($dbOrder->note) && preg_match('/TrxID:\s*([^,\)]+)/i', $dbOrder->note, $tm)) {
+                    $advTrx = trim($tm[1]);
+                }
+                if (!$advMethod && !empty($dbOrder->note) && preg_match('/via\s+([^\(]+)/i', $dbOrder->note, $mm)) {
+                    $advMethod = trim($mm[1]);
+                }
+
                 $order = [
                     'order_number' => $dbOrder->order_no,
                     'name' => $dbOrder->customer_name,
@@ -886,9 +947,15 @@ class HomeController extends Controller
                     'state' => $dbOrder->customer_state,
                     'postcode' => $dbOrder->customer_postcode,
                     'country' => $dbOrder->customer_country,
-                    'shipping_method' => $dbOrder->courier_service ?: 'Standard Delivery',
+                    'shipping_method' => $dbOrder->courier_service ?: 'Standard Home Delivery',
                     'shipping_fee' => (float)$dbOrder->shipping_fee,
                     'payment_method' => $dbOrder->payment_method,
+                    'advance_paid' => $advPaid,
+                    'advance_amount' => $advAmt,
+                    'advance_payment_method' => $advMethod,
+                    'advance_sender_number' => $advSender,
+                    'advance_transaction_id' => $advTrx,
+                    'due_amount' => max(0, (float)$dbOrder->total_amount - $advAmt),
                     'items' => $dbOrder->items->map(fn($it) => [
                         'id' => $it->product_id,
                         'name' => $it->product_name,
@@ -901,7 +968,7 @@ class HomeController extends Controller
                     'discount' => (float)$dbOrder->discount,
                     'total' => (float)$dbOrder->total_amount,
                     'created_at' => $dbOrder->created_at->format('d M Y, h:i A'),
-                    'est_delivery' => $dbOrder->created_at->addDays(3)->format('d M') . ' - ' . $dbOrder->created_at->addDays(6)->format('d M Y'),
+                    'est_delivery' => $dbOrder->created_at->addDays(2)->format('d M') . ' - ' . $dbOrder->created_at->addDays(4)->format('d M Y'),
                 ];
             }
         }
@@ -909,41 +976,36 @@ class HomeController extends Controller
         if (!$order) {
             // Default sample order data for preview or direct navigation
             $order = [
-                'order_number' => $order_number ?: ('MY-SH' . date('Ymd') . '-89412'),
-                'name' => 'Siti Aisyah Binti Abdullah',
-                'email' => 'siti.aisyah@gmail.com',
-                'phone' => '+60 18-987 6543',
-                'address' => 'No. 45, Jalan Ampang Hilir 2, Taman Ampang',
-                'city' => 'Kuala Lumpur',
-                'state' => 'Wilayah Persekutuan Kuala Lumpur',
-                'postcode' => '55000',
-                'country' => 'Malaysia',
-                'shipping_method' => 'Standard Express Shipping (5-8 Days)',
-                'shipping_fee' => 0.00,
-                'payment_method' => 'Cash On Delivery (Doorstep Payment)',
+                'order_number' => $order_number ?: ('MM-' . date('Ymd') . '-89412'),
+                'name' => 'Website Customer',
+                'email' => 'customer@minimama.com.bd',
+                'phone' => '01910-405112',
+                'address' => 'House 12, Road 4, Mirpur',
+                'city' => 'Dhaka',
+                'state' => 'Dhaka',
+                'postcode' => '1216',
+                'country' => 'Bangladesh',
+                'shipping_method' => 'Standard Home Delivery',
+                'shipping_fee' => 70.00,
+                'payment_method' => 'Cash On Delivery (COD)',
+                'advance_paid' => false,
+                'advance_amount' => 0.00,
+                'due_amount' => 420.00,
                 'items' => [
                     [
                         'id' => 101,
-                        'name' => "Aloruh Women's Elegant Chiffon Contrast Lace Blouse White",
-                        'price' => 54.00,
-                        'size' => 'M',
+                        'name' => 'Mini & Mama Stylish Hair Bow & Clip Set',
+                        'price' => 350.00,
+                        'size' => 'Free Size',
                         'qty' => 1,
                         'image' => '//img.ltwebstatic.com/v4/j/pi/2025/08/20/a7/175567516072f9ba261241443373b007e93789199a_thumbnail_405x552.jpg'
-                    ],
-                    [
-                        'id' => 102,
-                        'name' => "Siren Gaze Casual Polka Dot Puff Sleeve Blouse",
-                        'price' => 37.00,
-                        'size' => 'S',
-                        'qty' => 1,
-                        'image' => '//img.ltwebstatic.com/v4/j/pi/2026/03/16/66/177362915988faee9b44a22773360a55cb6e92d2cb_thumbnail_405x552.jpg'
                     ]
                 ],
-                'subtotal' => 91.00,
-                'discount' => 10.00,
-                'total' => 81.00,
+                'subtotal' => 350.00,
+                'discount' => 0.00,
+                'total' => 420.00,
                 'created_at' => now()->format('d M Y, h:i A'),
-                'est_delivery' => now()->addDays(5)->format('d M Y') . ' - ' . now()->addDays(7)->format('d M Y'),
+                'est_delivery' => now()->addDays(2)->format('d M Y') . ' - ' . now()->addDays(4)->format('d M Y'),
             ];
         }
 

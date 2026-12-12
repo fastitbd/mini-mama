@@ -819,10 +819,18 @@
                                         <i class="feather icon-copy"></i>
                                     </button>
                                 </div>
-                                @if($order->customer_address)
+                                    @if($order->customer_address)
                                     <div class="customer-address-row">
                                         <i class="feather icon-map-pin"></i>
                                         <span>{{ $order->customer_address }}</span>
+                                    </div>
+                                @endif
+                                @if($order->is_advance_paid)
+                                    <div class="mt-1">
+                                        <span class="badge" style="background: #DCFCE7; color: #166534; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; border: 1px solid #86EFAC;">
+                                            ✓ Advance Paid: ৳{{ number_format($order->resolved_advance_amount ?: 150, 0) }}
+                                            @if(!empty($order->advance_payment_method)) ({{ $order->advance_payment_method }}) @endif
+                                        </span>
                                     </div>
                                 @endif
                             </td>
@@ -1153,6 +1161,20 @@
                         </div>
                         <div class="d-flex justify-content-between"><span>Payment Method:</span> <span class="font-weight-bold">${order.payment_method}</span></div>
                         <div class="d-flex justify-content-between"><span>Total Amount:</span> <span class="font-weight-bold text-purple font-size-16">৳${parseFloat(order.total_amount).toFixed(2)}</span></div>
+                        ${(order.advance_paid || parseFloat(order.advance_amount || 0) > 0) ? `
+                            <div class="mt-2 p-2 rounded" style="background: #ECFDF5; border: 1px solid #A7F3D0; font-size: 12px;">
+                                <div class="d-flex justify-content-between font-weight-bold" style="color: #065F46;">
+                                    <span>Advance Delivery Status:</span>
+                                    <span class="badge badge-success" style="background: #10B981;">✓ PAID (৳${parseFloat(order.advance_amount || 150).toFixed(2)})</span>
+                                </div>
+                                ${order.advance_payment_method ? `<div style="color: #047857;">Method: <strong>${order.advance_payment_method}</strong> ${order.advance_sender_number ? `(${order.advance_sender_number})` : ''}</div>` : ''}
+                                ${order.advance_transaction_id ? `<div style="color: #047857;">TrxID: <strong>${order.advance_transaction_id}</strong></div>` : ''}
+                                <div class="d-flex justify-content-between font-weight-bold mt-1" style="color: #065F46;">
+                                    <span>Remaining COD Due:</span>
+                                    <span>৳${Math.max(0, parseFloat(order.total_amount) - parseFloat(order.advance_amount || 150)).toFixed(2)}</span>
+                                </div>
+                            </div>
+                        ` : ''}
                     </div>
                 </div>
             </div>

@@ -128,6 +128,8 @@ class WebsiteOrderController extends Controller
             }
             $order->can_approve = $canApprove;
             $order->stock_details = $stockDetails;
+            $order->advance_paid = $order->is_advance_paid;
+            $order->advance_amount = $order->resolved_advance_amount;
 
             return $order;
         });
@@ -292,8 +294,9 @@ class WebsiteOrderController extends Controller
                     $invoice->delivery_charge = $order->shipping_fee ?? 0;
                     $invoice->discount = $order->discount ?? 0;
                     $invoice->discount_amount = $order->discount ?? 0;
-                    $invoice->total_paid = 0;
-                    $invoice->total_due = $order->total_amount;
+                    $advanceAmt = (float) ($order->resolved_advance_amount ?? 0);
+                    $invoice->total_paid = $advanceAmt;
+                    $invoice->total_due = max(0, (float)$order->total_amount - $advanceAmt);
                     $invoice->note = $order->note;
                     $invoice->source_link = $order->order_no;
                     $invoice->status = 1;

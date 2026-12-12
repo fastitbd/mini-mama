@@ -160,27 +160,27 @@
                             <i class="fa-solid fa-city"></i> Inside Dhaka City
                         </div>
                         <div style="font-size: 13px; color: #333; line-height: 1.6;">
-                            Delivery Charge: <strong>৳ 60</strong><br>
+                            Delivery Charge: <strong>৳ 70</strong><br>
                             Timeline: <strong>24 to 48 Hours</strong><br>
-                            Cash on Delivery & doorstep trial available.
+                            Full Cash on Delivery available at doorstep.
                         </div>
                     </div>
 
                     <div style="border: 1px solid #e0e0e0; border-radius: 6px; padding: 20px; background: #fafafa;">
                         <div style="font-size: 14px; font-weight: 800; color: #16A34A; margin-bottom: 6px;">
-                            <i class="fa-solid fa-map-location-dot"></i> Outside Dhaka (Nationwide)
+                            <i class="fa-solid fa-map-location-dot"></i> Outside Dhaka (All 64 Districts)
                         </div>
                         <div style="font-size: 13px; color: #333; line-height: 1.6;">
-                            Delivery Charge: <strong>৳ 120</strong><br>
+                            Delivery Charge: <strong>৳ 150 (Advance Payment Required)</strong><br>
                             Timeline: <strong>2 to 4 Business Days</strong><br>
-                            Cash on Delivery to all 64 districts.
+                            ৳ 150 delivery fee paid in advance via bKash or Bank Transfer; remaining balance via COD.
                         </div>
                     </div>
                 </div>
 
-                <h3 style="font-size: 16px; font-weight: 800; color: #111; margin-top: 24px;">Free Shipping Threshold:</h3>
+                <h3 style="font-size: 16px; font-weight: 800; color: #111; margin-top: 24px;">Outside Dhaka Advance Delivery Payment:</h3>
                 <p>
-                    Orders qualifying for promotional campaigns or exceeding our free shipping threshold enjoy 100% free delivery anywhere in Bangladesh.
+                    For deliveries outside Dhaka, customers pay the <strong>৳ 150</strong> delivery charge in advance using our official bKash or Bank account shown at checkout. Once confirmed with your Transaction ID, the advance payment is marked as <strong>Paid</strong> and deducted from your Cash on Delivery balance.
                 </p>
 
                 <h3 style="font-size: 16px; font-weight: 800; color: #111; margin-top: 24px;">Order Tracking:</h3>
@@ -245,10 +245,10 @@
 
                     <div style="border: 1px solid #e0e0e0; border-radius: 6px; padding: 20px; background: #fafafa;">
                         <div style="font-size: 14px; font-weight: 800; color: #111; margin-bottom: 6px;">
-                            <i class="fa-solid fa-mobile-screen-button" style="color: #D91D2A; margin-right: 6px;"></i> Mobile Banking (bKash & Nagad)
+                            <i class="fa-solid fa-mobile-screen-button" style="color: #D91D2A; margin-right: 6px;"></i> bKash &amp; Bank Transfer (Outside Dhaka Advance)
                         </div>
                         <div style="font-size: 13px; color: #666;">
-                            Fast, instant, and secure digital payments via bKash, Nagad, and Rocket mobile wallets.
+                            Fast &amp; verified advance delivery payment (<strong>৳ 150</strong> for Outside Dhaka orders) via bKash or Bank Transfer directly at checkout.
                         </div>
                     </div>
                 </div>

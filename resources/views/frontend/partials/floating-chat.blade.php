@@ -277,7 +277,7 @@
             if (lower.includes('track') || lower.includes('order')) {
                 reply = `You can easily track your parcel live anytime by visiting our <a href="{{ route('frontend.track_order') }}" style="color: #0284c7; text-decoration: underline; font-weight: 700;">Order Tracking Page</a>. Just enter your Order Number and Mobile Number!`;
             } else if (lower.includes('delivery') || lower.includes('shipping') || lower.includes('charge')) {
-                reply = `Standard delivery fee is <strong>৳ 60</strong> inside Dhaka (24-48 hours) and <strong>৳ 120</strong> outside Dhaka (2-4 days). Free Delivery on orders over threshold!`;
+                reply = `Delivery charge is <strong>৳ 70</strong> inside Dhaka (24-48 hours) and <strong>৳ 150</strong> outside Dhaka (2-4 days, paid in advance via bKash or Bank Transfer at checkout).`;
             } else if (lower.includes('return') || lower.includes('refund')) {
                 reply = `We provide a <strong>7-Day Easy Return & Exchange policy</strong> for damaged, incorrect or size-fitting issues. You can initiate a return on WhatsApp at {{ $siteWhatsapp }}.`;
             } else if (lower.includes('whatsapp') || lower.includes('agent') || lower.includes('human')) {

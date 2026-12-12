@@ -102,6 +102,22 @@
                             </td>
                             <td class="py-3.5 px-4 text-right">
                                 <div class="inline-flex items-center gap-1.5">
+                                    <button type="button"
+                                            onclick="openEditReviewModal(this)"
+                                            data-id="{{ $rev->id }}"
+                                            data-product-id="{{ $rev->product_id ?? '' }}"
+                                            data-name="{{ $rev->customer_name }}"
+                                            data-phone="{{ $rev->customer_phone ?? '' }}"
+                                            data-email="{{ $rev->customer_email ?? '' }}"
+                                            data-rating="{{ $rev->rating }}"
+                                            data-title="{{ $rev->review_title ?? '' }}"
+                                            data-comment="{{ $rev->comment }}"
+                                            data-status="{{ $rev->status }}"
+                                            data-verified="{{ $rev->verified_purchase ? 1 : 0 }}"
+                                            class="px-2.5 py-1 text-[11px] font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded transition"
+                                            title="Edit Review">
+                                        <i class="feather icon-edit-2 text-xs"></i> Edit
+                                    </button>
                                     @if($rev->status !== 'approved')
                                         <form action="{{ route('reviews.status', $rev->id) }}" method="POST" class="inline">
                                             @csrf
@@ -161,6 +177,16 @@
         <form method="POST" action="{{ route('reviews.store') }}">
             @csrf
             <div class="mb-3">
+                <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Product (Optional)</label>
+                <select name="product_id" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-orange-500 bg-white">
+                    <option value="">-- General Store Review --</option>
+                    @foreach(($products ?? []) as $prod)
+                        <option value="{{ $prod->id }}">{{ $prod->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="mb-3">
                 <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Customer Name *</label>
                 <input type="text" name="customer_name" required placeholder="e.g. Jannatul Ferdous" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-orange-500">
             </div>
@@ -208,12 +234,111 @@
     </div>
 </div>
 
+<!-- EDIT REVIEW MODAL -->
+<div id="editReviewModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative border border-slate-100">
+        <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+            <h3 class="text-base font-black text-slate-800 uppercase">Edit Customer Review</h3>
+            <button type="button" onclick="closeEditReviewModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+        </div>
+
+        <form method="POST" id="editReviewForm" action="">
+            @csrf
+            @method('PUT')
+            <div class="mb-3">
+                <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Product (Optional)</label>
+                <select name="product_id" id="editReviewProductId" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-orange-500 bg-white">
+                    <option value="">-- General Store Review --</option>
+                    @foreach(($products ?? []) as $prod)
+                        <option value="{{ $prod->id }}">{{ $prod->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Customer Name *</label>
+                <input type="text" name="customer_name" id="editReviewCustomerName" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-orange-500">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mb-3">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Phone (Optional)</label>
+                    <input type="text" name="customer_phone" id="editReviewPhone" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-orange-500">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Email (Optional)</label>
+                    <input type="email" name="customer_email" id="editReviewEmail" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-orange-500">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mb-3">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Rating *</label>
+                    <select name="rating" id="editReviewRating" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-orange-500 bg-white font-bold text-amber-600">
+                        <option value="5">⭐⭐⭐⭐⭐ (5 Stars)</option>
+                        <option value="4">⭐⭐⭐⭐ (4 Stars)</option>
+                        <option value="3">⭐⭐⭐ (3 Stars)</option>
+                        <option value="2">⭐⭐ (2 Stars)</option>
+                        <option value="1">⭐ (1 Star)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Status</label>
+                    <select name="status" id="editReviewStatus" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-orange-500 bg-white font-semibold">
+                        <option value="approved">Approved & Live</option>
+                        <option value="pending">Pending</option>
+                        <option value="rejected">Rejected / Hidden</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Headline / Title</label>
+                <input type="text" name="review_title" id="editReviewTitle" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-orange-500">
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Review Comments *</label>
+                <textarea name="comment" id="editReviewComment" rows="4" required class="w-full p-3 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-orange-500"></textarea>
+            </div>
+
+            <div class="flex items-center gap-2 mb-5">
+                <input type="checkbox" name="verified_purchase" id="editReviewVerified" value="1" class="w-4 h-4 text-orange-600 rounded">
+                <label for="editReviewVerified" class="text-xs font-bold text-slate-700 cursor-pointer">Mark as Verified Purchase</label>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                <button type="button" onclick="closeEditReviewModal()" class="px-4 py-2 text-xs font-bold text-slate-600 bg-slate-100 rounded-lg hover:bg-slate-200">Cancel</button>
+                <button type="submit" class="px-5 py-2 text-xs font-bold text-white bg-blue-600 rounded-lg hover:bg-blue-700">Update Review</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
     function openAddReviewModal() {
         document.getElementById('addReviewModal').classList.remove('hidden');
     }
     function closeAddReviewModal() {
         document.getElementById('addReviewModal').classList.add('hidden');
+    }
+    function openEditReviewModal(btn) {
+        const d = btn.dataset;
+        const form = document.getElementById('editReviewForm');
+        form.action = "{{ route('reviews.update', '__ID__') }}".replace('__ID__', d.id);
+        document.getElementById('editReviewProductId').value = d.productId || '';
+        document.getElementById('editReviewCustomerName').value = d.name || '';
+        document.getElementById('editReviewPhone').value = d.phone || '';
+        document.getElementById('editReviewEmail').value = d.email || '';
+        document.getElementById('editReviewRating').value = d.rating || '5';
+        document.getElementById('editReviewStatus').value = d.status || 'approved';
+        document.getElementById('editReviewTitle').value = d.title || '';
+        document.getElementById('editReviewComment').value = d.comment || '';
+        document.getElementById('editReviewVerified').checked = (d.verified === '1');
+        document.getElementById('editReviewModal').classList.remove('hidden');
+    }
+    function closeEditReviewModal() {
+        document.getElementById('editReviewModal').classList.add('hidden');
     }
 </script>
 @endsection

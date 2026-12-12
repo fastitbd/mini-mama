@@ -11,9 +11,14 @@
     } else {
         $siteWhatsappFull = $siteWhatsapp;
     }
-    $fbUrl = get_setting('facebook_url') ?: 'https://facebook.com';
-    $igUrl = get_setting('instagram_url') ?: 'https://instagram.com';
-    $ytUrl = get_setting('youtube_url') ?: 'https://youtube.com';
+    $rawFb = get_setting('facebook_url');
+    $fbUrl = ($rawFb && !in_array(rtrim($rawFb, '/'), ['https://facebook.com', 'http://facebook.com'])) ? $rawFb : 'https://www.facebook.com/miniandmamabd';
+    $rawIg = get_setting('instagram_url');
+    $igUrl = ($rawIg && !in_array(rtrim($rawIg, '/'), ['https://instagram.com', 'http://instagram.com'])) ? $rawIg : 'https://www.instagram.com/miniandmama5';
+    $rawTt = get_setting('tiktok_url');
+    $ttUrl = ($rawTt && !in_array(rtrim($rawTt, '/'), ['https://tiktok.com', 'http://tiktok.com'])) ? $rawTt : 'https://www.tiktok.com/@miniandmamabd';
+    $rawYt = get_setting('youtube_url');
+    $ytUrl = ($rawYt && !in_array(rtrim($rawYt, '/'), ['https://youtube.com', 'http://youtube.com'])) ? $rawYt : 'https://www.youtube.com/channel/UCZw-ODWVyPpJd01fwFOwK0Q';
 @endphp
 <footer class="shein-official-footer" style="background: linear-gradient(180deg, #FFFFFF 0%, #FFF7FB 100%); padding: 0 0 32px; border-top: none; font-family: var(--shein-font), -apple-system, sans-serif; position: relative;">
     <!-- Thin Rainbow Divider Ribbon -->
@@ -87,28 +92,24 @@
                         <h4 style="font-size: 13px; font-weight: 800; color: #1E293B; text-transform: uppercase; margin: 0 0 12px; letter-spacing: 0.3px;">FOLLOW US</h4>
                         <div style="display: flex; align-items: center; gap: 14px; font-size: 19px; color: #1E293B;">
                             <!-- Facebook -->
-                            <a href="{{ $fbUrl }}" target="_blank" title="Facebook" style="color: #1877F2; text-decoration: none; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform='none'">
+                            <a href="{{ $fbUrl }}" target="_blank" rel="noopener noreferrer" title="Facebook" style="color: #1877F2; text-decoration: none; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform='none'">
                                 <i class="fa-brands fa-facebook"></i>
                             </a>
                             <!-- Instagram -->
-                            <a href="{{ $igUrl }}" target="_blank" title="Instagram" style="color: #E4405F; text-decoration: none; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform='none'">
+                            <a href="{{ $igUrl }}" target="_blank" rel="noopener noreferrer" title="Instagram" style="color: #E4405F; text-decoration: none; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform='none'">
                                 <i class="fa-brands fa-instagram"></i>
                             </a>
                             <!-- WhatsApp -->
-                            <a href="https://wa.me/{{ $siteWhatsappFull }}?text=Hello%20{{ urlencode(get_setting('com_name') ?: 'Mini Mama') }}%20Support" target="_blank" title="WhatsApp" style="color: #25D366; text-decoration: none; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform='none'">
+                            <a href="https://wa.me/{{ $siteWhatsappFull }}?text=Hello%20{{ urlencode(get_setting('com_name') ?: 'Mini Mama') }}%20Support" target="_blank" rel="noopener noreferrer" title="WhatsApp" style="color: #25D366; text-decoration: none; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform='none'">
                                 <i class="fa-brands fa-whatsapp"></i>
                             </a>
                             <!-- TikTok -->
-                            <a href="https://tiktok.com" target="_blank" title="TikTok" style="color: #1E293B; text-decoration: none; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform='none'">
+                            <a href="{{ $ttUrl }}" target="_blank" rel="noopener noreferrer" title="TikTok" style="color: #1E293B; text-decoration: none; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform='none'">
                                 <i class="fa-brands fa-tiktok"></i>
                             </a>
                             <!-- YouTube -->
-                            <a href="{{ $ytUrl }}" target="_blank" title="YouTube" style="color: #FF0000; text-decoration: none; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform='none'">
+                            <a href="{{ $ytUrl }}" target="_blank" rel="noopener noreferrer" title="YouTube" style="color: #FF0000; text-decoration: none; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform='none'">
                                 <i class="fa-brands fa-youtube"></i>
-                            </a>
-                            <!-- Twitter / X -->
-                            <a href="https://x.com" target="_blank" title="Twitter / X" style="color: #1E293B; text-decoration: none; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform='none'">
-                                <i class="fa-brands fa-x-twitter"></i>
                             </a>
                         </div>
                     </div>

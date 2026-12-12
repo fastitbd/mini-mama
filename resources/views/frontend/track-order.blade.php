@@ -133,7 +133,21 @@
                         <div style="font-size: 13px; color: #444; line-height: 1.6;">
                             Courier: <strong>{{ $foundOrder->courier_service ?: 'Standard Delivery' }}</strong><br>
                             Payment: <strong>{{ $foundOrder->payment_method }}</strong><br>
-                            Total Payable: <strong style="color: #FA2C19; font-size: 15px;">৳ {{ number_format($foundOrder->total_amount, 2) }}</strong>
+                            @if($foundOrder->is_advance_paid)
+                                @php
+                                    $advPaidAmt = $foundOrder->resolved_advance_amount ?: 150.00;
+                                    $remDue = max(0, (float)$foundOrder->total_amount - $advPaidAmt);
+                                @endphp
+                                Advance Status: <span style="background: #DCFCE7; color: #166534; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px;">✓ PAID (৳ {{ number_format($advPaidAmt, 0) }})</span>
+                                @if(!empty($foundOrder->advance_transaction_id))
+                                    <span style="font-size: 11px; color: #047857;">(TrxID: {{ $foundOrder->advance_transaction_id }})</span>
+                                @endif
+                                <br>
+                                Order Total: <strong>৳ {{ number_format($foundOrder->total_amount, 2) }}</strong><br>
+                                Remaining COD Payable: <strong style="color: #059669; font-size: 15px;">৳ {{ number_format($remDue, 2) }}</strong>
+                            @else
+                                Total Payable: <strong style="color: #FA2C19; font-size: 15px;">৳ {{ number_format($foundOrder->total_amount, 2) }}</strong>
+                            @endif
                         </div>
                     </div>
                 </div>

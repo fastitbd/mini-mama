@@ -242,6 +242,11 @@
                                 </div>
                             </div>
                             <div>
+                                @if($orderItem->is_advance_paid)
+                                    <span style="font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 3px 9px; border-radius: 12px; background: #DCFCE7; color: #166534; margin-right: 6px;">
+                                        ✓ Advance ৳{{ number_format($orderItem->resolved_advance_amount ?: 150, 0) }} Paid
+                                    </span>
+                                @endif
                                 <span style="font-size: 11px; font-weight: 800; text-transform: uppercase; padding: 4px 12px; border-radius: 12px; background: {{ strtolower($orderItem->status) === 'delivered' ? '#DCFCE7' : '#FEF3C7' }}; color: {{ strtolower($orderItem->status) === 'delivered' ? '#166534' : '#92400E' }};">
                                     {{ ucfirst($orderItem->status ?? 'Processing') }}
                                 </span>
