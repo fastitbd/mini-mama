@@ -15,7 +15,9 @@
     $igUrl = get_setting('instagram_url') ?: 'https://instagram.com';
     $ytUrl = get_setting('youtube_url') ?: 'https://youtube.com';
 @endphp
-<footer class="shein-official-footer" style="background: #ffffff; padding: 48px 0 32px; border-top: 1px solid #eeeeee; font-family: var(--shein-font), -apple-system, sans-serif; position: relative;">
+<footer class="shein-official-footer" style="background: linear-gradient(180deg, #FFFFFF 0%, #FFF7FB 100%); padding: 0 0 32px; border-top: none; font-family: var(--shein-font), -apple-system, sans-serif; position: relative;">
+    <!-- Thin Rainbow Divider Ribbon -->
+    <div style="height: 4px; width: 100%; background: linear-gradient(90deg, #FF512F 0%, #E91E63 22%, #F59E0B 45%, #22C55E 68%, #0EA5E9 85%, #8B5CF6 100%); margin-bottom: 44px;"></div>
     <div class="shein-wrap" style="max-width: 1440px; margin: 0 auto; padding: 0 24px;">
         
         <!-- MAIN FOOTER TOP ROW (LEFT 4 COLUMNS + RIGHT FORMS & SOCIALS) -->
@@ -26,50 +28,50 @@
                 
                 <!-- 1. CUSTOMER SERVICE -->
                 <div style="min-width: 135px;">
-                    <h4 style="font-size: 13px; font-weight: 800; color: #000000; text-transform: uppercase; margin: 0 0 16px; letter-spacing: 0.3px;">CUSTOMER SERVICE</h4>
-                    <ul style="list-style: none; padding: 0; margin: 0; font-size: 13px; color: #333333; line-height: 2.15;">
-                        <li><a href="{{ route('frontend.contact') }}" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">Contact Us</a></li>
-                        <li><a href="{{ route('frontend.contact') }}#faq" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">FAQ</a></li>
-                        <li><a href="{{ route('frontend.track_order') }}" style="color: #0284c7; font-weight: 700; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#0284c7'"><i class="fa-solid fa-truck-fast" style="margin-right: 4px;"></i> Track Order</a></li>
-                        <li><a href="{{ route('frontend.shipping') }}" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">Shipping & Delivery</a></li>
-                        <li><a href="#" onclick="showToast('How To Order: Choose style, pick size, and checkout securely')" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">How To Order</a></li>
-                        <li><a href="#" onclick="showToast('Size Guide: Find your perfect fit with our measurement chart')" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">Size Guide</a></li>
+                    <h4 style="font-size: 13px; font-weight: 800; color: #1E293B; text-transform: uppercase; margin: 0 0 16px; letter-spacing: 0.3px;">CUSTOMER SERVICE</h4>
+                    <ul style="list-style: none; padding: 0; margin: 0; font-size: 13px; color: #475569; line-height: 2.15;">
+                        <li><a href="{{ route('frontend.contact') }}" style="color: #475569; text-decoration: none;" onmouseover="this.style.color='#E91E63'" onmouseout="this.style.color='#475569'">Contact Us</a></li>
+                        <li><a href="{{ route('frontend.contact') }}#faq" style="color: #475569; text-decoration: none;" onmouseover="this.style.color='#E91E63'" onmouseout="this.style.color='#475569'">FAQ</a></li>
+                        <li><a href="{{ route('frontend.track_order') }}" style="color: #0284c7; font-weight: 700; text-decoration: none;" onmouseover="this.style.color='#E91E63'" onmouseout="this.style.color='#0284c7'"><i class="fa-solid fa-truck-fast" style="margin-right: 4px;"></i> Track Order</a></li>
+                        <li><a href="{{ route('frontend.shipping') }}" style="color: #475569; text-decoration: none;" onmouseover="this.style.color='#E91E63'" onmouseout="this.style.color='#475569'">Shipping & Delivery</a></li>
+                        <li><a href="#" onclick="showToast('How To Order: Choose style, pick size, and checkout securely')" style="color: #475569; text-decoration: none;" onmouseover="this.style.color='#E91E63'" onmouseout="this.style.color='#475569'">How To Order</a></li>
+                        <li><a href="#" onclick="showToast('Size Guide: Find your perfect fit with our measurement chart')" style="color: #475569; text-decoration: none;" onmouseover="this.style.color='#E91E63'" onmouseout="this.style.color='#475569'">Size Guide</a></li>
                     </ul>
                 </div>
 
                 <!-- 2. POLICIES -->
                 <div style="min-width: 135px;">
-                    <h4 style="font-size: 13px; font-weight: 800; color: #000000; text-transform: uppercase; margin: 0 0 16px; letter-spacing: 0.3px;">POLICIES</h4>
-                    <ul style="list-style: none; padding: 0; margin: 0; font-size: 13px; color: #333333; line-height: 2.15;">
-                        <li><a href="{{ route('frontend.privacy') }}" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">Privacy Policy</a></li>
-                        <li><a href="{{ route('frontend.returns') }}" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">Return & Refund Policy</a></li>
-                        <li><a href="{{ route('frontend.shipping') }}" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">Shipping & Delivery Policy</a></li>
-                        <li><a href="{{ route('frontend.terms') }}" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">Terms & Conditions</a></li>
-                        <li><a href="{{ route('frontend.payment_policy') }}" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">Payment Policy</a></li>
+                    <h4 style="font-size: 13px; font-weight: 800; color: #1E293B; text-transform: uppercase; margin: 0 0 16px; letter-spacing: 0.3px;">POLICIES</h4>
+                    <ul style="list-style: none; padding: 0; margin: 0; font-size: 13px; color: #475569; line-height: 2.15;">
+                        <li><a href="{{ route('frontend.privacy') }}" style="color: #475569; text-decoration: none;" onmouseover="this.style.color='#E91E63'" onmouseout="this.style.color='#475569'">Privacy Policy</a></li>
+                        <li><a href="{{ route('frontend.returns') }}" style="color: #475569; text-decoration: none;" onmouseover="this.style.color='#E91E63'" onmouseout="this.style.color='#475569'">Return & Refund Policy</a></li>
+                        <li><a href="{{ route('frontend.shipping') }}" style="color: #475569; text-decoration: none;" onmouseover="this.style.color='#E91E63'" onmouseout="this.style.color='#475569'">Shipping & Delivery Policy</a></li>
+                        <li><a href="{{ route('frontend.terms') }}" style="color: #475569; text-decoration: none;" onmouseover="this.style.color='#E91E63'" onmouseout="this.style.color='#475569'">Terms & Conditions</a></li>
+                        <li><a href="{{ route('frontend.payment_policy') }}" style="color: #475569; text-decoration: none;" onmouseover="this.style.color='#E91E63'" onmouseout="this.style.color='#475569'">Payment Policy</a></li>
                     </ul>
                 </div>
 
                 <!-- 3. ABOUT US -->
                 <div style="min-width: 135px;">
-                    <h4 style="font-size: 13px; font-weight: 800; color: #000000; text-transform: uppercase; margin: 0 0 16px; letter-spacing: 0.3px;">ABOUT US</h4>
-                    <ul style="list-style: none; padding: 0; margin: 0; font-size: 13px; color: #333333; line-height: 2.15;">
-                        <li><a href="{{ route('frontend.about') }}" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">About the Shop</a></li>
-                        <li><a href="{{ route('frontend.about') }}#our-story" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">Our Story</a></li>
-                        <li><a href="{{ route('frontend.about') }}#store-location" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">Store Location</a></li>
-                        <li><a href="#" onclick="showToast('Fashion Blogger Program: Earn rewards by sharing outfits')" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">Fashion Blogger</a></li>
-                        <li><a href="#" onclick="showToast('Social Responsibility: Committed to green supply chain & sustainability')" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">Social Responsibility</a></li>
+                    <h4 style="font-size: 13px; font-weight: 800; color: #1E293B; text-transform: uppercase; margin: 0 0 16px; letter-spacing: 0.3px;">ABOUT US</h4>
+                    <ul style="list-style: none; padding: 0; margin: 0; font-size: 13px; color: #475569; line-height: 2.15;">
+                        <li><a href="{{ route('frontend.about') }}" style="color: #475569; text-decoration: none;" onmouseover="this.style.color='#E91E63'" onmouseout="this.style.color='#475569'">About the Shop</a></li>
+                        <li><a href="{{ route('frontend.about') }}#our-story" style="color: #475569; text-decoration: none;" onmouseover="this.style.color='#E91E63'" onmouseout="this.style.color='#475569'">Our Story</a></li>
+                        <li><a href="{{ route('frontend.about') }}#store-location" style="color: #475569; text-decoration: none;" onmouseover="this.style.color='#E91E63'" onmouseout="this.style.color='#475569'">Store Location</a></li>
+                        <li><a href="#" onclick="showToast('Fashion Blogger Program: Earn rewards by sharing outfits')" style="color: #475569; text-decoration: none;" onmouseover="this.style.color='#E91E63'" onmouseout="this.style.color='#475569'">Fashion Blogger</a></li>
+                        <li><a href="#" onclick="showToast('Social Responsibility: Committed to green supply chain & sustainability')" style="color: #475569; text-decoration: none;" onmouseover="this.style.color='#E91E63'" onmouseout="this.style.color='#475569'">Social Responsibility</a></li>
                     </ul>
                 </div>
 
                 <!-- 4. EXPLORE -->
                 <div style="min-width: 135px;">
-                    <h4 style="font-size: 13px; font-weight: 800; color: #000000; text-transform: uppercase; margin: 0 0 16px; letter-spacing: 0.3px;">EXPLORE</h4>
-                    <ul style="list-style: none; padding: 0; margin: 0; font-size: 13px; color: #333333; line-height: 2.15;">
-                        <li><a href="{{ route('frontend.blog') }}" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">Blog</a></li>
-                        <li><a href="{{ route('frontend.category', 'all') }}" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">Gift Guides</a></li>
-                        <li><a href="{{ route('frontend.blog') }}" style="color: #333333; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#333333'">Shopping Tips</a></li>
-                        <li><a href="{{ route('frontend.category', 'new-in') }}" style="color: #4ADE80; font-weight: 700; text-decoration: none;" onmouseover="this.style.color='#FA2C19'" onmouseout="this.style.color='#4ADE80'">New Arrivals</a></li>
-                        <li><a href="{{ route('frontend.category', 'sale') }}" style="color: #FA2C19; font-weight: 800; text-decoration: none;" onmouseover="this.style.color='#111'" onmouseout="this.style.color='#FA2C19'">Flash Sale</a></li>
+                    <h4 style="font-size: 13px; font-weight: 800; color: #1E293B; text-transform: uppercase; margin: 0 0 16px; letter-spacing: 0.3px;">EXPLORE</h4>
+                    <ul style="list-style: none; padding: 0; margin: 0; font-size: 13px; color: #475569; line-height: 2.15;">
+                        <li><a href="{{ route('frontend.blog') }}" style="color: #475569; text-decoration: none;" onmouseover="this.style.color='#E91E63'" onmouseout="this.style.color='#475569'">Blog</a></li>
+                        <li><a href="{{ route('frontend.category', 'all') }}" style="color: #475569; text-decoration: none;" onmouseover="this.style.color='#E91E63'" onmouseout="this.style.color='#475569'">Gift Guides</a></li>
+                        <li><a href="{{ route('frontend.blog') }}" style="color: #475569; text-decoration: none;" onmouseover="this.style.color='#E91E63'" onmouseout="this.style.color='#475569'">Shopping Tips</a></li>
+                        <li><a href="{{ route('frontend.category', 'new-in') }}" style="color: #10B981; font-weight: 700; text-decoration: none;" onmouseover="this.style.color='#E91E63'" onmouseout="this.style.color='#10B981'">New Arrivals</a></li>
+                        <li><a href="{{ route('frontend.category', 'sale') }}" style="color: #E91E63; font-weight: 800; text-decoration: none;" onmouseover="this.style.color='#1E293B'" onmouseout="this.style.color='#E91E63'">Flash Sale</a></li>
                     </ul>
                 </div>
 
@@ -82,8 +84,8 @@
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 22px; flex-wrap: wrap; gap: 20px;">
                     <!-- FOLLOW US -->
                     <div>
-                        <h4 style="font-size: 13px; font-weight: 800; color: #000000; text-transform: uppercase; margin: 0 0 12px; letter-spacing: 0.3px;">FOLLOW US</h4>
-                        <div style="display: flex; align-items: center; gap: 14px; font-size: 19px; color: #000000;">
+                        <h4 style="font-size: 13px; font-weight: 800; color: #1E293B; text-transform: uppercase; margin: 0 0 12px; letter-spacing: 0.3px;">FOLLOW US</h4>
+                        <div style="display: flex; align-items: center; gap: 14px; font-size: 19px; color: #1E293B;">
                             <!-- Facebook -->
                             <a href="{{ $fbUrl }}" target="_blank" title="Facebook" style="color: #1877F2; text-decoration: none; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform='none'">
                                 <i class="fa-brands fa-facebook"></i>
@@ -97,7 +99,7 @@
                                 <i class="fa-brands fa-whatsapp"></i>
                             </a>
                             <!-- TikTok -->
-                            <a href="https://tiktok.com" target="_blank" title="TikTok" style="color: #000000; text-decoration: none; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform='none'">
+                            <a href="https://tiktok.com" target="_blank" title="TikTok" style="color: #1E293B; text-decoration: none; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform='none'">
                                 <i class="fa-brands fa-tiktok"></i>
                             </a>
                             <!-- YouTube -->
@@ -105,7 +107,7 @@
                                 <i class="fa-brands fa-youtube"></i>
                             </a>
                             <!-- Twitter / X -->
-                            <a href="https://x.com" target="_blank" title="Twitter / X" style="color: #000000; text-decoration: none; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform='none'">
+                            <a href="https://x.com" target="_blank" title="Twitter / X" style="color: #1E293B; text-decoration: none; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.15)'" onmouseout="this.style.transform='none'">
                                 <i class="fa-brands fa-x-twitter"></i>
                             </a>
                         </div>
@@ -113,48 +115,48 @@
 
                     <!-- APP -->
                     <div>
-                        <h4 style="font-size: 13px; font-weight: 800; color: #000000; text-transform: uppercase; margin: 0 0 12px; letter-spacing: 0.3px;">APP</h4>
-                        <div style="display: flex; align-items: center; gap: 14px; font-size: 20px; color: #000000;">
-                            <a href="#" onclick="showToast('{{ get_setting('com_name') ?: 'Mini Mama' }} App on iOS App Store')" title="Download iOS App" style="color: #000000; text-decoration: none;"><i class="fa-brands fa-apple"></i></a>
-                            <a href="#" onclick="showToast('{{ get_setting('com_name') ?: 'Mini Mama' }} App on Google Play Store')" title="Download Android App" style="color: #000000; text-decoration: none;"><i class="fa-brands fa-android"></i></a>
+                        <h4 style="font-size: 13px; font-weight: 800; color: #1E293B; text-transform: uppercase; margin: 0 0 12px; letter-spacing: 0.3px;">APP</h4>
+                        <div style="display: flex; align-items: center; gap: 14px; font-size: 20px; color: #1E293B;">
+                            <a href="#" onclick="showToast('{{ get_setting('com_name') ?: 'Mini Mama' }} App on iOS App Store')" title="Download iOS App" style="color: #1E293B; text-decoration: none;"><i class="fa-brands fa-apple"></i></a>
+                            <a href="#" onclick="showToast('{{ get_setting('com_name') ?: 'Mini Mama' }} App on Google Play Store')" title="Download Android App" style="color: #10B981; text-decoration: none;"><i class="fa-brands fa-android"></i></a>
                         </div>
                     </div>
                 </div>
 
                 <!-- SIGN UP FOR STYLE NEWS -->
                 <div style="margin-bottom: 24px;">
-                    <h4 style="font-size: 13px; font-weight: 800; color: #000000; text-transform: uppercase; margin: 0 0 12px; letter-spacing: 0.3px;">SIGN UP FOR {{ strtoupper(get_setting('com_name') ?: 'MINI MAMA') }} STYLE NEWS</h4>
+                    <h4 style="font-size: 13px; font-weight: 800; color: #1E293B; text-transform: uppercase; margin: 0 0 12px; letter-spacing: 0.3px;">SIGN UP FOR {{ strtoupper(get_setting('com_name') ?: 'MINI & MAMA') }} STYLE NEWS</h4>
                     
                     <!-- Form 1: Email Address -->
-                    <form onsubmit="event.preventDefault(); showToast('Thank you for subscribing to {{ get_setting('com_name') ?: 'Mini Mama' }} Style News!'); this.reset();" style="display: flex; height: 38px; margin-bottom: 10px; width: 100%;">
-                        <input type="email" placeholder="Your Email Address" required style="flex: 1; height: 100%; border: 1px solid #e0e0e0; border-right: none; padding: 0 14px; font-size: 13px; font-family: inherit; color: #222222; outline: none; background: #ffffff;">
-                        <button type="submit" style="width: 125px; height: 100%; background: #000000; color: #ffffff; font-weight: 800; font-size: 13px; border: none; cursor: pointer; text-transform: capitalize; letter-spacing: 0.2px; transition: background 0.2s;" onmouseover="this.style.background='#222'" onmouseout="this.style.background='#000'">Subscribe</button>
+                    <form onsubmit="event.preventDefault(); showToast('Thank you for subscribing to {{ get_setting('com_name') ?: 'Mini Mama' }} Style News!'); this.reset();" style="display: flex; height: 38px; margin-bottom: 10px; width: 100%; border-radius: 999px; overflow: hidden; border: 1.5px solid #FBCFE8; background: #ffffff;">
+                        <input type="email" placeholder="Your Email Address" required style="flex: 1; height: 100%; border: none; padding: 0 16px; font-size: 13px; font-family: inherit; color: #1E293B; outline: none; background: transparent;">
+                        <button type="submit" style="width: 125px; height: 100%; background: linear-gradient(90deg, #FF1E74 0%, #D80B65 100%); color: #ffffff; font-weight: 800; font-size: 12px; border: none; cursor: pointer; text-transform: uppercase; letter-spacing: 0.4px;">Subscribe</button>
                     </form>
 
                     <!-- Form 2: Phone number for SMS -->
-                    <form onsubmit="event.preventDefault(); showToast('Thank you for subscribing to {{ get_setting('com_name') ?: 'Mini Mama' }} SMS Alerts!'); this.reset();" style="display: flex; height: 38px; margin-bottom: 10px; width: 100%;">
-                        <div style="display: flex; align-items: center; gap: 6px; padding: 0 12px; background: #ffffff; border: 1px solid #e0e0e0; border-right: none; font-size: 12px; font-weight: 600; color: #222222; cursor: pointer;">
+                    <form onsubmit="event.preventDefault(); showToast('Thank you for subscribing to {{ get_setting('com_name') ?: 'Mini Mama' }} SMS Alerts!'); this.reset();" style="display: flex; height: 38px; margin-bottom: 10px; width: 100%; border-radius: 999px; overflow: hidden; border: 1.5px solid #FBCFE8; background: #ffffff;">
+                        <div style="display: flex; align-items: center; gap: 6px; padding: 0 12px; background: #FFF5F9; border-right: 1px solid #FCE7F3; font-size: 12px; font-weight: 700; color: #E91E63; cursor: pointer;">
                             <span>BD +880</span>
-                            <i class="fa-solid fa-caret-down" style="font-size: 10px; color: #666666;"></i>
+                            <i class="fa-solid fa-caret-down" style="font-size: 10px;"></i>
                         </div>
-                        <input type="tel" placeholder="Your phone number for SMS" required style="flex: 1; height: 100%; border: 1px solid #e0e0e0; border-right: none; border-left: none; padding: 0 14px; font-size: 13px; font-family: inherit; color: #222222; outline: none; background: #ffffff;">
-                        <button type="submit" style="width: 125px; height: 100%; background: #000000; color: #ffffff; font-weight: 800; font-size: 13px; border: none; cursor: pointer; text-transform: capitalize; letter-spacing: 0.2px; transition: background 0.2s;" onmouseover="this.style.background='#222'" onmouseout="this.style.background='#000'">Subscribe</button>
+                        <input type="tel" placeholder="Your phone number for SMS" required style="flex: 1; height: 100%; border: none; padding: 0 14px; font-size: 13px; font-family: inherit; color: #1E293B; outline: none; background: transparent;">
+                        <button type="submit" style="width: 125px; height: 100%; background: linear-gradient(90deg, #FF1E74 0%, #D80B65 100%); color: #ffffff; font-weight: 800; font-size: 12px; border: none; cursor: pointer; text-transform: uppercase; letter-spacing: 0.4px;">Subscribe</button>
                     </form>
 
                     <!-- Form 3: WhatsApp Account -->
-                    <form onsubmit="event.preventDefault(); showToast('Thank you for subscribing to {{ get_setting('com_name') ?: 'Mini Mama' }} WhatsApp Updates!'); this.reset();" style="display: flex; height: 38px; width: 100%;">
-                        <div style="display: flex; align-items: center; gap: 6px; padding: 0 12px; background: #ffffff; border: 1px solid #e0e0e0; border-right: none; font-size: 12px; font-weight: 600; color: #222222; cursor: pointer;">
+                    <form onsubmit="event.preventDefault(); showToast('Thank you for subscribing to {{ get_setting('com_name') ?: 'Mini Mama' }} WhatsApp Updates!'); this.reset();" style="display: flex; height: 38px; width: 100%; border-radius: 999px; overflow: hidden; border: 1.5px solid #FBCFE8; background: #ffffff;">
+                        <div style="display: flex; align-items: center; gap: 6px; padding: 0 12px; background: #FFF5F9; border-right: 1px solid #FCE7F3; font-size: 12px; font-weight: 700; color: #E91E63; cursor: pointer;">
                             <span>BD +880</span>
-                            <i class="fa-solid fa-caret-down" style="font-size: 10px; color: #666666;"></i>
+                            <i class="fa-solid fa-caret-down" style="font-size: 10px;"></i>
                         </div>
-                        <input type="tel" placeholder="WhatsApp Account" required style="flex: 1; height: 100%; border: 1px solid #e0e0e0; border-right: none; border-left: none; padding: 0 14px; font-size: 13px; font-family: inherit; color: #222222; outline: none; background: #ffffff;">
-                        <button type="submit" style="width: 125px; height: 100%; background: #000000; color: #ffffff; font-weight: 800; font-size: 13px; border: none; cursor: pointer; text-transform: capitalize; letter-spacing: 0.2px; transition: background 0.2s;" onmouseover="this.style.background='#222'" onmouseout="this.style.background='#000'">Subscribe</button>
+                        <input type="tel" placeholder="WhatsApp Account" required style="flex: 1; height: 100%; border: none; padding: 0 14px; font-size: 13px; font-family: inherit; color: #1E293B; outline: none; background: transparent;">
+                        <button type="submit" style="width: 125px; height: 100%; background: linear-gradient(90deg, #FF1E74 0%, #D80B65 100%); color: #ffffff; font-weight: 800; font-size: 12px; border: none; cursor: pointer; text-transform: uppercase; letter-spacing: 0.4px;">Subscribe</button>
                     </form>
                 </div>
 
                 <!-- WE ACCEPT (PAYMENT BADGES) -->
                 <div>
-                    <h4 style="font-size: 13px; font-weight: 800; color: #000000; text-transform: uppercase; margin: 0 0 12px; letter-spacing: 0.3px;">WE ACCEPT</h4>
+                    <h4 style="font-size: 13px; font-weight: 800; color: #1E293B; text-transform: uppercase; margin: 0 0 12px; letter-spacing: 0.3px;">WE ACCEPT</h4>
                     
                     <!-- Row of Payment Badges -->
                     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 12px;">
@@ -228,8 +230,8 @@
                         </div>
 
                         <!-- DMCA Protected Badge -->
-                        <div style="height: 18px; padding: 0 6px; border: 1px solid #333333; border-radius: 2px; background: #111111; color: #ffffff; font-size: 9px; font-weight: 800; display: inline-flex; align-items: center; gap: 3px;">
-                            <i class="fa-solid fa-shield-halved" style="font-size: 9px; color: #FA2C19;"></i>
+                        <div style="height: 18px; padding: 0 6px; border: 1px solid #334155; border-radius: 2px; background: #1E293B; color: #ffffff; font-size: 9px; font-weight: 800; display: inline-flex; align-items: center; gap: 3px;">
+                            <i class="fa-solid fa-shield-halved" style="font-size: 9px; color: #E91E63;"></i>
                             <span>DMCA</span>
                         </div>
                     </div>
@@ -240,46 +242,46 @@
         </div>
 
         <!-- CONTACT DETAILS STRIP (HOTLINE, WHATSAPP, EMAIL, ADDRESS) -->
-        <div class="footer-contact-strip" style="margin-top: 40px; padding: 18px 20px; background: #fafafa; border: 1px solid #eeeeee; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; font-size: 12px; color: #444;">
+        <div class="footer-contact-strip" style="margin-top: 40px; padding: 18px 20px; background: #FFF9FC; border: 1px solid #FCE7F3; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; font-size: 12px; color: #475569;">
             <div style="display: flex; align-items: center; gap: 8px;">
-                <i class="fa-solid fa-phone" style="color: #000; font-size: 14px;"></i>
-                <span>Hotline: <a href="tel:{{ $sitePhone }}" style="font-weight: 800; color: #111; text-decoration: none;">{{ $sitePhone }}</a></span>
+                <i class="fa-solid fa-phone" style="color: #E91E63; font-size: 14px;"></i>
+                <span>Hotline: <a href="tel:{{ $sitePhone }}" style="font-weight: 800; color: #1E293B; text-decoration: none;">{{ $sitePhone }}</a></span>
             </div>
             <div style="display: flex; align-items: center; gap: 8px;">
                 <i class="fa-brands fa-whatsapp" style="color: #25D366; font-size: 16px;"></i>
                 <span>WhatsApp: <a href="https://wa.me/{{ $siteWhatsappFull }}?text=Hello%20{{ urlencode(get_setting('com_name') ?: 'Mini Mama') }}%20Support" target="_blank" style="font-weight: 800; color: #25D366; text-decoration: none;">{{ $siteWhatsapp }}</a></span>
             </div>
             <div style="display: flex; align-items: center; gap: 8px;">
-                <i class="fa-regular fa-envelope" style="color: #000; font-size: 14px;"></i>
-                <span>Email: <a href="mailto:{{ $siteEmail }}" style="font-weight: 700; color: #111; text-decoration: none;">{{ $siteEmail }}</a></span>
+                <i class="fa-regular fa-envelope" style="color: #8B5CF6; font-size: 14px;"></i>
+                <span>Email: <a href="mailto:{{ $siteEmail }}" style="font-weight: 700; color: #1E293B; text-decoration: none;">{{ $siteEmail }}</a></span>
             </div>
             <div style="display: flex; align-items: center; gap: 8px;">
-                <i class="fa-solid fa-location-dot" style="color: #FA2C19; font-size: 14px;"></i>
+                <i class="fa-solid fa-location-dot" style="color: #E91E63; font-size: 14px;"></i>
                 <span>Store: <strong>{{ $siteAddress }}</strong></span>
             </div>
             <div style="display: flex; align-items: center; gap: 8px;">
-                <i class="fa-regular fa-clock" style="color: #666; font-size: 14px;"></i>
+                <i class="fa-regular fa-clock" style="color: #F59E0B; font-size: 14px;"></i>
                 <span>Hours: <strong>9:00 AM - 10:00 PM (Daily)</strong></span>
             </div>
         </div>
 
         <!-- BOTTOM LEGAL & COPYRIGHT ROW -->
-        <div style="margin-top: 30px; font-size: 11px; color: #666666; line-height: 1.8; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; border-top: 1px solid #f2f2f2; padding-top: 20px;">
+        <div style="margin-top: 26px; font-size: 11px; color: #64748B; line-height: 1.8; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; border-top: 1px solid #FCE7F3; padding-top: 20px;">
             <div>
                 ©2009-{{ date('Y') }} {{ get_setting('com_name') ?: 'Mini Mama' }}. All Rights Reserved.
             </div>
             <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
-                <a href="{{ route('frontend.privacy') }}" style="color: #666666; text-decoration: underline;" onmouseover="this.style.color='#000'" onmouseout="this.style.color='#666'">Privacy Policy</a>
-                <span style="color: #cccccc;">|</span>
-                <a href="{{ route('frontend.returns') }}" style="color: #666666; text-decoration: underline;" onmouseover="this.style.color='#000'" onmouseout="this.style.color='#666'">Return & Refund Policy</a>
-                <span style="color: #cccccc;">|</span>
-                <a href="{{ route('frontend.terms') }}" style="color: #666666; text-decoration: underline;" onmouseover="this.style.color='#000'" onmouseout="this.style.color='#666'">Terms & Conditions</a>
-                <span style="color: #cccccc;">|</span>
-                <a href="{{ route('frontend.payment_policy') }}" style="color: #666666; text-decoration: underline;" onmouseover="this.style.color='#000'" onmouseout="this.style.color='#666'">Payment Policy</a>
-                <span style="color: #cccccc;">|</span>
-                <a href="{{ route('frontend.about') }}" style="color: #666666; text-decoration: underline;" onmouseover="this.style.color='#000'" onmouseout="this.style.color='#666'">About Us</a>
-                <span style="color: #cccccc;">|</span>
-                <a href="{{ route('frontend.contact') }}" style="color: #666666; text-decoration: underline;" onmouseover="this.style.color='#000'" onmouseout="this.style.color='#666'">Contact Support</a>
+                <a href="{{ route('frontend.privacy') }}" style="color: #64748B; text-decoration: underline;" onmouseover="this.style.color='#E91E63'" onmouseout="this.style.color='#64748B'">Privacy Policy</a>
+                <span style="color: #CBD5E1;">|</span>
+                <a href="{{ route('frontend.returns') }}" style="color: #64748B; text-decoration: underline;" onmouseover="this.style.color='#E91E63'" onmouseout="this.style.color='#64748B'">Return & Refund Policy</a>
+                <span style="color: #CBD5E1;">|</span>
+                <a href="{{ route('frontend.terms') }}" style="color: #64748B; text-decoration: underline;" onmouseover="this.style.color='#E91E63'" onmouseout="this.style.color='#64748B'">Terms & Conditions</a>
+                <span style="color: #CBD5E1;">|</span>
+                <a href="{{ route('frontend.payment_policy') }}" style="color: #64748B; text-decoration: underline;" onmouseover="this.style.color='#E91E63'" onmouseout="this.style.color='#64748B'">Payment Policy</a>
+                <span style="color: #CBD5E1;">|</span>
+                <a href="{{ route('frontend.about') }}" style="color: #64748B; text-decoration: underline;" onmouseover="this.style.color='#E91E63'" onmouseout="this.style.color='#64748B'">About Us</a>
+                <span style="color: #CBD5E1;">|</span>
+                <a href="{{ route('frontend.contact') }}" style="color: #64748B; text-decoration: underline;" onmouseover="this.style.color='#E91E63'" onmouseout="this.style.color='#64748B'">Contact Support</a>
             </div>
         </div>
 

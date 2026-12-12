@@ -21,20 +21,30 @@
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-element-bundle.min.js"></script>
 
     <style>
-        /* Exact SHEIN Design System Tokens */
+        /* Mini & Mama Playful Boutique Design System Tokens */
         :root {
-            --shein-black: #000000;
-            --shein-dark: #222222;
-            --shein-red: #FA2C19;
-            --shein-red-dark: #D62000;
-            --shein-orange: #FA6338;
+            --mm-pink: #E91E63;
+            --mm-pink-bright: #FF1E74;
+            --mm-pink-dark: #D80B65;
+            --mm-pink-soft: #FFF0F6;
+            --mm-pink-border: #FCE7F3;
+            --mm-sky: #0EA5E9;
+            --mm-yellow: #F59E0B;
+            --mm-green: #10B981;
+            --mm-purple: #8B5CF6;
+            --mm-navy: #1E293B;
+            --shein-black: #1E293B;
+            --shein-dark: #1E293B;
+            --shein-red: #E91E63;
+            --shein-red-dark: #D80B65;
+            --shein-orange: #FF6B35;
             --shein-gold: #FFB800;
             --shein-bg: #FFFFFF;
-            --shein-light-bg: #F7F7F7;
-            --shein-border: #EEEEEE;
-            --shein-border-dark: #DDDDDD;
-            --shein-text: #222222;
-            --shein-text-muted: #767676;
+            --shein-light-bg: #FFF9FC;
+            --shein-border: #F5E6F0;
+            --shein-border-dark: #FBCFE8;
+            --shein-text: #1E293B;
+            --shein-text-muted: #64748B;
             --shein-font: 'Jost', 'Mulish', -apple-system, system-ui, 'Helvetica Neue', Arial, sans-serif;
         }
 
@@ -76,12 +86,12 @@
             padding: 0 16px;
         }
 
-        /* --- 1. SHEIN TOP ANNOUNCEMENT TICKER --- */
+        /* --- 1. TOP RAINBOW UTILITY BAR --- */
         .shein-top-ticker {
-            background-color: #000000;
+            background: linear-gradient(90deg, #FF512F 0%, #E91E63 22%, #FF9800 45%, #22C55E 68%, #0EA5E9 85%, #1D4ED8 100%);
             color: #ffffff;
             font-size: 12px;
-            font-weight: 500;
+            font-weight: 600;
             height: 34px;
             display: flex;
             align-items: center;
@@ -93,12 +103,12 @@
         }
 
         .ticker-pill-tag {
-            background: #FA2C19;
+            background: #E91E63;
             color: #ffffff;
             font-size: 10px;
             font-weight: 800;
-            padding: 2px 7px;
-            border-radius: 2px;
+            padding: 2px 8px;
+            border-radius: 999px;
             margin-right: 8px;
             text-transform: uppercase;
         }
@@ -309,7 +319,7 @@
         .btn-shein-black {
             display: block;
             width: 100%;
-            background: #000000;
+            background: linear-gradient(90deg, #FF1E74 0%, #D80B65 100%);
             color: #ffffff;
             text-align: center;
             padding: 11px 0;
@@ -318,16 +328,19 @@
             text-transform: uppercase;
             letter-spacing: 0.5px;
             margin-bottom: 8px;
-            transition: background 0.15s;
+            border-radius: 999px;
+            box-shadow: 0 4px 12px rgba(233, 30, 99, 0.25);
+            transition: all 0.2s;
         }
 
-        .btn-shein-black:hover { background: #333333; color: #ffffff; }
+        .btn-shein-black:hover { background: linear-gradient(90deg, #D80B65 0%, #B90854 100%); color: #ffffff; transform: translateY(-1px); }
 
         .btn-shein-outline {
             display: block;
             width: 100%;
-            border: 1px solid #000000;
-            color: #000000;
+            border: 1.5px solid #E91E63;
+            color: #E91E63;
+            background: #ffffff;
             text-align: center;
             padding: 10px 0;
             font-weight: 700;
@@ -335,6 +348,13 @@
             text-transform: uppercase;
             letter-spacing: 0.5px;
             margin-bottom: 12px;
+            border-radius: 999px;
+            transition: all 0.2s;
+        }
+
+        .btn-shein-outline:hover {
+            background: #E91E63;
+            color: #ffffff;
         }
 
         .user-flyout-links a {
@@ -717,26 +737,26 @@
         }
 
         .cart-shipping-banner {
-            background: #FFF7F5;
+            background: #FFF0F6;
             padding: 12px 20px;
-            border-bottom: 1px solid #FFE4DE;
+            border-bottom: 1px solid #FCE7F3;
             font-size: 12px;
             font-weight: 600;
-            color: var(--shein-red);
+            color: #D80B65;
         }
 
         .shipping-meter-bg {
             height: 6px;
-            background: #FFE4DE;
-            border-radius: 3px;
+            background: #FCE7F3;
+            border-radius: 999px;
             overflow: hidden;
             margin-top: 6px;
         }
 
         .shipping-meter-fill {
             height: 100%;
-            background: var(--shein-red);
-            border-radius: 3px;
+            background: linear-gradient(90deg, #FF1E74, #F59E0B, #10B981);
+            border-radius: 999px;
             transition: width 0.3s;
         }
 
@@ -817,7 +837,7 @@
             bottom: 30px;
             left: 50%;
             transform: translateX(-50%) translateY(100px);
-            background: rgba(0,0,0,0.92);
+            background: linear-gradient(90deg, #1E293B 0%, #6D28D9 60%, #D80B65 100%);
             color: #ffffff;
             padding: 12px 24px;
             border-radius: 24px;
@@ -828,7 +848,7 @@
             gap: 10px;
             z-index: 3000;
             transition: transform 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
-            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+            box-shadow: 0 8px 25px rgba(233, 30, 99, 0.28);
         }
 
         .shein-toast-box.show { transform: translateX(-50%) translateY(0); }
@@ -842,11 +862,11 @@
             right: 0;
             height: 56px;
             background: #ffffff;
-            border-top: 1px solid var(--shein-border);
+            border-top: 1px solid #FCE7F3;
             z-index: 1500;
             justify-content: space-around;
             align-items: center;
-            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            box-shadow: 0 -2px 14px rgba(233,30,99,0.08);
         }
 
         .mobile-tab-item {
@@ -855,11 +875,11 @@
             align-items: center;
             font-size: 10px;
             font-weight: 700;
-            color: #666666;
+            color: #64748B;
             position: relative;
         }
 
-        .mobile-tab-item.active { color: #000000; }
+        .mobile-tab-item.active { color: #E91E63; }
         .mobile-tab-item i { font-size: 18px; margin-bottom: 2px; }
 
         @media (max-width: 900px) {
@@ -896,35 +916,43 @@
     </main>
 
     <!-- 5. TRUST & SERVICE BADGES -->
-    <section style="background:#ffffff; border-top:1px solid #eee; border-bottom:1px solid #eee; padding:24px 0;">
+    <section style="background: linear-gradient(90deg, #FFF5F9 0%, #FFFDF2 50%, #F0F9FF 100%); border-top: 1px solid #FCE7F3; border-bottom: 1px solid #FCE7F3; padding: 26px 0;">
         <div class="shein-wrap">
             <div class="trust-badges-grid" style="display:grid; grid-template-columns:repeat(4, 1fr); gap:20px;">
-                <div style="display:flex; align-items:center; gap:12px;">
-                    <i class="fa-solid fa-truck-fast" style="font-size:24px; color:#000;"></i>
+                <div style="display:flex; align-items:center; gap:14px; background:#ffffff; padding:14px 16px; border-radius:14px; border:1px solid #FCE7F3; box-shadow:0 3px 10px rgba(233,30,99,0.05);">
+                    <div style="width:44px; height:44px; border-radius:50%; background:#FCE7F3; color:#E91E63; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0;">
+                        <i class="fa-solid fa-truck-fast"></i>
+                    </div>
                     <div>
-                        <div style="font-size:12px; font-weight:800; text-transform:uppercase;">FREE SHIPPING</div>
-                        <div style="font-size:11px; color:#666;">On all orders over ৳1,500</div>
+                        <div style="font-size:12px; font-weight:800; color:#1E293B; text-transform:uppercase;">FAST DELIVERY</div>
+                        <div style="font-size:11px; color:#64748B;">Free on orders over ৳1,500</div>
                     </div>
                 </div>
-                <div style="display:flex; align-items:center; gap:12px;">
-                    <i class="fa-solid fa-rotate-left" style="font-size:24px; color:#000;"></i>
+                <div style="display:flex; align-items:center; gap:14px; background:#ffffff; padding:14px 16px; border-radius:14px; border:1px solid #DCFCE7; box-shadow:0 3px 10px rgba(16,185,129,0.05);">
+                    <div style="width:44px; height:44px; border-radius:50%; background:#DCFCE7; color:#10B981; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0;">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
                     <div>
-                        <div style="font-size:12px; font-weight:800; text-transform:uppercase;">20-DAY RETURN</div>
-                        <div style="font-size:11px; color:#666;">Hassle-free online returns</div>
+                        <div style="font-size:12px; font-weight:800; color:#1E293B; text-transform:uppercase;">SECURE PAYMENT</div>
+                        <div style="font-size:11px; color:#64748B;">100% Safe SSL Checkout</div>
                     </div>
                 </div>
-                <div style="display:flex; align-items:center; gap:12px;">
-                    <i class="fa-solid fa-money-bill-wave" style="font-size:24px; color:#000;"></i>
+                <div style="display:flex; align-items:center; gap:14px; background:#ffffff; padding:14px 16px; border-radius:14px; border:1px solid #F3E8FF; box-shadow:0 3px 10px rgba(139,92,246,0.05);">
+                    <div style="width:44px; height:44px; border-radius:50%; background:#F3E8FF; color:#8B5CF6; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0;">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </div>
                     <div>
-                        <div style="font-size:12px; font-weight:800; text-transform:uppercase;">CASH ON DELIVERY</div>
-                        <div style="font-size:11px; color:#666;">Doorstep payment available</div>
+                        <div style="font-size:12px; font-weight:800; color:#1E293B; text-transform:uppercase;">EASY RETURN</div>
+                        <div style="font-size:11px; color:#64748B;">20-Day Hassle-free Returns</div>
                     </div>
                 </div>
-                <div style="display:flex; align-items:center; gap:12px;">
-                    <i class="fa-solid fa-shield-halved" style="font-size:24px; color:#000;"></i>
+                <div style="display:flex; align-items:center; gap:14px; background:#ffffff; padding:14px 16px; border-radius:14px; border:1px solid #FEF3C7; box-shadow:0 3px 10px rgba(245,158,11,0.06);">
+                    <div style="width:44px; height:44px; border-radius:50%; background:#FEF3C7; color:#F59E0B; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0;">
+                        <i class="fa-solid fa-headset"></i>
+                    </div>
                     <div>
-                        <div style="font-size:12px; font-weight:800; text-transform:uppercase;">100% SECURE CHECKOUT</div>
-                        <div style="font-size:11px; color:#666;">Encrypted SSL payment security</div>
+                        <div style="font-size:12px; font-weight:800; color:#1E293B; text-transform:uppercase;">CASH ON DELIVERY</div>
+                        <div style="font-size:11px; color:#64748B;">Doorstep Payment Available</div>
                     </div>
                 </div>
             </div>
@@ -956,25 +984,25 @@
 
         <div class="cart-footer-box">
             <div style="display:flex; gap:8px; margin-bottom:12px;">
-                <input type="text" id="drawerPromoInput" placeholder="Promo Code (NEW15)" style="flex:1; height:36px; border:1px solid #ccc; padding:0 12px; font-size:12px; text-transform:uppercase;">
-                <button type="button" onclick="applyDrawerPromo()" style="background:#000; color:#fff; font-size:11px; font-weight:800; padding:0 14px; text-transform:uppercase;">APPLY</button>
+                <input type="text" id="drawerPromoInput" placeholder="Promo Code (NEW15)" style="flex:1; height:38px; border:1.5px solid #FBCFE8; border-radius:999px; padding:0 14px; font-size:12px; text-transform:uppercase; outline:none;">
+                <button type="button" onclick="applyDrawerPromo()" style="background:linear-gradient(90deg, #FF1E74 0%, #D80B65 100%); color:#fff; font-size:11px; font-weight:800; padding:0 18px; border-radius:999px; text-transform:uppercase;">APPLY</button>
             </div>
 
-            <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px; color:#666;">
+            <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px; color:#64748B;">
                 <span>Subtotal</span>
                 <span id="drawerSubtotalText">৳ 0.00</span>
             </div>
-            <div id="drawerDiscountRow" style="display:none; justify-content:space-between; font-size:12px; margin-bottom:5px; color:var(--shein-red);">
+            <div id="drawerDiscountRow" style="display:none; justify-content:space-between; font-size:12px; margin-bottom:5px; color:#E91E63;">
                 <span>Discount (<span id="drawerDiscountCode"></span>)</span>
                 <span id="drawerDiscountVal">-৳ 0.00</span>
             </div>
-            <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px; color:#666;">
+            <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px; color:#64748B;">
                 <span>Shipping</span>
                 <span id="drawerShippingVal">৳ 70.00</span>
             </div>
-            <div style="display:flex; justify-content:space-between; font-size:15px; font-weight:900; color:#000; border-top:1px solid #f2f2f2; padding-top:8px; margin-top:8px;">
+            <div style="display:flex; justify-content:space-between; font-size:15px; font-weight:900; color:#1E293B; border-top:1px solid #FCE7F3; padding-top:8px; margin-top:8px;">
                 <span>Estimated Total</span>
-                <span id="drawerTotalText">৳ 0.00</span>
+                <span id="drawerTotalText" style="color:#E91E63;">৳ 0.00</span>
             </div>
 
             <div style="display:flex; gap:10px; margin-top:12px;">
@@ -1132,16 +1160,18 @@
                 l.style.background = '#ffffff';
                 l.style.fontWeight = '500';
                 l.style.borderLeftColor = 'transparent';
+                l.style.color = '#1E293B';
                 const icon = l.querySelector('i');
-                if (icon) icon.style.color = '#cccccc';
+                if (icon) icon.style.color = '#CBD5E1';
             });
             if (linkEl) {
                 linkEl.classList.add('active');
-                linkEl.style.background = '#f0f0f0';
+                linkEl.style.background = '#FFF0F6';
                 linkEl.style.fontWeight = '700';
-                linkEl.style.borderLeftColor = '#000000';
+                linkEl.style.borderLeftColor = '#E91E63';
+                linkEl.style.color = '#E91E63';
                 const icon = linkEl.querySelector('i');
-                if (icon) icon.style.color = '#888888';
+                if (icon) icon.style.color = '#E91E63';
             }
         }
 
@@ -1453,17 +1483,17 @@
             box.innerHTML = '';
             (item.sizes || ['XS', 'S', 'M', 'L']).forEach(sz => {
                 const b = document.createElement('button');
-                b.style.cssText = `border:1px solid ${sz === currentModalChosenSize ? '#000' : '#ddd'}; background:${sz === currentModalChosenSize ? '#000' : '#fff'}; color:${sz === currentModalChosenSize ? '#fff' : '#000'}; padding:5px 10px; font-size:11px; font-weight:700; border-radius:2px;`;
+                b.style.cssText = `border:1.5px solid ${sz === currentModalChosenSize ? '#E91E63' : '#F3E8F0'}; background:${sz === currentModalChosenSize ? '#E91E63' : '#fff'}; color:${sz === currentModalChosenSize ? '#fff' : '#1E293B'}; padding:5px 12px; font-size:11px; font-weight:700; border-radius:999px;`;
                 b.innerText = sz;
                 b.onclick = () => {
                     currentModalChosenSize = sz;
                     box.querySelectorAll('button').forEach(btn => {
-                        btn.style.border = '1px solid #ddd';
+                        btn.style.border = '1.5px solid #F3E8F0';
                         btn.style.background = '#fff';
-                        btn.style.color = '#000';
+                        btn.style.color = '#1E293B';
                     });
-                    b.style.border = '1px solid #000';
-                    b.style.background = '#000';
+                    b.style.border = '1.5px solid #E91E63';
+                    b.style.background = '#E91E63';
                     b.style.color = '#fff';
                 };
                 box.appendChild(b);

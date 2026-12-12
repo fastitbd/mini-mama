@@ -263,7 +263,7 @@
     font-size: 21px;
     font-weight: 900;
     text-align: center;
-    background: linear-gradient(135deg, #DE5E00 0%, #FA6338 50%, #C43800 100%);
+    background: linear-gradient(135deg, #E91E63 0%, #D80B65 50%, #8B5CF6 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     margin: 0 0 18px;
@@ -281,35 +281,35 @@
 
 /* Individual Ticket */
 .shein-coupon-ticket {
-    background: #FFFDFC;
-    border: 1px solid #FFD0C7;
-    border-radius: 8px;
+    background: #FFF9FC;
+    border: 1px solid #FBCFE8;
+    border-radius: 12px;
     position: relative;
     display: flex;
     align-items: stretch;
     min-height: 84px;
-    box-shadow: 0 2px 6px rgba(250, 44, 25, 0.04);
+    box-shadow: 0 2px 8px rgba(233, 30, 99, 0.06);
     box-sizing: border-box;
     transition: transform 0.2s, box-shadow 0.2s;
 }
 
 .shein-coupon-ticket:hover {
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(250, 44, 25, 0.08);
+    box-shadow: 0 4px 14px rgba(233, 30, 99, 0.12);
 }
 
-/* Red Tag */
+/* Pink Tag */
 .shein-ticket-badge {
     position: absolute;
     top: 0;
     left: 0;
-    background: #FA2C19;
+    background: linear-gradient(90deg, #FF1E74, #D80B65);
     color: #ffffff;
     font-size: 10px;
     font-weight: 800;
-    padding: 2px 8px;
-    border-top-left-radius: 7px;
-    border-bottom-right-radius: 8px;
+    padding: 2px 9px;
+    border-top-left-radius: 11px;
+    border-bottom-right-radius: 10px;
     letter-spacing: 0.2px;
     z-index: 2;
 }
@@ -323,7 +323,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    border-right: 1px dashed #FFBEB2;
+    border-right: 1px dashed #F9A8D4;
     position: relative;
     box-sizing: border-box;
 }
@@ -334,7 +334,7 @@
     width: 10px;
     height: 10px;
     background: #ffffff;
-    border: 1px solid #FFD0C7;
+    border: 1px solid #FBCFE8;
     border-radius: 50%;
     z-index: 3;
 }
@@ -348,7 +348,7 @@
 }
 
 .shein-ticket-amount {
-    color: #FA2C19;
+    color: #E91E63;
     font-weight: 900;
     line-height: 1;
     display: flex;
@@ -386,19 +386,19 @@
 .shein-ticket-title {
     font-size: 14px;
     font-weight: 800;
-    color: #FA2C19;
+    color: #E91E63;
     line-height: 1.25;
 }
 
 .shein-ticket-cap {
     font-size: 11px;
-    color: #666666;
+    color: #64748B;
     margin-top: 3px;
 }
 
 .shein-ticket-timer {
     font-size: 11px;
-    color: #888888;
+    color: #94A3B8;
     margin-top: 5px;
     display: flex;
     align-items: center;
@@ -407,7 +407,7 @@
 
 /* Collect All Button */
 .shein-btn-collect-all {
-    background: #000000;
+    background: linear-gradient(90deg, #FF1E74 0%, #D80B65 100%);
     color: #ffffff;
     width: 100%;
     height: 48px;
@@ -421,19 +421,19 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+    box-shadow: 0 6px 18px rgba(233, 30, 99, 0.35);
     transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     outline: none;
 }
 
 .shein-btn-collect-all:hover {
-    background: #222222;
+    background: linear-gradient(90deg, #D80B65 0%, #B90854 100%);
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 8px 22px rgba(233, 30, 99, 0.45);
 }
 
 .shein-btn-collect-all.collected {
-    background: #00A65A !important;
+    background: #10B981 !important;
     transform: scale(1.02);
 }
 
@@ -451,11 +451,11 @@
     position: fixed;
     left: 20px;
     bottom: 30px;
-    background: linear-gradient(135deg, #FF6B4A 0%, #FA2C19 100%);
+    background: linear-gradient(135deg, #FF1E74 0%, #D80B65 55%, #8B5CF6 100%);
     color: #ffffff;
     padding: 9px 15px;
     border-radius: 22px;
-    box-shadow: 0 4px 18px rgba(250, 44, 25, 0.35);
+    box-shadow: 0 4px 18px rgba(233, 30, 99, 0.38);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -470,7 +470,7 @@
 
 .shein-floating-deals-badge:hover {
     transform: translateY(-3px) scale(1.04);
-    box-shadow: 0 6px 22px rgba(250, 44, 25, 0.5);
+    box-shadow: 0 6px 22px rgba(233, 30, 99, 0.5);
 }
 
 .shein-floating-deals-badge .icon {
@@ -480,7 +480,7 @@
 
 .shein-floating-deals-badge .count {
     background: #ffffff;
-    color: #FA2C19;
+    color: #E91E63;
     font-size: 10px;
     font-weight: 900;
     padding: 1px 6px;

@@ -17,7 +17,7 @@
     <div id="supportChatPopup" style="display: none; position: absolute; bottom: 72px; right: 0; width: 360px; max-width: calc(100vw - 36px); height: 530px; max-height: calc(100vh - 120px); background: #ffffff; border-radius: 16px; box-shadow: 0 16px 45px rgba(0,0,0,0.18); border: 1px solid #f0f0f0; overflow: hidden; flex-direction: column; animation: popUpSlide 0.3s cubic-bezier(0.16, 1, 0.3, 1);">
         
         <!-- POPUP HEADER (Cute Gradient with Agent Profile) -->
-        <div style="background: linear-gradient(135deg, #FA2C19 0%, #FF4370 100%); color: #ffffff; padding: 18px 20px; position: relative;">
+        <div style="background: linear-gradient(135deg, #FF1E74 0%, #D80B65 55%, #8B5CF6 100%); color: #ffffff; padding: 18px 20px; position: relative;">
             <div style="display: flex; align-items: center; justify-content: space-between;">
                 <div style="display: flex; align-items: center; gap: 12px;">
                     <div style="position: relative;">
@@ -26,7 +26,7 @@
                     </div>
                     <div>
                         <div style="font-size: 15px; font-weight: 900; letter-spacing: 0.3px; line-height: 1.2;">
-                            {{ get_setting('com_name') ?: 'Mini Mama' }} Care 🎀
+                            {{ get_setting('com_name') ?: 'Mini & Mama' }} Care 🎀
                         </div>
                         <div style="font-size: 11px; opacity: 0.95; display: flex; align-items: center; gap: 4px; margin-top: 2px;">
                             <span style="width: 6px; height: 6px; background: #10B981; border-radius: 50%;"></span>
@@ -42,11 +42,11 @@
             </div>
 
             <!-- Tab Switcher (Channels vs Live Chat) -->
-            <div style="display: flex; gap: 8px; margin-top: 14px; background: rgba(0,0,0,0.15); padding: 3px; border-radius: 8px;">
-                <button type="button" id="btnSupportTabChannels" onclick="switchSupportTab('channels')" style="flex: 1; padding: 6px 0; font-size: 11px; font-weight: 800; text-transform: uppercase; border-radius: 6px; background: #ffffff; color: #FA2C19; transition: all 0.2s;">
+            <div style="display: flex; gap: 8px; margin-top: 14px; background: rgba(0,0,0,0.15); padding: 3px; border-radius: 999px;">
+                <button type="button" id="btnSupportTabChannels" onclick="switchSupportTab('channels')" style="flex: 1; padding: 6px 0; font-size: 11px; font-weight: 800; text-transform: uppercase; border-radius: 999px; background: #ffffff; color: #E91E63; transition: all 0.2s;">
                     <i class="fa-solid fa-bolt" style="margin-right: 4px;"></i> Quick Support
                 </button>
-                <button type="button" id="btnSupportTabLive" onclick="switchSupportTab('live')" style="flex: 1; padding: 6px 0; font-size: 11px; font-weight: 800; text-transform: uppercase; border-radius: 6px; background: transparent; color: #ffffff; transition: all 0.2s;">
+                <button type="button" id="btnSupportTabLive" onclick="switchSupportTab('live')" style="flex: 1; padding: 6px 0; font-size: 11px; font-weight: 800; text-transform: uppercase; border-radius: 999px; background: transparent; color: #ffffff; transition: all 0.2s;">
                     <i class="fa-solid fa-comments" style="margin-right: 4px;"></i> Live Chat
                 </button>
             </div>
@@ -97,28 +97,28 @@
 
             <!-- Quick Action Grid -->
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px;">
-                <a href="{{ route('frontend.track_order') }}" style="background: #ffffff; border: 1px solid #e5e5e5; padding: 12px; border-radius: 8px; text-decoration: none; display: flex; flex-direction: column; gap: 6px; transition: border-color 0.2s;" onmouseover="this.style.borderColor='#FA2C19'" onmouseout="this.style.borderColor='#e5e5e5'">
+                <a href="{{ route('frontend.track_order') }}" style="background: #ffffff; border: 1px solid #FCE7F3; padding: 12px; border-radius: 10px; text-decoration: none; display: flex; flex-direction: column; gap: 6px; transition: border-color 0.2s;" onmouseover="this.style.borderColor='#E91E63'" onmouseout="this.style.borderColor='#FCE7F3'">
                     <i class="fa-solid fa-truck-fast" style="font-size: 18px; color: #0284C7;"></i>
-                    <div style="font-size: 12px; font-weight: 800; color: #222;">Track Order</div>
-                    <div style="font-size: 10px; color: #777;">Live courier status</div>
+                    <div style="font-size: 12px; font-weight: 800; color: #1E293B;">Track Order</div>
+                    <div style="font-size: 10px; color: #64748B;">Live courier status</div>
                 </a>
 
-                <a href="{{ route('frontend.contact') }}#faq" style="background: #ffffff; border: 1px solid #e5e5e5; padding: 12px; border-radius: 8px; text-decoration: none; display: flex; flex-direction: column; gap: 6px; transition: border-color 0.2s;" onmouseover="this.style.borderColor='#FA2C19'" onmouseout="this.style.borderColor='#e5e5e5'">
-                    <i class="fa-solid fa-circle-question" style="font-size: 18px; color: #FA2C19;"></i>
-                    <div style="font-size: 12px; font-weight: 800; color: #222;">FAQs & Help</div>
-                    <div style="font-size: 10px; color: #777;">Return, payment, size</div>
+                <a href="{{ route('frontend.contact') }}#faq" style="background: #ffffff; border: 1px solid #FCE7F3; padding: 12px; border-radius: 10px; text-decoration: none; display: flex; flex-direction: column; gap: 6px; transition: border-color 0.2s;" onmouseover="this.style.borderColor='#E91E63'" onmouseout="this.style.borderColor='#FCE7F3'">
+                    <i class="fa-solid fa-circle-question" style="font-size: 18px; color: #E91E63;"></i>
+                    <div style="font-size: 12px; font-weight: 800; color: #1E293B;">FAQs & Help</div>
+                    <div style="font-size: 10px; color: #64748B;">Return, payment, size</div>
                 </a>
 
-                <a href="tel:01901166580" style="background: #ffffff; border: 1px solid #e5e5e5; padding: 12px; border-radius: 8px; text-decoration: none; display: flex; flex-direction: column; gap: 6px; transition: border-color 0.2s;" onmouseover="this.style.borderColor='#FA2C19'" onmouseout="this.style.borderColor='#e5e5e5'">
+                <a href="tel:01901166580" style="background: #ffffff; border: 1px solid #FCE7F3; padding: 12px; border-radius: 10px; text-decoration: none; display: flex; flex-direction: column; gap: 6px; transition: border-color 0.2s;" onmouseover="this.style.borderColor='#E91E63'" onmouseout="this.style.borderColor='#FCE7F3'">
                     <i class="fa-solid fa-phone" style="font-size: 18px; color: #16A34A;"></i>
-                    <div style="font-size: 12px; font-weight: 800; color: #222;">Call Hotline</div>
-                    <div style="font-size: 10px; color: #777;">01901166580</div>
+                    <div style="font-size: 12px; font-weight: 800; color: #1E293B;">Call Hotline</div>
+                    <div style="font-size: 10px; color: #64748B;">01901166580</div>
                 </a>
 
-                <a href="{{ route('frontend.account') }}" style="background: #ffffff; border: 1px solid #e5e5e5; padding: 12px; border-radius: 8px; text-decoration: none; display: flex; flex-direction: column; gap: 6px; transition: border-color 0.2s;" onmouseover="this.style.borderColor='#FA2C19'" onmouseout="this.style.borderColor='#e5e5e5'">
+                <a href="{{ route('frontend.account') }}" style="background: #ffffff; border: 1px solid #FCE7F3; padding: 12px; border-radius: 10px; text-decoration: none; display: flex; flex-direction: column; gap: 6px; transition: border-color 0.2s;" onmouseover="this.style.borderColor='#E91E63'" onmouseout="this.style.borderColor='#FCE7F3'">
                     <i class="fa-regular fa-user" style="font-size: 18px; color: #9333EA;"></i>
-                    <div style="font-size: 12px; font-weight: 800; color: #222;">My Account</div>
-                    <div style="font-size: 10px; color: #777;">Orders & profile</div>
+                    <div style="font-size: 12px; font-weight: 800; color: #1E293B;">My Account</div>
+                    <div style="font-size: 10px; color: #64748B;">Orders & profile</div>
                 </a>
             </div>
 
@@ -159,9 +159,9 @@
             </div>
 
             <!-- Typing Input Bar -->
-            <form id="liveChatInputForm" onsubmit="event.preventDefault(); submitLiveChatMsg();" style="display: flex; align-items: center; padding: 10px 14px; border-top: 1px solid #e2e8f0; background: #ffffff; gap: 8px;">
-                <input type="text" id="liveChatUserInput" placeholder="Type a message or question..." required style="flex: 1; height: 38px; border: 1px solid #e2e8f0; border-radius: 20px; padding: 0 14px; font-size: 12px; outline: none; font-family: inherit; box-sizing: border-box;">
-                <button type="submit" style="width: 38px; height: 38px; border-radius: 50%; background: #FA2C19; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 14px; border: none; cursor: pointer; flex-shrink: 0;">
+            <form id="liveChatInputForm" onsubmit="event.preventDefault(); submitLiveChatMsg();" style="display: flex; align-items: center; padding: 10px 14px; border-top: 1px solid #FCE7F3; background: #ffffff; gap: 8px;">
+                <input type="text" id="liveChatUserInput" placeholder="Type a message or question..." required style="flex: 1; height: 38px; border: 1px solid #FBCFE8; border-radius: 20px; padding: 0 14px; font-size: 12px; outline: none; font-family: inherit; box-sizing: border-box;">
+                <button type="submit" style="width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #FF1E74 0%, #D80B65 100%); color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 14px; border: none; cursor: pointer; flex-shrink: 0;">
                     <i class="fa-solid fa-paper-plane"></i>
                 </button>
             </form>
@@ -173,13 +173,13 @@
     <div style="display: flex; align-items: center; gap: 10px;">
         
         <!-- CUTE INVITATION PILL (Auto-dismisses or clicks to open) -->
-        <div id="supportFloatingPill" onclick="toggleSupportChat()" style="background: #ffffff; color: #111111; font-size: 12px; font-weight: 800; padding: 8px 14px; border-radius: 20px; box-shadow: 0 6px 20px rgba(0,0,0,0.14); border: 1px solid #f0f0f0; cursor: pointer; display: flex; align-items: center; gap: 6px; animation: bounceGently 2s infinite ease-in-out;">
+        <div id="supportFloatingPill" onclick="toggleSupportChat()" style="background: #ffffff; color: #1E293B; font-size: 12px; font-weight: 800; padding: 8px 14px; border-radius: 20px; box-shadow: 0 6px 20px rgba(233,30,99,0.14); border: 1px solid #FCE7F3; cursor: pointer; display: flex; align-items: center; gap: 6px; animation: bounceGently 2s infinite ease-in-out;">
             <span style="font-size: 14px;">💬</span>
-            <span>Need Help? <strong>Chat with us</strong></span>
+            <span>Need Help? <strong style="color: #E91E63;">Chat with us</strong></span>
         </div>
 
         <!-- MAIN FLOATING CIRCULAR BUTTON -->
-        <button type="button" id="supportFabBtn" onclick="toggleSupportChat()" aria-label="Open Customer Support Chat" style="width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, #FA2C19 0%, #FF3D71 100%); color: #ffffff; font-size: 24px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 25px rgba(250, 44, 25, 0.45); cursor: pointer; border: none; outline: none; position: relative; transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+        <button type="button" id="supportFabBtn" onclick="toggleSupportChat()" aria-label="Open Customer Support Chat" style="width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, #FF1E74 0%, #D80B65 55%, #EC4899 100%); color: #ffffff; font-size: 24px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 25px rgba(233, 30, 99, 0.45); cursor: pointer; border: none; outline: none; position: relative; transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
             <i class="fa-solid fa-comments" id="supportFabIcon"></i>
             
             <!-- Animated Green Online Status Dot -->
@@ -236,14 +236,14 @@
             chanTab.style.display = 'block';
             liveTab.style.display = 'none';
             btnChan.style.background = '#ffffff';
-            btnChan.style.color = '#FA2C19';
+            btnChan.style.color = '#E91E63';
             btnLive.style.background = 'transparent';
             btnLive.style.color = '#ffffff';
         } else {
             chanTab.style.display = 'none';
             liveTab.style.display = 'flex';
             btnLive.style.background = '#ffffff';
-            btnLive.style.color = '#FA2C19';
+            btnLive.style.color = '#E91E63';
             btnChan.style.background = 'transparent';
             btnChan.style.color = '#ffffff';
         }
@@ -264,7 +264,7 @@
         // Customer message bubble
         const userDiv = document.createElement('div');
         userDiv.style.cssText = "display: flex; justify-content: flex-end;";
-        userDiv.innerHTML = `<div style="background: #000000; color: #ffffff; border-radius: 12px 12px 2px 12px; padding: 10px 14px; font-size: 12px; max-width: 80%; line-height: 1.4;">${escapeHtml(msg)}</div>`;
+        userDiv.innerHTML = `<div style="background: linear-gradient(135deg, #FF1E74, #D80B65); color: #ffffff; border-radius: 12px 12px 2px 12px; padding: 10px 14px; font-size: 12px; max-width: 80%; line-height: 1.4;">${escapeHtml(msg)}</div>`;
         container.appendChild(userDiv);
         input.value = '';
         container.scrollTop = container.scrollHeight;
