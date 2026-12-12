@@ -234,6 +234,123 @@
                     </div>
                 </div>
 
+                <p class="section-label mt-6">{{ __('Homepage Promo Card (Left of Best Sellers) — Dynamic') }}</p>
+
+                <div class="border border-amber-200 dark:border-slate-700/60 rounded-xl p-5 bg-amber-50/30 dark:bg-slate-800/40 mb-6">
+                    <div class="field-grid grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                        <div class="field">
+                            <label>{{ __('Promo Card Display Status') }}</label>
+                            <input type="hidden" name="types[]" value="sidebar_promo_status">
+                            <select name="sidebar_promo_status" class="select2">
+                                <option value="enabled" {{ get_setting('sidebar_promo_status') != 'disabled' ? 'selected' : '' }}>{{ __('Enabled (Visible beside Best Sellers)') }}</option>
+                                <option value="disabled" {{ get_setting('sidebar_promo_status') == 'disabled' ? 'selected' : '' }}>{{ __('Disabled (Hide Card)') }}</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>{{ __('Top Tag / Emoji') }}</label>
+                            <input type="hidden" name="types[]" value="sidebar_promo_emoji">
+                            <input type="text" name="sidebar_promo_emoji" value="{{ get_setting('sidebar_promo_emoji') ?: '🎀' }}" placeholder="🎀">
+                        </div>
+                        <div class="field">
+                            <label>{{ __('Small Top Label') }}</label>
+                            <input type="hidden" name="types[]" value="sidebar_promo_top">
+                            <input type="text" name="sidebar_promo_top" value="{{ get_setting('sidebar_promo_top') ?: 'Up to' }}" placeholder="Up to">
+                        </div>
+                        <div class="field">
+                            <label>{{ __('Big Headline (e.g. 50%)') }}</label>
+                            <input type="hidden" name="types[]" value="sidebar_promo_headline">
+                            <input type="text" name="sidebar_promo_headline" value="{{ get_setting('sidebar_promo_headline') ?: '50%' }}" placeholder="50%">
+                        </div>
+                        <div class="field">
+                            <label>{{ __('Bottom Word (e.g. OFF)') }}</label>
+                            <input type="hidden" name="types[]" value="sidebar_promo_bottom">
+                            <input type="text" name="sidebar_promo_bottom" value="{{ get_setting('sidebar_promo_bottom') ?? 'OFF' }}" placeholder="OFF (leave blank to hide)">
+                        </div>
+                        <div class="field">
+                            <label>{{ __('Button Text') }}</label>
+                            <input type="hidden" name="types[]" value="sidebar_promo_btn_text">
+                            <input type="text" name="sidebar_promo_btn_text" value="{{ get_setting('sidebar_promo_btn_text') ?: 'Shop Now' }}" placeholder="Shop Now">
+                        </div>
+                        <div class="field col-span-1 md:col-span-2">
+                            <label>{{ __('Card Click Link / URL') }}</label>
+                            <input type="hidden" name="types[]" value="sidebar_promo_url">
+                            <input type="text" name="sidebar_promo_url" value="{{ get_setting('sidebar_promo_url') ?: '/c/sale' }}" placeholder="/c/sale">
+                        </div>
+                        <div class="field">
+                            <label>{{ __('Best Sellers Section Title') }}</label>
+                            <input type="hidden" name="types[]" value="best_sellers_title">
+                            <input type="text" name="best_sellers_title" value="{{ get_setting('best_sellers_title') ?: 'Best Sellers' }}" placeholder="Best Sellers">
+                        </div>
+                        <div class="field col-span-1 md:col-span-3">
+                            <label>{{ __('Card Background Gradient / Hex Color') }}</label>
+                            <input type="hidden" name="types[]" value="sidebar_promo_bg">
+                            <input type="text" id="sidebar_promo_bg_input" name="sidebar_promo_bg" value="{{ get_setting('sidebar_promo_bg') ?: 'linear-gradient(145deg, #FACC15 0%, #FB923C 32%, #EC4899 68%, #0EA5E9 100%)' }}" placeholder="linear-gradient(...)">
+                            <div class="flex flex-wrap gap-2 mt-2">
+                                <button type="button" onclick="document.getElementById('sidebar_promo_bg_input').value='linear-gradient(145deg, #FACC15 0%, #FB923C 32%, #EC4899 68%, #0EA5E9 100%)'" class="px-2.5 py-1 text-[11px] font-bold rounded bg-pink-100 text-pink-700 border border-pink-200">Mini &amp; Mama Rainbow</button>
+                                <button type="button" onclick="document.getElementById('sidebar_promo_bg_input').value='linear-gradient(135deg, #FF1E74 0%, #8B5CF6 100%)'" class="px-2.5 py-1 text-[11px] font-bold rounded bg-purple-100 text-purple-700 border border-purple-200">Pink Violet</button>
+                                <button type="button" onclick="document.getElementById('sidebar_promo_bg_input').value='linear-gradient(135deg, #F97316 0%, #EF4444 100%)'" class="px-2.5 py-1 text-[11px] font-bold rounded bg-orange-100 text-orange-700 border border-orange-200">Flash Flame</button>
+                                <button type="button" onclick="document.getElementById('sidebar_promo_bg_input').value='linear-gradient(135deg, #10B981 0%, #0EA5E9 100%)'" class="px-2.5 py-1 text-[11px] font-bold rounded bg-emerald-100 text-emerald-700 border border-emerald-200">Mint Sky</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="section-label mt-6">{{ __('Homepage Flash Sale Announcement Bar (Ticker Banner) — Dynamic') }}</p>
+
+                <div class="border border-rose-200 dark:border-slate-700/60 rounded-xl p-5 bg-rose-50/30 dark:bg-slate-800/40 mb-6">
+                    <div class="field-grid grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="field">
+                            <label>{{ __('Flash Sale Bar Status') }}</label>
+                            <input type="hidden" name="types[]" value="flash_bar_status">
+                            <select name="flash_bar_status" class="select2">
+                                <option value="enabled" {{ get_setting('flash_bar_status') != 'disabled' ? 'selected' : '' }}>{{ __('Enabled (Visible on Homepage)') }}</option>
+                                <option value="disabled" {{ get_setting('flash_bar_status') == 'disabled' ? 'selected' : '' }}>{{ __('Disabled (Hide Section)') }}</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>{{ __('Left Pill Badge') }}</label>
+                            <input type="hidden" name="types[]" value="flash_bar_badge">
+                            <input type="text" name="flash_bar_badge" value="{{ get_setting('flash_bar_badge') ?: 'LIMITED TIME' }}" placeholder="LIMITED TIME">
+                        </div>
+                        <div class="field">
+                            <label>{{ __('Coupon Code Highlight (Optional)') }}</label>
+                            <input type="hidden" name="types[]" value="flash_bar_code">
+                            <input type="text" name="flash_bar_code" value="{{ get_setting('flash_bar_code') ?? 'NEW15' }}" placeholder="NEW15">
+                        </div>
+                        <div class="field col-span-1 md:col-span-2">
+                            <label>{{ __('Offer Announcement Text') }}</label>
+                            <input type="hidden" name="types[]" value="flash_bar_text">
+                            <input type="text" name="flash_bar_text" value="{{ get_setting('flash_bar_text') ?: 'FLASH SALE: UP TO 85% OFF EVERYTHING + EXTRA 15% OFF' }}" placeholder="FLASH SALE: UP TO 85% OFF...">
+                        </div>
+                        <div class="field">
+                            <label>{{ __('Countdown Duration (Hours)') }}</label>
+                            <input type="hidden" name="types[]" value="flash_bar_hours">
+                            <input type="number" step="0.5" min="1" name="flash_bar_hours" value="{{ get_setting('flash_bar_hours') ?: '8.75' }}" placeholder="8">
+                        </div>
+                        <div class="field">
+                            <label>{{ __('Action Button Text') }}</label>
+                            <input type="hidden" name="types[]" value="flash_bar_btn_text">
+                            <input type="text" name="flash_bar_btn_text" value="{{ get_setting('flash_bar_btn_text') ?: 'SHOP SALE' }}" placeholder="SHOP SALE">
+                        </div>
+                        <div class="field col-span-1 md:col-span-2">
+                            <label>{{ __('Action Button Link / URL') }}</label>
+                            <input type="hidden" name="types[]" value="flash_bar_btn_url">
+                            <input type="text" name="flash_bar_btn_url" value="{{ get_setting('flash_bar_btn_url') ?: '/c/sale' }}" placeholder="/c/sale">
+                        </div>
+                        <div class="field col-span-1 md:col-span-3">
+                            <label>{{ __('Flash Bar Background Gradient / Color') }}</label>
+                            <input type="hidden" name="types[]" value="flash_bar_bg">
+                            <input type="text" id="flash_bar_bg_input" name="flash_bar_bg" value="{{ get_setting('flash_bar_bg') ?: 'linear-gradient(90deg, #FF1E74 0%, #FF6B35 50%, #F59E0B 100%)' }}" placeholder="linear-gradient(...)">
+                            <div class="flex flex-wrap gap-2 mt-2">
+                                <button type="button" onclick="document.getElementById('flash_bar_bg_input').value='linear-gradient(90deg, #FF1E74 0%, #FF6B35 50%, #F59E0B 100%)'" class="px-2.5 py-1 text-[11px] font-bold rounded bg-pink-100 text-pink-700 border border-pink-200">Pink Sunset</button>
+                                <button type="button" onclick="document.getElementById('flash_bar_bg_input').value='linear-gradient(90deg, #7C3AED 0%, #E91E63 50%, #F59E0B 100%)'" class="px-2.5 py-1 text-[11px] font-bold rounded bg-purple-100 text-purple-700 border border-purple-200">Violet Sunset</button>
+                                <button type="button" onclick="document.getElementById('flash_bar_bg_input').value='linear-gradient(90deg, #0EA5E9 0%, #10B981 100%)'" class="px-2.5 py-1 text-[11px] font-bold rounded bg-sky-100 text-sky-700 border border-sky-200">Sky Emerald</button>
+                                <button type="button" onclick="document.getElementById('flash_bar_bg_input').value='linear-gradient(90deg, #1E293B 0%, #E91E63 100%)'" class="px-2.5 py-1 text-[11px] font-bold rounded bg-slate-200 text-slate-800 border border-slate-300">Dark Neon Pink</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <p class="section-label mt-6">{{ __('Special Deals Welcome Popup') }}</p>
 
                 <div class="field-grid grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">

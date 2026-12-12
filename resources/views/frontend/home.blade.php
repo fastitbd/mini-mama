@@ -249,44 +249,71 @@
     </div>
 
     <!-- ========================================================
-         3. LEFT PROMO BANNER (UP TO 50% OFF) + RIGHT BEST SELLERS
+         3. LEFT PROMO BANNER (DYNAMIC) + RIGHT BEST SELLERS
          ======================================================== -->
+    @php
+        $sidebarPromoEnabled = get_setting('sidebar_promo_status') !== 'disabled';
+        $bestSellersHeading = get_setting('best_sellers_title') ?: 'Best Sellers';
+    @endphp
     <section style="max-width: 1440px; margin: 22px auto 0; padding: 0 16px;">
-        <div class="mm-bestseller-split-grid" style="display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 18px; align-items: stretch;">
+        <div class="mm-bestseller-split-grid" style="display: grid; grid-template-columns: {{ $sidebarPromoEnabled ? '240px minmax(0, 1fr)' : 'minmax(0, 1fr)' }}; gap: 18px; align-items: stretch;">
             
-            <!-- LEFT: UP TO 50% OFF SIDEBAR PROMO BANNER -->
+            @if($sidebarPromoEnabled)
+            <!-- LEFT: DYNAMIC SIDEBAR PROMO CARD -->
             @if($sidebarPromoBanner && $sidebarPromoBanner->image)
-                <a href="{{ $sidebarPromoBanner->btn_url ?: route('frontend.category', 'sale') }}" class="mm-promo-side-card" style="border-radius: 16px; overflow: hidden; display: block; box-shadow: 0 8px 24px rgba(233,30,99,0.16); border: 1.5px solid #FCE7F3; min-height: 290px;">
+                <a href="{{ $sidebarPromoBanner->btn_url ?: (get_setting('sidebar_promo_url') ?: route('frontend.category', 'sale')) }}" class="mm-promo-side-card" style="border-radius: 16px; overflow: hidden; display: block; box-shadow: 0 8px 24px rgba(233,30,99,0.16); border: 1.5px solid #FCE7F3; min-height: 290px;">
                     <img src="{{ $sidebarPromoBanner->image_url }}" alt="{{ $sidebarPromoBanner->title ?: 'Special Offer' }}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
                 </a>
             @else
                 @php
-                    $sbBg = ($sidebarPromoBanner && !empty($sidebarPromoBanner->bg_color)) ? $sidebarPromoBanner->bg_color : 'linear-gradient(145deg, #FACC15 0%, #FB923C 32%, #EC4899 68%, #0EA5E9 100%)';
-                    $sbTitle = ($sidebarPromoBanner && !empty($sidebarPromoBanner->title)) ? $sidebarPromoBanner->title : '50%';
-                    $sbSubTop = ($sidebarPromoBanner && !empty($sidebarPromoBanner->subtitle)) ? $sidebarPromoBanner->subtitle : 'Up to';
-                    $sbBtn = ($sidebarPromoBanner && !empty($sidebarPromoBanner->btn_text)) ? $sidebarPromoBanner->btn_text : 'Shop Now';
-                    $sbUrl = ($sidebarPromoBanner && !empty($sidebarPromoBanner->btn_url)) ? $sidebarPromoBanner->btn_url : route('frontend.category', 'sale');
+                    $sbBg = ($sidebarPromoBanner && !empty($sidebarPromoBanner->bg_color))
+                        ? $sidebarPromoBanner->bg_color
+                        : (get_setting('sidebar_promo_bg') ?: 'linear-gradient(145deg, #FACC15 0%, #FB923C 32%, #EC4899 68%, #0EA5E9 100%)');
+                    $sbEmoji = get_setting('sidebar_promo_emoji') ?: '🎀';
+                    $sbSubTop = ($sidebarPromoBanner && !empty($sidebarPromoBanner->subtitle))
+                        ? $sidebarPromoBanner->subtitle
+                        : (get_setting('sidebar_promo_top') ?: 'Up to');
+                    $sbTitle = ($sidebarPromoBanner && !empty($sidebarPromoBanner->title))
+                        ? $sidebarPromoBanner->title
+                        : (get_setting('sidebar_promo_headline') ?: '50%');
+                    $sbBottomRaw = get_setting('sidebar_promo_bottom');
+                    $sbBottom = ($sidebarPromoBanner && !empty($sidebarPromoBanner->title))
+                        ? ''
+                        : ($sbBottomRaw !== null ? $sbBottomRaw : 'OFF');
+                    $sbBtn = ($sidebarPromoBanner && !empty($sidebarPromoBanner->btn_text))
+                        ? $sidebarPromoBanner->btn_text
+                        : (get_setting('sidebar_promo_btn_text') ?: 'Shop Now');
+                    $sbUrl = ($sidebarPromoBanner && !empty($sidebarPromoBanner->btn_url))
+                        ? $sidebarPromoBanner->btn_url
+                        : (get_setting('sidebar_promo_url') ?: route('frontend.category', 'sale'));
                 @endphp
                 <a href="{{ $sbUrl }}" class="mm-promo-side-card" style="background: {{ $sbBg }}; border-radius: 16px; padding: 24px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: relative; overflow: hidden; text-decoration: none; box-shadow: 0 8px 24px rgba(233,30,99,0.22); min-height: 290px;">
                     <div style="position: absolute; top: -25px; left: -25px; width: 90px; height: 90px; border-radius: 50%; background: rgba(255,255,255,0.18);"></div>
                     <div style="position: absolute; bottom: -25px; right: -25px; width: 100px; height: 100px; border-radius: 50%; background: rgba(255,255,255,0.16);"></div>
-                    <span style="position: relative; z-index: 2; font-size: 20px; margin-bottom: 4px;">🎀</span>
+                    @if(!empty($sbEmoji))
+                        <span style="position: relative; z-index: 2; font-size: 20px; margin-bottom: 4px;">{{ $sbEmoji }}</span>
+                    @endif
                     <div style="position: relative; z-index: 2;">
-                        <div style="font-size: 22px; font-weight: 800; color: #ffffff; text-shadow: 0 2px 6px rgba(0,0,0,0.22); line-height: 1.1;">{{ $sbSubTop }}</div>
-                        <div style="font-size: 54px; font-weight: 900; color: #FEF08A; text-shadow: 0 3px 10px rgba(0,0,0,0.25); line-height: 1; margin: 4px 0;">{{ $sbTitle }}</div>
-                        <div style="font-size: 28px; font-weight: 900; color: #ffffff; text-shadow: 0 2px 6px rgba(0,0,0,0.22); line-height: 1.05; letter-spacing: 1px;">OFF</div>
+                        @if(!empty($sbSubTop))
+                            <div style="font-size: 22px; font-weight: 800; color: #ffffff; text-shadow: 0 2px 6px rgba(0,0,0,0.22); line-height: 1.1;">{{ $sbSubTop }}</div>
+                        @endif
+                        <div style="font-size: {{ strlen($sbTitle) > 5 ? '32px' : '54px' }}; font-weight: 900; color: #FEF08A; text-shadow: 0 3px 10px rgba(0,0,0,0.25); line-height: 1.05; margin: 4px 0;">{{ $sbTitle }}</div>
+                        @if(!empty($sbBottom))
+                            <div style="font-size: 28px; font-weight: 900; color: #ffffff; text-shadow: 0 2px 6px rgba(0,0,0,0.22); line-height: 1.05; letter-spacing: 1px;">{{ $sbBottom }}</div>
+                        @endif
                     </div>
                     <span style="position: relative; z-index: 2; margin-top: 16px; background: #FDE047; color: #1E293B; font-size: 12.5px; font-weight: 900; padding: 9px 22px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.18);">
                         {{ $sbBtn }} <i class="fa-solid fa-arrow-right" style="font-size: 11px;"></i>
                     </span>
                 </a>
             @endif
+            @endif
 
             <!-- RIGHT: BEST SELLERS HEADER + 5 PRODUCT CARDS -->
             <div style="min-width: 0; display: flex; flex-direction: column; justify-content: space-between;">
                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px;">
                     <h2 style="font-size: 20px; font-weight: 900; color: #1E293B; letter-spacing: 0.3px; margin: 0; display: flex; align-items: center; gap: 8px;">
-                        <span style="color: #F59E0B;">⭐</span> Best Sellers
+                        <span style="color: #F59E0B;">⭐</span> {{ $bestSellersHeading }}
                     </h2>
                     <a href="{{ route('frontend.category', 'best-sellers') }}" style="font-size: 12px; font-weight: 700; color: #1E293B; background: #ffffff; border: 1.5px solid #FBCFE8; padding: 5px 14px; border-radius: 999px; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 2px 6px rgba(233,30,99,0.06);">
                         View All <i class="fa-solid fa-arrow-right" style="font-size: 10px; color: #E91E63;"></i>
@@ -330,21 +357,39 @@
     </section>
 
     <!-- ========================================================
-         4. PROMOTIONAL ANNOUNCEMENT BAR (FLASH SALE TICKER)
+         4. PROMOTIONAL ANNOUNCEMENT BAR (DYNAMIC FLASH SALE TICKER)
          ======================================================== -->
-    <div style="max-width: 1440px; margin: 28px auto 0; padding: 0 16px;">
-        <div style="background: linear-gradient(90deg, #FF1E74 0%, #FF6B35 50%, #F59E0B 100%); color: #ffffff; padding: 11px 18px; border-radius: 14px; text-align: center; font-size: 13px; font-weight: 700; letter-spacing: 0.4px; box-shadow: 0 4px 14px rgba(233,30,99,0.18);">
-            <div style="display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap;">
-                <span style="background: #ffffff; color: #E91E63; font-size: 11px; font-weight: 900; padding: 3px 10px; border-radius: 999px; text-transform: uppercase;">LIMITED TIME</span>
-                <span style="text-shadow: 0 1px 2px rgba(0,0,0,0.15);">✨ <strong>FLASH SALE:</strong> UP TO 85% OFF EVERYTHING + EXTRA 15% OFF USE CODE: <strong>NEW15</strong></span>
-                <div style="display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.35); padding: 3px 10px; border-radius: 999px; font-size: 11px; font-family: monospace;">
-                    <i class="fa-regular fa-clock"></i>
-                    <span id="homePromoCountdown">08 : 45 : 12</span>
+    @if(get_setting('flash_bar_status') !== 'disabled')
+        @php
+            $fbBadge = get_setting('flash_bar_badge') ?: 'LIMITED TIME';
+            $fbText = get_setting('flash_bar_text') ?: 'FLASH SALE: UP TO 85% OFF EVERYTHING + EXTRA 15% OFF';
+            $fbCodeRaw = get_setting('flash_bar_code');
+            $fbCode = $fbCodeRaw !== null ? trim($fbCodeRaw) : 'NEW15';
+            $fbBtnText = get_setting('flash_bar_btn_text') ?: 'SHOP SALE';
+            $fbBtnUrl = get_setting('flash_bar_btn_url') ?: route('frontend.category', 'sale');
+            $fbBg = get_setting('flash_bar_bg') ?: 'linear-gradient(90deg, #FF1E74 0%, #FF6B35 50%, #F59E0B 100%)';
+        @endphp
+        <div style="max-width: 1440px; margin: 28px auto 0; padding: 0 16px;">
+            <div style="background: {{ $fbBg }}; color: #ffffff; padding: 11px 18px; border-radius: 14px; text-align: center; font-size: 13px; font-weight: 700; letter-spacing: 0.4px; box-shadow: 0 4px 14px rgba(233,30,99,0.18);">
+                <div style="display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap;">
+                    @if(!empty($fbBadge))
+                        <span style="background: #ffffff; color: #E91E63; font-size: 11px; font-weight: 900; padding: 3px 10px; border-radius: 999px; text-transform: uppercase;">{{ $fbBadge }}</span>
+                    @endif
+                    <span style="text-shadow: 0 1px 2px rgba(0,0,0,0.15);">
+                        ✨ <strong>{{ $fbText }}</strong>
+                        @if(!empty($fbCode))
+                            &nbsp;USE CODE: <strong style="background: rgba(255,255,255,0.22); padding: 2px 8px; border-radius: 6px; border: 1px dashed rgba(255,255,255,0.55);">{{ $fbCode }}</strong>
+                        @endif
+                    </span>
+                    <div style="display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.35); padding: 3px 10px; border-radius: 999px; font-size: 11px; font-family: monospace;">
+                        <i class="fa-regular fa-clock"></i>
+                        <span id="homePromoCountdown">08 : 45 : 00</span>
+                    </div>
+                    <a href="{{ $fbBtnUrl }}" style="background: #ffffff; color: #E91E63; padding: 5px 16px; border-radius: 999px; font-size: 11px; font-weight: 800; text-transform: uppercase; text-decoration: none; margin-left: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.12);">{{ $fbBtnText }} &rarr;</a>
                 </div>
-                <a href="{{ route('frontend.category', 'sale') }}" style="background: #ffffff; color: #E91E63; padding: 5px 16px; border-radius: 999px; font-size: 11px; font-weight: 800; text-transform: uppercase; text-decoration: none; margin-left: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.12);">SHOP SALE →</a>
             </div>
         </div>
-    </div>
+    @endif
 
     <!-- ========================================================
          4. SPECIAL OFFERS / FLASH SALE & SUPER DEALS
@@ -958,7 +1003,8 @@
     document.addEventListener('DOMContentLoaded', function() {
         const d1 = document.getElementById('homePromoCountdown');
         const d2 = document.getElementById('flashTimer');
-        startTimer(31512, d1, d2);
+        const configuredHours = {{ max(1, (float)(get_setting('flash_bar_hours') ?: 8.75)) }};
+        startTimer(Math.round(configuredHours * 3600), d1, d2);
     });
 
     // Category Tabs Filter (5-column grid)
