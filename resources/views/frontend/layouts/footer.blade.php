@@ -20,7 +20,7 @@
     $rawYt = get_setting('youtube_url');
     $ytUrl = ($rawYt && !in_array(rtrim($rawYt, '/'), ['https://youtube.com', 'http://youtube.com'])) ? $rawYt : 'https://www.youtube.com/channel/UCZw-ODWVyPpJd01fwFOwK0Q';
 @endphp
-<footer class="shein-official-footer" style="background: linear-gradient(180deg, #FFFFFF 0%, #FFF7FB 100%); padding: 0 0 32px; border-top: none; font-family: var(--shein-font), -apple-system, sans-serif; position: relative;">
+<footer class="shein-official-footer" style="background: rgba(255, 252, 254, 0.90); backdrop-filter: blur(8px); padding: 0 0 32px; border-top: none; font-family: var(--shein-font), -apple-system, sans-serif; position: relative; z-index: 1;">
     <!-- Thin Rainbow Divider Ribbon -->
     <div style="height: 4px; width: 100%; background: linear-gradient(90deg, #FF512F 0%, #E91E63 22%, #F59E0B 45%, #22C55E 68%, #0EA5E9 85%, #8B5CF6 100%); margin-bottom: 44px;"></div>
     <div class="shein-wrap" style="max-width: 1440px; margin: 0 auto; padding: 0 24px;">

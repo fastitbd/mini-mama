@@ -62,12 +62,21 @@
         body {
             font-family: var(--shein-font) !important;
             color: var(--shein-text);
-            background-color: #ffffff;
+            background-color: #FFFBFD;
+            background-image:
+                radial-gradient(circle at 2% 16%, rgba(255, 224, 102, 0.42) 0%, rgba(255, 190, 92, 0.20) 14%, transparent 32%),
+                radial-gradient(circle at 97% 18%, rgba(56, 189, 248, 0.25) 0%, rgba(167, 139, 250, 0.14) 16%, transparent 34%),
+                radial-gradient(circle at 3% 58%, rgba(244, 114, 182, 0.20) 0%, rgba(251, 146, 60, 0.12) 15%, transparent 32%),
+                radial-gradient(circle at 95% 65%, rgba(74, 222, 128, 0.22) 0%, rgba(250, 204, 21, 0.16) 18%, transparent 35%),
+                radial-gradient(circle at 98% 92%, rgba(250, 204, 21, 0.42) 0%, rgba(34, 197, 94, 0.22) 18%, transparent 38%),
+                linear-gradient(135deg, #FFF7ED 0%, #FFF5F8 26%, #FFFFFF 52%, #F0F9FF 78%, #F7FEE7 100%);
+            background-attachment: fixed;
             margin: 0;
             padding: 0;
             font-size: 13px;
             line-height: 1.4;
             -webkit-font-smoothing: antialiased;
+            position: relative;
         }
 
         a { color: inherit; text-decoration: none; }
@@ -907,11 +916,31 @@
 </head>
 <body>
 
+    <!-- PLAYFUL MINI & MAMA RAINBOW BOKEH / BUBBLE THEME BACKDROP -->
+    <div id="mmThemeBackdrop" aria-hidden="true" style="position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;">
+        <!-- Top Left Warm Yellow & Peach Splashes -->
+        <div style="position: absolute; top: 90px; left: -65px; width: 170px; height: 170px; border-radius: 50%; background: radial-gradient(circle, rgba(250,204,21,0.45) 0%, rgba(251,146,60,0.22) 65%, transparent 100%);"></div>
+        <div style="position: absolute; top: 185px; left: 26px; width: 32px; height: 32px; border-radius: 50%; background: rgba(233,30,99,0.20);"></div>
+        <div style="position: absolute; top: 245px; left: -24px; width: 88px; height: 88px; border-radius: 50%; background: rgba(56,189,248,0.22);"></div>
+        <!-- Mid/Bottom Left Pastel Dots -->
+        <div style="position: absolute; top: 52%; left: -40px; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, rgba(244,114,182,0.28) 0%, transparent 72%);"></div>
+        <div style="position: absolute; bottom: 80px; left: 20px; width: 48px; height: 48px; border-radius: 50%; background: rgba(74,222,128,0.28);"></div>
+        <div style="position: absolute; bottom: 32px; left: -30px; width: 110px; height: 110px; border-radius: 50%; background: rgba(250,204,21,0.30);"></div>
+        <!-- Top Right Sky Blue & Lilac Dots -->
+        <div style="position: absolute; top: 105px; right: -45px; width: 145px; height: 145px; border-radius: 50%; background: radial-gradient(circle, rgba(14,165,233,0.28) 0%, rgba(139,92,246,0.16) 70%, transparent 100%);"></div>
+        <div style="position: absolute; top: 265px; right: 22px; width: 36px; height: 36px; border-radius: 50%; background: rgba(251,146,60,0.26);"></div>
+        <div style="position: absolute; top: 340px; right: -22px; width: 78px; height: 78px; border-radius: 50%; background: rgba(233,30,99,0.18);"></div>
+        <!-- Bottom Right Sunny Yellow, Mint Green & Pink Playful Confetti -->
+        <div style="position: absolute; bottom: 130px; right: 28px; width: 44px; height: 44px; border-radius: 50%; background: rgba(56,189,248,0.25);"></div>
+        <div style="position: absolute; bottom: 48px; right: -38px; width: 155px; height: 155px; border-radius: 50%; background: radial-gradient(circle, rgba(250,204,21,0.48) 0%, rgba(74,222,128,0.30) 65%, transparent 100%);"></div>
+        <div style="position: absolute; bottom: 12px; right: 92px; width: 28px; height: 28px; border-radius: 50%; background: rgba(233,30,99,0.24);"></div>
+    </div>
+
     <!-- OFFICIAL SHEIN FULL HEADER -->
     @include('frontend.layouts.header')
 
     <!-- CONTENT WRAPPER -->
-    <main id="main">
+    <main id="main" style="position: relative; z-index: 1;">
         @yield('content')
     </main>
 

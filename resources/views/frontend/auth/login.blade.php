@@ -3,7 +3,7 @@
 @section('title', 'Sign In or Register | ' . (get_setting('com_name') ?: 'FAST IT'))
 
 @section('content')
-<div style="background: #F7F7F7; min-height: 80vh; padding: 40px 16px 80px;">
+<div style="background: transparent; min-height: 80vh; padding: 40px 16px 80px;">
     <!-- Top Welcome Gift Banner -->
     <div class="shein-container" style="max-width: 520px; margin-bottom: 20px;">
         <div style="background: #FFF0ED; border: 1px dashed #FA2C19; padding: 14px 20px; border-radius: 4px; display: flex; align-items: center; gap: 14px;">

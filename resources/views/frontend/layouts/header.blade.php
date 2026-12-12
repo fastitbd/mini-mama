@@ -44,40 +44,64 @@
         </div>
     </div>
 
-    <!-- 2. MAIN HEADER BAR (CRISP WHITE BACKGROUND & CHARCOAL/PINK ACCENTS) -->
-    <div style="background: #ffffff; border-bottom: 1px solid #FCE7F3;">
-        <div class="shein-wrap" style="max-width: 1440px; margin: 0 auto; padding: 0 20px; height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 24px;">
+    <!-- 2. MAIN HEADER BAR (CRISP WHITE GLASS BACKGROUND & CHARCOAL/PINK ACCENTS) -->
+    <div style="background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(8px); border-bottom: 1px solid #FCE7F3;">
+        <div class="shein-wrap" style="max-width: 1440px; margin: 0 auto; padding: 6px 20px; min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 20px;">
             <!-- Mobile Hamburger Menu Button -->
             <button type="button" class="mobile-hamburger-btn" onclick="toggleMobileMenu()" style="display: none; background: transparent; border: none; color: #1E293B; font-size: 22px; cursor: pointer; padding: 4px; flex-shrink: 0;">
                 <i class="fa-solid fa-bars" id="hamburgerIcon"></i>
             </button>
 
-            <!-- Brand Logo (Dynamic System Logo) -->
+            <!-- Brand Logo (System Icon + System Logo Side-by-Side) -->
             <div style="display: flex; align-items: center; flex-shrink: 0;">
                 @php
+                    $sysIcon = get_setting('system_icon');
                     $sysLogo = get_setting('system_logo');
                     $invLogo = get_setting('inv_logo');
+
+                    $iconFile = null;
+                    if (!empty($sysIcon) && file_exists(public_path('uploads/logo/' . $sysIcon))) {
+                        $iconFile = $sysIcon;
+                    }
+
                     $logoFile = null;
                     if (!empty($sysLogo) && file_exists(public_path('uploads/logo/' . $sysLogo))) {
                         $logoFile = $sysLogo;
                     } elseif (!empty($invLogo) && file_exists(public_path('uploads/logo/' . $invLogo))) {
                         $logoFile = $invLogo;
                     }
+
                     $companyName = get_setting('com_name') ?: 'Mini & Mama';
+                    $showLogoImgSeparately = $logoFile && ($logoFile !== $iconFile);
                 @endphp
 
-                @if($logoFile)
-                    <a href="{{ route('frontend.home') }}" title="{{ $companyName }}" style="display: inline-flex; align-items: center; text-decoration: none;">
-                        <img src="{{ asset('uploads/logo/' . $logoFile) }}" 
-                             alt="{{ $companyName }}" 
-                             style="max-height: 46px; max-width: 170px; height: auto; width: auto; object-fit: contain; vertical-align: middle;">
-                    </a>
-                @else
-                    <a href="{{ route('frontend.home') }}" title="{{ $companyName }}" style="display: inline-flex; flex-direction: column; text-decoration: none; line-height: 1.05;">
-                        <span style="font-size: 24px; font-weight: 900; letter-spacing: 1px; background: linear-gradient(90deg, #E91E63 0%, #FF6B35 45%, #10B981 75%, #0EA5E9 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-transform: uppercase;">{{ $companyName }}</span>
-                        <span style="font-size: 10px; font-weight: 700; color: #64748B; letter-spacing: 0.6px;">Happiness Matters</span>
-                    </a>
-                @endif
+                <a href="{{ route('frontend.home') }}" title="{{ $companyName }}" class="mm-brand-lockup" style="display: inline-flex; align-items: center; gap: 10px; text-decoration: none;">
+                    {{-- Left: Circular System Icon Badge --}}
+                    <span class="mm-brand-icon-wrap" style="width: 50px; height: 50px; border-radius: 50%; padding: 2px; background: conic-gradient(#FF512F, #FF9800, #FACC15, #22C55E, #0EA5E9, #8B5CF6, #E91E63, #FF512F); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 12px rgba(233,30,99,0.18);">
+                        <span style="width: 100%; height: 100%; border-radius: 50%; background: #ffffff; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                            @if($iconFile)
+                                <img src="{{ asset('uploads/logo/' . $iconFile) }}"
+                                     alt="{{ $companyName }} Icon"
+                                     style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                            @else
+                                <span style="font-size: 13px; font-weight: 900; letter-spacing: -0.5px; background: linear-gradient(135deg, #E91E63, #F59E0B, #10B981, #0EA5E9); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">M&amp;M</span>
+                            @endif
+                        </span>
+                    </span>
+
+                    {{-- Right: System Logo beside System Icon (or colorful brand wordmark fallback) --}}
+                    @if($showLogoImgSeparately)
+                        <img src="{{ asset('uploads/logo/' . $logoFile) }}"
+                             alt="{{ $companyName }}"
+                             class="mm-brand-logo-img"
+                             style="max-height: 44px; max-width: 170px; height: auto; width: auto; object-fit: contain; vertical-align: middle;">
+                    @else
+                        <span style="display: inline-flex; flex-direction: column; line-height: 1.08;">
+                            <span class="mm-brand-title-text" style="font-size: 20px; font-weight: 900; letter-spacing: 0.8px; background: linear-gradient(90deg, #E91E63 0%, #FF6B35 35%, #22C55E 70%, #0EA5E9 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-transform: uppercase;">{{ $companyName }}</span>
+                            <span class="mm-brand-sub-text" style="font-size: 10px; font-weight: 700; color: #475569; letter-spacing: 0.5px; text-align: center;">Happiness Matters</span>
+                        </span>
+                    @endif
+                </a>
             </div>
 
             <!-- Search Form (Desktop - Pill Styled) -->
@@ -424,6 +448,11 @@
         .first-cate { font-size: 11px !important; padding: 6px 12px !important; min-width: auto !important; }
         .top-delivery-label, .top-social-icons, .top-auth-link { display: none !important; }
         .shein-top-ticker { justify-content: center !important; gap: 16px; }
+        .mm-brand-icon-wrap { width: 38px !important; height: 38px !important; }
+        .mm-brand-logo-img { max-height: 34px !important; max-width: 120px !important; }
+        .mm-brand-title-text { font-size: 15px !important; }
+        .mm-brand-sub-text { font-size: 9px !important; }
+        .mm-brand-lockup { gap: 7px !important; }
     }
     .mobile-nav-link:hover { background: #FFF5F9; color: #E91E63 !important; }
     @keyframes salePulse {
