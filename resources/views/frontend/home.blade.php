@@ -9,9 +9,11 @@
          ======================================================== -->
     @php
         $sidebarCategories = \App\Models\Category::where('name', '!=', 'General')
+            ->with(['subCategories' => function($q) {
+                $q->orderBy('order_num', 'asc')->orderBy('id', 'asc');
+            }])
             ->orderBy('order_num', 'asc')
             ->orderBy('id', 'asc')
-            ->take(9)
             ->get();
 
         $heroBanners = \App\Models\Banner::where('status', 1)
@@ -34,30 +36,89 @@
     <div class="shein-wrap" style="max-width: 1440px; margin: 14px auto 0; padding: 0 16px;">
         <div class="mm-hero-grid" style="display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 18px; align-items: stretch;">
             
-            <!-- LEFT: DYNAMIC VERTICAL CATEGORIES SIDEBAR -->
-            <aside class="mm-hero-cats-sidebar" style="background: #ffffff; border: 1.5px solid #FCE7F3; border-radius: 16px; box-shadow: 0 4px 18px rgba(233,30,99,0.06); padding: 8px 0; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;">
-                <div style="display: flex; flex-direction: column;">
-                    @foreach($sidebarCategories as $sCat)
-                        <a href="{{ route('frontend.category', $sCat->slug ?: $sCat->id) }}" class="mm-sidebar-cat-item" style="display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; text-decoration: none; color: #1E293B; font-size: 12.5px; font-weight: 600; transition: all 0.15s; border-bottom: 1px solid #FFF5F9;">
-                            <span style="display: flex; align-items: center; gap: 10px; min-width: 0;">
-                                <span style="width: 26px; height: 26px; border-radius: 50%; background: #FFF0F6; border: 1px solid #FCE7F3; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                                    @if(!empty($sCat->image))
-                                        <img src="{{ $sCat->image_url }}" alt="{{ $sCat->name }}" style="width: 100%; height: 100%; object-fit: cover;">
-                                    @else
-                                        <i class="fa-solid fa-tag" style="font-size: 11px; color: #E91E63;"></i>
+            <!-- LEFT: DYNAMIC VERTICAL CATEGORIES SIDEBAR + CIRCULAR SUBCATEGORIES FLYOUT -->
+            <div class="mm-sidebar-hover-zone" style="position: relative; z-index: 60;" onmouseleave="hideHeroSubcatsDelayed()" onmouseenter="cancelHideHeroSubcats()">
+                <aside class="mm-hero-cats-sidebar" style="background: #ffffff; border: 1.5px solid #FCE7F3; border-radius: 16px; box-shadow: 0 4px 18px rgba(233,30,99,0.06); padding: 8px 0; height: 370px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;">
+                    <div class="mm-sidebar-cat-scroll" style="display: flex; flex-direction: column; flex: 1; overflow-y: auto; scrollbar-width: none;">
+                        @foreach($sidebarCategories as $sCat)
+                            @php
+                                $sIsHot = ($sCat->badge || \Illuminate\Support\Str::contains(strtolower($sCat->name), 'sale'));
+                            @endphp
+                            <a href="{{ route('frontend.category', $sCat->slug ?: $sCat->id) }}" 
+                               class="mm-sidebar-cat-item" 
+                               onmouseenter="showHeroSubcats('{{ $sCat->id }}', this)"
+                               style="display: flex; align-items: center; justify-content: space-between; padding: 7.5px 14px; text-decoration: none; color: {{ $sIsHot ? '#E91E63' : '#1E293B' }}; font-size: 12.5px; font-weight: 600; transition: all 0.15s; border-bottom: 1px solid #FFF5F9; border-left: 3px solid transparent; flex-shrink: 0;">
+                                <span style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+                                    <span style="width: 26px; height: 26px; border-radius: 50%; background: #FFF0F6; border: 1px solid #FCE7F3; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                        @if(!empty($sCat->image))
+                                            <img src="{{ $sCat->image_url }}" alt="{{ $sCat->name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                        @else
+                                            <i class="fa-solid fa-tag" style="font-size: 11px; color: #E91E63;"></i>
+                                        @endif
+                                    </span>
+                                    <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $sCat->name }}</span>
+                                    @if($sCat->badge)
+                                        <span style="font-size: 9px; font-weight: 800; background: #E91E63; color: #fff; padding: 1px 5px; border-radius: 999px;">{{ $sCat->badge }}</span>
                                     @endif
                                 </span>
-                                <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $sCat->name }}</span>
-                            </span>
-                            <i class="fa-solid fa-chevron-right" style="font-size: 10px; color: #94A3B8; flex-shrink: 0;"></i>
-                        </a>
+                                <i class="fa-solid fa-chevron-right" style="font-size: 10px; color: #94A3B8; flex-shrink: 0;"></i>
+                            </a>
+                        @endforeach
+                    </div>
+                    <a href="{{ route('frontend.category', 'all') }}" style="display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px 4px; font-size: 11.5px; font-weight: 800; color: #E91E63; text-decoration: none; border-top: 1px solid #FFF0F6; background: #ffffff; flex-shrink: 0;">
+                        <span>All Categories</span>
+                        <i class="fa-solid fa-arrow-right" style="font-size: 10px;"></i>
+                    </a>
+                </aside>
+
+                <!-- Floating Right-Hand Subcategories Circular Grid Panel -->
+                <div id="mmSidebarFlyoutPanel" class="mm-sidebar-flyout" onmouseenter="cancelHideHeroSubcats()" onmouseleave="hideHeroSubcatsDelayed()" style="display: none; position: absolute; top: 0; left: calc(100% + 12px); width: 700px; max-width: calc(100vw - 295px); min-height: 370px; max-height: 490px; overflow-y: auto; background: #ffffff; border: 1.5px solid #FCE7F3; border-radius: 16px; padding: 20px 26px; box-shadow: 0 18px 45px rgba(233,30,99,0.18); z-index: 120;">
+                    @foreach($sidebarCategories as $sCat)
+                        @php
+                            $sIsHot = ($sCat->badge || \Illuminate\Support\Str::contains(strtolower($sCat->name), 'sale'));
+                        @endphp
+                        <div id="hero-subtab-{{ $sCat->id }}" class="hero-subcat-panel" style="display: none;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; border-bottom: 1px solid #FCE7F3; padding-bottom: 10px;">
+                                <div style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; color: {{ $sIsHot ? '#E91E63' : '#1E293B' }}; text-transform: uppercase; letter-spacing: 0.5px;">
+                                    <i class="fa-solid {{ $sIsHot ? 'fa-fire' : 'fa-grip' }}" style="font-size: 14px; color: #E91E63;"></i>
+                                    <span>{{ $sCat->name }}</span>
+                                </div>
+                                <a href="{{ route('frontend.category', $sCat->slug ?: $sCat->id) }}" style="font-size: 12px; color: #E91E63; text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                                    View All <i class="fa-solid fa-chevron-right" style="font-size: 10px;"></i>
+                                </a>
+                            </div>
+
+                            @if($sCat->subCategories->isNotEmpty())
+                                <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 16px;">
+                                    @foreach($sCat->subCategories as $subItem)
+                                        <a href="{{ route('frontend.category', $sCat->slug ?: $sCat->id) }}?subcategory={{ $subItem->id }}" style="display: flex; flex-direction: column; align-items: center; text-decoration: none; text-align: center; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+                                            <div style="width: 76px; height: 76px; border-radius: 50%; overflow: hidden; background: #FFF5F9; margin-bottom: 8px; border: 2px solid #FCE7F3; box-shadow: 0 3px 10px rgba(233,30,99,0.08); transition: transform 0.2s, border-color 0.2s;" onmouseover="this.style.transform='scale(1.06)'; this.style.borderColor='#E91E63';" onmouseout="this.style.transform='scale(1)'; this.style.borderColor='#FCE7F3';">
+                                                <img src="{{ $subItem->image_url }}" alt="{{ $subItem->name }}" loading="lazy" style="width: 100%; height: 100%; object-fit: cover;">
+                                            </div>
+                                            <span style="font-size: 12px; font-weight: 600; color: #1E293B; line-height: 1.25; max-width: 115px;">{{ $subItem->name }}</span>
+                                        </a>
+                                    @endforeach
+                                </div>
+                            @else
+                                <div style="text-align: center; padding: 65px 20px;">
+                                    <div style="width: 74px; height: 74px; border-radius: 50%; background: #FFF0F6; border: 2px solid #FCE7F3; margin: 0 auto 14px; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                                        @if(!empty($sCat->image))
+                                            <img src="{{ $sCat->image_url }}" alt="{{ $sCat->name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                        @else
+                                            <i class="fa-solid fa-sparkles" style="font-size: 24px; color: #E91E63;"></i>
+                                        @endif
+                                    </div>
+                                    <div style="font-size: 14px; font-weight: 800; color: #1E293B; margin-bottom: 6px;">Explore {{ $sCat->name }}</div>
+                                    <p style="font-size: 12px; color: #64748B; margin: 0 0 16px;">Browse all curated products inside {{ $sCat->name }}</p>
+                                    <a href="{{ route('frontend.category', $sCat->slug ?: $sCat->id) }}" style="background: linear-gradient(90deg, #FF1E74 0%, #D80B65 100%); color: #ffffff; font-size: 12px; font-weight: 800; padding: 9px 22px; border-radius: 999px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+                                        Shop {{ $sCat->name }} <i class="fa-solid fa-arrow-right" style="font-size: 10px;"></i>
+                                    </a>
+                                </div>
+                            @endif
+                        </div>
                     @endforeach
                 </div>
-                <a href="{{ route('frontend.category', 'all') }}" style="display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px 4px; font-size: 11.5px; font-weight: 800; color: #E91E63; text-decoration: none;">
-                    <span>All Categories</span>
-                    <i class="fa-solid fa-arrow-right" style="font-size: 10px;"></i>
-                </a>
-            </aside>
+            </div>
 
             <!-- RIGHT: HERO BANNER CAROUSEL -->
             <div class="cccx-comp-container home-index__ccc-content home-index__1" id="main" role="main" data-v-49c16825 style="min-width: 0;">
@@ -755,12 +816,26 @@
 
 @push('styles')
 <style>
-    .mm-sidebar-cat-item:hover {
+    .mm-sidebar-cat-scroll::-webkit-scrollbar {
+        display: none;
+    }
+    .mm-sidebar-flyout::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: -16px;
+        width: 16px;
+    }
+    .mm-sidebar-cat-item:hover,
+    .mm-sidebar-cat-item.active {
         background: #FFF0F6 !important;
         color: #E91E63 !important;
-        padding-left: 18px !important;
+        border-left-color: #E91E63 !important;
+        padding-left: 17px !important;
     }
-    .mm-sidebar-cat-item:hover i {
+    .mm-sidebar-cat-item:hover i.fa-chevron-right,
+    .mm-sidebar-cat-item.active i.fa-chevron-right {
         color: #E91E63 !important;
     }
     .shein-card-grid {
@@ -792,7 +867,7 @@
         }
     }
     @media (max-width: 900px) {
-        .mm-hero-cats-sidebar {
+        .mm-sidebar-hover-zone, .mm-hero-cats-sidebar {
             display: none !important;
         }
         .mm-hero-grid, .mm-bestseller-split-grid {
@@ -887,6 +962,41 @@
 
 @push('scripts')
 <script>
+    let heroSidebarTimer = null;
+
+    function showHeroSubcats(catId, linkEl) {
+        if (heroSidebarTimer) clearTimeout(heroSidebarTimer);
+
+        const panel = document.getElementById('mmSidebarFlyoutPanel');
+        if (!panel) return;
+
+        document.querySelectorAll('.hero-subcat-panel').forEach(p => p.style.display = 'none');
+        const target = document.getElementById('hero-subtab-' + catId);
+        if (target) {
+            target.style.display = 'block';
+            panel.style.display = 'block';
+        }
+
+        document.querySelectorAll('.mm-sidebar-cat-item').forEach(el => {
+            el.classList.remove('active');
+        });
+        if (linkEl) {
+            linkEl.classList.add('active');
+        }
+    }
+
+    function cancelHideHeroSubcats() {
+        if (heroSidebarTimer) clearTimeout(heroSidebarTimer);
+    }
+
+    function hideHeroSubcatsDelayed() {
+        heroSidebarTimer = setTimeout(() => {
+            const panel = document.getElementById('mmSidebarFlyoutPanel');
+            if (panel) panel.style.display = 'none';
+            document.querySelectorAll('.mm-sidebar-cat-item').forEach(el => el.classList.remove('active'));
+        }, 200);
+    }
+
     // Live countdown timer for Flash Sales & Ticker
     function startTimer(duration, display1, display2) {
         let timer = duration, hours, minutes, seconds;

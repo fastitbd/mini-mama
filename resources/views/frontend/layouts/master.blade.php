@@ -1138,10 +1138,27 @@
             }, 100);
         });
 
+        function isHomeSidebarVisible() {
+            const sb = document.querySelector('.mm-hero-cats-sidebar');
+            return sb && window.innerWidth > 900 && window.scrollY < 320;
+        }
+
         function toggleCategoriesMenu(forceState) {
             const el = document.getElementById('sheinCategoriesFlyout');
             const chevron = document.getElementById('sheinCatChevron');
             if (!el) return;
+
+            if (isHomeSidebarVisible() && forceState !== false) {
+                el.style.display = 'none';
+                if (chevron) chevron.style.transform = 'rotate(0deg)';
+                const sb = document.querySelector('.mm-hero-cats-sidebar');
+                if (sb && typeof forceState !== 'boolean') {
+                    sb.style.boxShadow = '0 0 0 3px rgba(233,30,99,0.35)';
+                    setTimeout(() => { sb.style.boxShadow = '0 4px 18px rgba(233,30,99,0.06)'; }, 700);
+                }
+                return;
+            }
+
             const isOpen = (typeof forceState === 'boolean') ? !forceState : (el.style.display === 'block');
             if (isOpen) {
                 el.style.display = 'none';
@@ -1193,6 +1210,7 @@
 
             if (catBtn && flyout) {
                 catBtn.addEventListener('mouseenter', () => {
+                    if (isHomeSidebarVisible()) return;
                     if (catMenuTimer) clearTimeout(catMenuTimer);
                     toggleCategoriesMenu(true);
                 });
