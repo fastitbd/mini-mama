@@ -155,6 +155,85 @@
                     </div>
                 </div>
 
+                <p class="section-label mt-6">{{ __('Homepage Service Badges & Newsletter Box') }}</p>
+
+                <!-- Dynamic Homepage 4 Trust Badges Manager -->
+                <div class="border border-pink-200 dark:border-slate-700/60 rounded-xl p-5 bg-pink-50/30 dark:bg-slate-800/40 mb-6">
+                    <div class="flex items-center justify-between flex-wrap gap-3 mb-4">
+                        <div>
+                            <h4 class="font-bold text-sm text-slate-800 dark:text-white flex items-center gap-2">
+                                <span>✨</span>
+                                <span>{{ __('Service & Feature Badges Bar (Dynamic)') }}</span>
+                            </h4>
+                            <p class="text-xs text-slate-500 mt-0.5">{{ __('Edit titles, subtitles, icons, and colors displayed below the Hero Banner and on inner pages.') }}</p>
+                        </div>
+                        <button type="button" onclick="addTrustBadgeRow()" class="px-3 py-1.5 bg-pink-600 hover:bg-pink-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                            <span>+</span> {{ __('Add Feature') }}
+                        </button>
+                    </div>
+
+                    <input type="hidden" name="types[]" value="homepage_trust_badges">
+                    <input type="hidden" name="homepage_trust_badges" id="homepage_trust_badges_input" value="{{ json_encode(get_trust_badges()) }}">
+
+                    <div id="trustBadgesContainer" class="space-y-3 mb-5">
+                        @foreach(get_trust_badges() as $tb)
+                            <div class="trust-badge-row bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-4 grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
+                                <div class="md:col-span-1">
+                                    <label class="text-[11px] font-semibold text-slate-600 dark:text-slate-400 block mb-1">Title *</label>
+                                    <input type="text" class="tb-title w-full text-xs p-2 border border-slate-200 dark:border-slate-700 rounded bg-transparent font-bold" value="{{ $tb['title'] ?? '' }}" placeholder="Fast Delivery" oninput="syncTrustBadgesJson()">
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="text-[11px] font-semibold text-slate-600 dark:text-slate-400 block mb-1">Subtitle *</label>
+                                    <input type="text" class="tb-subtitle w-full text-xs p-2 border border-slate-200 dark:border-slate-700 rounded bg-transparent" value="{{ $tb['subtitle'] ?? '' }}" placeholder="Across Bangladesh" oninput="syncTrustBadgesJson()">
+                                </div>
+                                <div class="md:col-span-1">
+                                    <label class="text-[11px] font-semibold text-slate-600 dark:text-slate-400 block mb-1">Icon Class</label>
+                                    <input type="text" list="faIconPresets" class="tb-icon w-full text-xs p-2 border border-slate-200 dark:border-slate-700 rounded bg-transparent font-mono" value="{{ $tb['icon'] ?? 'fa-solid fa-star' }}" placeholder="fa-solid fa-truck-fast" oninput="syncTrustBadgesJson()">
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="text-[11px] font-semibold text-slate-600 dark:text-slate-400 block mb-1">Icon Color</label>
+                                        <input type="color" class="tb-color w-full h-9 p-0.5 border border-slate-200 dark:border-slate-700 rounded cursor-pointer" value="{{ $tb['color'] ?? '#E91E63' }}" oninput="syncTrustBadgesJson()">
+                                    </div>
+                                    <div>
+                                        <label class="text-[11px] font-semibold text-slate-600 dark:text-slate-400 block mb-1">Circle BG</label>
+                                        <input type="color" class="tb-bg w-full h-9 p-0.5 border border-slate-200 dark:border-slate-700 rounded cursor-pointer" value="{{ $tb['bg_color'] ?? '#FCE7F3' }}" oninput="syncTrustBadgesJson()">
+                                    </div>
+                                </div>
+                                <div class="flex justify-end">
+                                    <button type="button" onclick="this.closest('.trust-badge-row').remove(); syncTrustBadgesJson();" class="px-2.5 py-2 text-rose-500 hover:bg-rose-50 rounded text-xs font-semibold transition-colors" title="Remove Feature">
+                                        Remove
+                                    </button>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    <datalist id="faIconPresets">
+                        <option value="fa-solid fa-truck-fast">Delivery Truck</option>
+                        <option value="fa-solid fa-shield-halved">Shield / Safe Payment</option>
+                        <option value="fa-solid fa-rotate-left">Return Arrow</option>
+                        <option value="fa-solid fa-headset">Support Headset</option>
+                        <option value="fa-solid fa-gift">Gift Box</option>
+                        <option value="fa-solid fa-award">Quality Award</option>
+                        <option value="fa-solid fa-money-bill-wave">Cash on Delivery</option>
+                        <option value="fa-solid fa-star">Star</option>
+                    </datalist>
+
+                    <div class="field-grid grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-pink-100 dark:border-slate-700">
+                        <div class="field">
+                            <label>{{ __('Newsletter Box Title') }}</label>
+                            <input type="hidden" name="types[]" value="newsletter_title">
+                            <input type="text" name="newsletter_title" value="{{ get_setting('newsletter_title') ?: 'Get Special Offers' }}" placeholder="Get Special Offers">
+                        </div>
+                        <div class="field">
+                            <label>{{ __('Newsletter Box Subtitle') }}</label>
+                            <input type="hidden" name="types[]" value="newsletter_subtitle">
+                            <input type="text" name="newsletter_subtitle" value="{{ get_setting('newsletter_subtitle') ?: 'Subscribe to our newsletter' }}" placeholder="Subscribe to our newsletter">
+                        </div>
+                    </div>
+                </div>
+
                 <p class="section-label mt-6">{{ __('Special Deals Welcome Popup') }}</p>
 
                 <div class="field-grid grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
@@ -566,11 +645,75 @@
         syncCouponsJson();
     }
 
+    function syncTrustBadgesJson() {
+        const rows = document.querySelectorAll('.trust-badge-row');
+        const list = [];
+        rows.forEach((row) => {
+            const title = (row.querySelector('.tb-title')?.value || '').trim();
+            const subtitle = (row.querySelector('.tb-subtitle')?.value || '').trim();
+            const icon = (row.querySelector('.tb-icon')?.value || '').trim() || 'fa-solid fa-star';
+            const color = (row.querySelector('.tb-color')?.value || '').trim() || '#E91E63';
+            const bgColor = (row.querySelector('.tb-bg')?.value || '').trim() || '#FCE7F3';
+            if (title || subtitle) {
+                list.push({
+                    title: title || 'Feature',
+                    subtitle: subtitle || '',
+                    icon: icon,
+                    color: color,
+                    bg_color: bgColor
+                });
+            }
+        });
+        const input = document.getElementById('homepage_trust_badges_input');
+        if (input) {
+            input.value = JSON.stringify(list);
+        }
+    }
+
+    function addTrustBadgeRow() {
+        const container = document.getElementById('trustBadgesContainer');
+        if (!container) return;
+        const div = document.createElement('div');
+        div.className = 'trust-badge-row bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-4 grid grid-cols-1 md:grid-cols-6 gap-3 items-end';
+        div.innerHTML = `
+            <div class="md:col-span-1">
+                <label class="text-[11px] font-semibold text-slate-600 dark:text-slate-400 block mb-1">Title *</label>
+                <input type="text" class="tb-title w-full text-xs p-2 border border-slate-200 dark:border-slate-700 rounded bg-transparent font-bold" value="Quality Verified" placeholder="Title" oninput="syncTrustBadgesJson()">
+            </div>
+            <div class="md:col-span-2">
+                <label class="text-[11px] font-semibold text-slate-600 dark:text-slate-400 block mb-1">Subtitle *</label>
+                <input type="text" class="tb-subtitle w-full text-xs p-2 border border-slate-200 dark:border-slate-700 rounded bg-transparent" value="100% Authentic" placeholder="Subtitle" oninput="syncTrustBadgesJson()">
+            </div>
+            <div class="md:col-span-1">
+                <label class="text-[11px] font-semibold text-slate-600 dark:text-slate-400 block mb-1">Icon Class</label>
+                <input type="text" list="faIconPresets" class="tb-icon w-full text-xs p-2 border border-slate-200 dark:border-slate-700 rounded bg-transparent font-mono" value="fa-solid fa-award" placeholder="fa-solid fa-star" oninput="syncTrustBadgesJson()">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="text-[11px] font-semibold text-slate-600 dark:text-slate-400 block mb-1">Icon Color</label>
+                    <input type="color" class="tb-color w-full h-9 p-0.5 border border-slate-200 dark:border-slate-700 rounded cursor-pointer" value="#0EA5E9" oninput="syncTrustBadgesJson()">
+                </div>
+                <div>
+                    <label class="text-[11px] font-semibold text-slate-600 dark:text-slate-400 block mb-1">Circle BG</label>
+                    <input type="color" class="tb-bg w-full h-9 p-0.5 border border-slate-200 dark:border-slate-700 rounded cursor-pointer" value="#E0F2FE" oninput="syncTrustBadgesJson()">
+                </div>
+            </div>
+            <div class="flex justify-end">
+                <button type="button" onclick="this.closest('.trust-badge-row').remove(); syncTrustBadgesJson();" class="px-2.5 py-2 text-rose-500 hover:bg-rose-50 rounded text-xs font-semibold transition-colors" title="Remove Feature">
+                    Remove
+                </button>
+            </div>
+        `;
+        container.appendChild(div);
+        syncTrustBadgesJson();
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         const form = document.querySelector('#tab-business form');
         if (form) {
             form.addEventListener('submit', () => {
                 syncCouponsJson();
+                syncTrustBadgesJson();
             });
         }
     });

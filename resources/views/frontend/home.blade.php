@@ -205,44 +205,25 @@
     <div class="shein-wrap" style="max-width: 1440px; margin: 16px auto 0; padding: 0 16px;">
         <div class="mm-trust-news-grid" style="display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: stretch;">
             
-            <!-- LEFT: 4 TRUST BADGES BAR -->
-            <div class="mm-trust-bar-card" style="background: #ffffff; border: 1.5px solid #FCE7F3; border-radius: 16px; padding: 14px 20px; box-shadow: 0 4px 16px rgba(233,30,99,0.05); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: center;">
-                <div style="display: flex; align-items: center; gap: 11px;">
-                    <div style="width: 42px; height: 42px; border-radius: 50%; background: #FCE7F3; color: #E91E63; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
-                        <i class="fa-solid fa-truck-fast"></i>
+            @php
+                $trustBadges = get_trust_badges();
+                $badgeCols = max(1, min(4, count($trustBadges)));
+                $newsTitle = get_setting('newsletter_title') ?: 'Get Special Offers';
+                $newsSubtitle = get_setting('newsletter_subtitle') ?: 'Subscribe to our newsletter';
+            @endphp
+            <!-- LEFT: DYNAMIC TRUST / SERVICE BADGES BAR -->
+            <div class="mm-trust-bar-card" style="background: #ffffff; border: 1.5px solid #FCE7F3; border-radius: 16px; padding: 14px 20px; box-shadow: 0 4px 16px rgba(233,30,99,0.05); display: grid; grid-template-columns: repeat({{ $badgeCols }}, minmax(0, 1fr)); gap: 12px; align-items: center;">
+                @foreach($trustBadges as $badge)
+                    <div style="display: flex; align-items: center; gap: 11px;">
+                        <div style="width: 42px; height: 42px; border-radius: 50%; background: {{ $badge['bg_color'] ?? '#FCE7F3' }}; color: {{ $badge['color'] ?? '#E91E63' }}; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
+                            <i class="{{ $badge['icon'] ?? 'fa-solid fa-star' }}"></i>
+                        </div>
+                        <div style="min-width: 0;">
+                            <div style="font-size: 12.5px; font-weight: 800; color: #1E293B; line-height: 1.2;">{{ $badge['title'] ?? '' }}</div>
+                            <div style="font-size: 11px; color: #64748B;">{{ $badge['subtitle'] ?? '' }}</div>
+                        </div>
                     </div>
-                    <div style="min-width: 0;">
-                        <div style="font-size: 12.5px; font-weight: 800; color: #1E293B; line-height: 1.2;">Fast Delivery</div>
-                        <div style="font-size: 11px; color: #64748B;">Across Bangladesh</div>
-                    </div>
-                </div>
-                <div style="display: flex; align-items: center; gap: 11px;">
-                    <div style="width: 42px; height: 42px; border-radius: 50%; background: #DCFCE7; color: #10B981; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
-                        <i class="fa-solid fa-shield-halved"></i>
-                    </div>
-                    <div style="min-width: 0;">
-                        <div style="font-size: 12.5px; font-weight: 800; color: #1E293B; line-height: 1.2;">Secure Payment</div>
-                        <div style="font-size: 11px; color: #64748B;">100% Safe</div>
-                    </div>
-                </div>
-                <div style="display: flex; align-items: center; gap: 11px;">
-                    <div style="width: 42px; height: 42px; border-radius: 50%; background: #F3E8FF; color: #8B5CF6; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
-                        <i class="fa-solid fa-rotate-left"></i>
-                    </div>
-                    <div style="min-width: 0;">
-                        <div style="font-size: 12.5px; font-weight: 800; color: #1E293B; line-height: 1.2;">Easy Return</div>
-                        <div style="font-size: 11px; color: #64748B;">Within 20 Days</div>
-                    </div>
-                </div>
-                <div style="display: flex; align-items: center; gap: 11px;">
-                    <div style="width: 42px; height: 42px; border-radius: 50%; background: #FEF3C7; color: #F59E0B; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
-                        <i class="fa-solid fa-headset"></i>
-                    </div>
-                    <div style="min-width: 0;">
-                        <div style="font-size: 12.5px; font-weight: 800; color: #1E293B; line-height: 1.2;">Dedicated Support</div>
-                        <div style="font-size: 11px; color: #64748B;">9AM - 10PM</div>
-                    </div>
-                </div>
+                @endforeach
             </div>
 
             <!-- RIGHT: COMPACT NEWSLETTER BOX -->
@@ -252,8 +233,8 @@
                         🎁
                     </div>
                     <div style="line-height: 1.15;">
-                        <div style="font-size: 13.5px; font-weight: 900; color: #1E293B;">Get Special Offers</div>
-                        <div style="font-size: 11px; color: #334155; font-weight: 600;">Subscribe to our newsletter</div>
+                        <div style="font-size: 13.5px; font-weight: 900; color: #1E293B;">{{ $newsTitle }}</div>
+                        <div style="font-size: 11px; color: #334155; font-weight: 600;">{{ $newsSubtitle }}</div>
                     </div>
                 </div>
                 <form onsubmit="event.preventDefault(); const inp = this.querySelector('input'); if(inp.value){ showToast('🎉 Subscribed! Promo code NEW15 unlocked!'); this.reset(); }" style="display: flex; align-items: center; height: 34px; background: #ffffff; border-radius: 999px; overflow: hidden; padding-right: 3px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">

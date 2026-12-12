@@ -3249,3 +3249,52 @@ if (!function_exists('get_welcome_popup_deals')) {
         ];
     }
 }
+
+if (!function_exists('get_trust_badges')) {
+    /**
+     * Dynamic Homepage & Storefront Trust / Feature Badges
+     *
+     * @return array
+     */
+    function get_trust_badges()
+    {
+        $custom = function_exists('get_setting') ? get_setting('homepage_trust_badges') : null;
+        if (!empty($custom)) {
+            $decoded = json_decode($custom, true);
+            if (is_array($decoded) && count($decoded) > 0) {
+                return $decoded;
+            }
+        }
+
+        return [
+            [
+                'title' => 'Fast Delivery',
+                'subtitle' => 'Across Bangladesh',
+                'icon' => 'fa-solid fa-truck-fast',
+                'color' => '#E91E63',
+                'bg_color' => '#FCE7F3',
+            ],
+            [
+                'title' => 'Secure Payment',
+                'subtitle' => '100% Safe',
+                'icon' => 'fa-solid fa-shield-halved',
+                'color' => '#10B981',
+                'bg_color' => '#DCFCE7',
+            ],
+            [
+                'title' => 'Easy Return',
+                'subtitle' => 'Within 7 Days',
+                'icon' => 'fa-solid fa-rotate-left',
+                'color' => '#8B5CF6',
+                'bg_color' => '#F3E8FF',
+            ],
+            [
+                'title' => 'Dedicated Support',
+                'subtitle' => '9AM - 10PM',
+                'icon' => 'fa-solid fa-headset',
+                'color' => '#F59E0B',
+                'bg_color' => '#FEF3C7',
+            ],
+        ];
+    }
+}

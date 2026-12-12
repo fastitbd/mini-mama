@@ -945,46 +945,25 @@
     </main>
 
     @if(!request()->routeIs('frontend.home'))
-    <!-- 5. TRUST & SERVICE BADGES -->
-    <section style="background: linear-gradient(90deg, #FFF5F9 0%, #FFFDF2 50%, #F0F9FF 100%); border-top: 1px solid #FCE7F3; border-bottom: 1px solid #FCE7F3; padding: 26px 0;">
+    <!-- 5. TRUST & SERVICE BADGES (DYNAMIC) -->
+    @php
+        $globalTrustBadges = get_trust_badges();
+        $globalBadgeCols = max(1, min(4, count($globalTrustBadges)));
+    @endphp
+    <section style="background: linear-gradient(90deg, #FFF5F9 0%, #FFFDF2 50%, #F0F9FF 100%); border-top: 1px solid #FCE7F3; border-bottom: 1px solid #FCE7F3; padding: 26px 0; position: relative; z-index: 1;">
         <div class="shein-wrap">
-            <div class="trust-badges-grid" style="display:grid; grid-template-columns:repeat(4, 1fr); gap:20px;">
-                <div style="display:flex; align-items:center; gap:14px; background:#ffffff; padding:14px 16px; border-radius:14px; border:1px solid #FCE7F3; box-shadow:0 3px 10px rgba(233,30,99,0.05);">
-                    <div style="width:44px; height:44px; border-radius:50%; background:#FCE7F3; color:#E91E63; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0;">
-                        <i class="fa-solid fa-truck-fast"></i>
+            <div class="trust-badges-grid" style="display:grid; grid-template-columns:repeat({{ $globalBadgeCols }}, 1fr); gap:20px;">
+                @foreach($globalTrustBadges as $gBadge)
+                    <div style="display:flex; align-items:center; gap:14px; background:#ffffff; padding:14px 16px; border-radius:14px; border:1px solid #FCE7F3; box-shadow:0 3px 10px rgba(233,30,99,0.05);">
+                        <div style="width:44px; height:44px; border-radius:50%; background:{{ $gBadge['bg_color'] ?? '#FCE7F3' }}; color:{{ $gBadge['color'] ?? '#E91E63' }}; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0;">
+                            <i class="{{ $gBadge['icon'] ?? 'fa-solid fa-star' }}"></i>
+                        </div>
+                        <div>
+                            <div style="font-size:12px; font-weight:800; color:#1E293B; text-transform:uppercase;">{{ $gBadge['title'] ?? '' }}</div>
+                            <div style="font-size:11px; color:#64748B;">{{ $gBadge['subtitle'] ?? '' }}</div>
+                        </div>
                     </div>
-                    <div>
-                        <div style="font-size:12px; font-weight:800; color:#1E293B; text-transform:uppercase;">NATIONWIDE DELIVERY</div>
-                        <div style="font-size:11px; color:#64748B;">Dhaka ৳70 • Outside Dhaka ৳150 Advance</div>
-                    </div>
-                </div>
-                <div style="display:flex; align-items:center; gap:14px; background:#ffffff; padding:14px 16px; border-radius:14px; border:1px solid #DCFCE7; box-shadow:0 3px 10px rgba(16,185,129,0.05);">
-                    <div style="width:44px; height:44px; border-radius:50%; background:#DCFCE7; color:#10B981; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0;">
-                        <i class="fa-solid fa-shield-halved"></i>
-                    </div>
-                    <div>
-                        <div style="font-size:12px; font-weight:800; color:#1E293B; text-transform:uppercase;">SECURE PAYMENT</div>
-                        <div style="font-size:11px; color:#64748B;">100% Safe SSL Checkout</div>
-                    </div>
-                </div>
-                <div style="display:flex; align-items:center; gap:14px; background:#ffffff; padding:14px 16px; border-radius:14px; border:1px solid #F3E8FF; box-shadow:0 3px 10px rgba(139,92,246,0.05);">
-                    <div style="width:44px; height:44px; border-radius:50%; background:#F3E8FF; color:#8B5CF6; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0;">
-                        <i class="fa-solid fa-rotate-left"></i>
-                    </div>
-                    <div>
-                        <div style="font-size:12px; font-weight:800; color:#1E293B; text-transform:uppercase;">EASY RETURN</div>
-                        <div style="font-size:11px; color:#64748B;">20-Day Hassle-free Returns</div>
-                    </div>
-                </div>
-                <div style="display:flex; align-items:center; gap:14px; background:#ffffff; padding:14px 16px; border-radius:14px; border:1px solid #FEF3C7; box-shadow:0 3px 10px rgba(245,158,11,0.06);">
-                    <div style="width:44px; height:44px; border-radius:50%; background:#FEF3C7; color:#F59E0B; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0;">
-                        <i class="fa-solid fa-headset"></i>
-                    </div>
-                    <div>
-                        <div style="font-size:12px; font-weight:800; color:#1E293B; text-transform:uppercase;">CASH ON DELIVERY</div>
-                        <div style="font-size:11px; color:#64748B;">Doorstep Payment Available</div>
-                    </div>
-                </div>
+                @endforeach
             </div>
         </div>
     </section>
