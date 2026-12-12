@@ -5,24 +5,15 @@
 @section('content')
 
     <!-- ========================================================
-         1. PROMOTIONAL ANNOUNCEMENT BAR (RAINBOW / PINK TICKER)
-         ======================================================== -->
-    <div style="background: linear-gradient(90deg, #FF1E74 0%, #FF6B35 50%, #F59E0B 100%); color: #ffffff; padding: 10px 16px; text-align: center; font-size: 13px; font-weight: 700; letter-spacing: 0.4px; box-shadow: 0 4px 12px rgba(233,30,99,0.18);">
-        <div class="shein-wrap" style="display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap;">
-            <span style="background: #ffffff; color: #E91E63; font-size: 11px; font-weight: 900; padding: 3px 10px; border-radius: 999px; text-transform: uppercase;">LIMITED TIME</span>
-            <span style="text-shadow: 0 1px 2px rgba(0,0,0,0.15);">✨ <strong>FLASH SALE:</strong> UP TO 85% OFF EVERYTHING + EXTRA 15% OFF USE CODE: <strong>NEW15</strong></span>
-            <div style="display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.35); padding: 3px 10px; border-radius: 999px; font-size: 11px; font-family: monospace;">
-                <i class="fa-regular fa-clock"></i>
-                <span id="homePromoCountdown">08 : 45 : 12</span>
-            </div>
-            <a href="{{ route('frontend.category', 'sale') }}" style="background: #ffffff; color: #E91E63; padding: 5px 16px; border-radius: 999px; font-size: 11px; font-weight: 800; text-transform: uppercase; text-decoration: none; margin-left: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.12);">SHOP SALE →</a>
-        </div>
-    </div>
-
-    <!-- ========================================================
-         2. HERO BANNER WITH SWIPER & SHOP NOW BUTTON
+         1. TOP SHOWCASE ROW: LEFT CATEGORIES SIDEBAR + HERO BANNER
          ======================================================== -->
     @php
+        $sidebarCategories = \App\Models\Category::where('name', '!=', 'General')
+            ->orderBy('order_num', 'asc')
+            ->orderBy('id', 'asc')
+            ->take(9)
+            ->get();
+
         $heroBanners = \App\Models\Banner::where('status', 1)
             ->where(function($q) {
                 $q->whereNull('banner_type')
@@ -31,82 +22,284 @@
             ->orderBy('order_num', 'asc')
             ->orderBy('id', 'asc')
             ->get();
+
+        $sidebarPromoBanner = \App\Models\Banner::where('status', 1)
+            ->where('banner_type', 'sidebar')
+            ->orderBy('order_num', 'asc')
+            ->first();
+
         $mmPastelHeroBg = 'linear-gradient(125deg, #FFF7CC 0%, #FFE4F2 38%, #E0F2FE 76%, #FCE7F3 100%)';
     @endphp
 
-    <div class="cccx-comp-container home-index__ccc-content home-index__1" style="max-width: 1440px; margin: 14px auto 0; padding: 0 16px;">
-        <div class="cccx-comp-container home-index__ccc-content home-index__1" id="main" role="main" data-v-49c16825>
-            <div class="new-h1-carousel" style="--crop-img-fit:cover; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(233,30,99,0.09); border: 1.5px solid #FCE7F3;">
-                <swiper-container navigation="true" pagination="true" loop="true" autoplay-delay="4500" class="new-h1-carousel__swiper-container">
-                    @forelse($heroBanners as $banner)
-                        @php
-                            $rawBg = strtolower(trim($banner->bg_color ?? ''));
-                            $usePastelBg = empty($rawBg) || in_array($rawBg, ['#111', '#111111', '#000', '#000000', '#222', '#222222']);
-                            $resolvedHeroBg = $usePastelBg ? $mmPastelHeroBg : $banner->bg_color;
-                        @endphp
-                        <swiper-slide class="new-h1-carousel__swiper-slide home-a11y-focus__overflow" role="link" tabindex="0" aria-label="{{ $banner->title ?: 'Banner' }}">
-                            @if(($banner->banner_type == 'image' || (empty($banner->title) && empty($banner->subtitle))) && $banner->image)
-                                <div class="new-trends-frame hero-graphic-banner" style="--new-trends-frame-max-height:380px; height: 26vw; max-height: 380px; min-height: 210px; background: {{ $usePastelBg ? '#FFF9FC' : $resolvedHeroBg }}; overflow:hidden; border-radius:16px; position:relative; display:flex; align-items:center; justify-content:center;">
-                                    <div style="position: absolute; inset: -20px; background-image: url('{{ $banner->image_url }}'); background-size: cover; background-position: center; filter: blur(24px) saturate(1.25); opacity: 0.35; z-index: 1; pointer-events: none;"></div>
-                                    <a href="{{ $banner->btn_url ?: route('frontend.category', 'all') }}" style="position: relative; z-index: 2; display:flex; align-items:center; justify-content:center; width:100%; height:100%; text-decoration: none;">
-                                        <img src="{{ $banner->image_url }}" alt="{{ $banner->title ?: 'Banner' }}" style="max-width:100%; max-height:100%; width:100%; height:100%; object-fit:contain; display:block;">
-                                    </a>
-                                </div>
-                            @else
-                                <div class="new-trends-frame" style="--new-trends-frame-max-height:380px; min-height: 240px; background: {{ $resolvedHeroBg }}; border-radius: 16px; overflow: hidden;">
-                                    @if($banner->image)
-                                    <div class="new-trends-frame__bg not-fsp-element">
-                                        <div class="base-img new-trends-frame__bg_product-mask">
-                                            <a href="{{ $banner->btn_url ?: route('frontend.category', 'all') }}" style="padding-bottom:100.00%;" class="base-img__href" aria-hidden="true" tabindex="-1">
-                                                <img style="object-position:initial;" class="base-img__initial fsp__h1-carousel-trends-product-mask base-img__inner fsp-element" src="{{ $banner->image_url }}" alt="{{ $banner->title }}" fetchpriority="auto">
-                                            </a>
+    <div class="shein-wrap" style="max-width: 1440px; margin: 14px auto 0; padding: 0 16px;">
+        <div class="mm-hero-grid" style="display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 18px; align-items: stretch;">
+            
+            <!-- LEFT: DYNAMIC VERTICAL CATEGORIES SIDEBAR -->
+            <aside class="mm-hero-cats-sidebar" style="background: #ffffff; border: 1.5px solid #FCE7F3; border-radius: 16px; box-shadow: 0 4px 18px rgba(233,30,99,0.06); padding: 8px 0; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;">
+                <div style="display: flex; flex-direction: column;">
+                    @foreach($sidebarCategories as $sCat)
+                        <a href="{{ route('frontend.category', $sCat->slug ?: $sCat->id) }}" class="mm-sidebar-cat-item" style="display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; text-decoration: none; color: #1E293B; font-size: 12.5px; font-weight: 600; transition: all 0.15s; border-bottom: 1px solid #FFF5F9;">
+                            <span style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+                                <span style="width: 26px; height: 26px; border-radius: 50%; background: #FFF0F6; border: 1px solid #FCE7F3; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                    @if(!empty($sCat->image))
+                                        <img src="{{ $sCat->image_url }}" alt="{{ $sCat->name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                    @else
+                                        <i class="fa-solid fa-tag" style="font-size: 11px; color: #E91E63;"></i>
+                                    @endif
+                                </span>
+                                <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $sCat->name }}</span>
+                            </span>
+                            <i class="fa-solid fa-chevron-right" style="font-size: 10px; color: #94A3B8; flex-shrink: 0;"></i>
+                        </a>
+                    @endforeach
+                </div>
+                <a href="{{ route('frontend.category', 'all') }}" style="display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px 4px; font-size: 11.5px; font-weight: 800; color: #E91E63; text-decoration: none;">
+                    <span>All Categories</span>
+                    <i class="fa-solid fa-arrow-right" style="font-size: 10px;"></i>
+                </a>
+            </aside>
+
+            <!-- RIGHT: HERO BANNER CAROUSEL -->
+            <div class="cccx-comp-container home-index__ccc-content home-index__1" id="main" role="main" data-v-49c16825 style="min-width: 0;">
+                <div class="new-h1-carousel mm-hero-carousel" style="--crop-img-fit:cover; margin: 0 !important; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(233,30,99,0.09); border: 1.5px solid #FCE7F3; height: 100%;">
+                    <swiper-container navigation="true" pagination="true" loop="true" autoplay-delay="4500" class="new-h1-carousel__swiper-container" style="height: 100%;">
+                        @forelse($heroBanners as $banner)
+                            @php
+                                $rawBg = strtolower(trim($banner->bg_color ?? ''));
+                                $usePastelBg = empty($rawBg) || in_array($rawBg, ['#111', '#111111', '#000', '#000000', '#222', '#222222']);
+                                $resolvedHeroBg = $usePastelBg ? $mmPastelHeroBg : $banner->bg_color;
+                            @endphp
+                            <swiper-slide class="new-h1-carousel__swiper-slide home-a11y-focus__overflow" role="link" tabindex="0" aria-label="{{ $banner->title ?: 'Banner' }}">
+                                @if(($banner->banner_type == 'image' || (empty($banner->title) && empty($banner->subtitle))) && $banner->image)
+                                    <div class="new-trends-frame hero-graphic-banner" style="--new-trends-frame-max-height:375px; height: 370px; max-height: 375px; min-height: 220px; background: {{ $usePastelBg ? '#FFF9FC' : $resolvedHeroBg }}; overflow:hidden; border-radius:16px; position:relative; display:flex; align-items:center; justify-content:center;">
+                                        <div style="position: absolute; inset: -20px; background-image: url('{{ $banner->image_url }}'); background-size: cover; background-position: center; filter: blur(24px) saturate(1.25); opacity: 0.35; z-index: 1; pointer-events: none;"></div>
+                                        <a href="{{ $banner->btn_url ?: route('frontend.category', 'all') }}" style="position: relative; z-index: 2; display:flex; align-items:center; justify-content:center; width:100%; height:100%; text-decoration: none;">
+                                            <img src="{{ $banner->image_url }}" alt="{{ $banner->title ?: 'Banner' }}" style="max-width:100%; max-height:100%; width:100%; height:100%; object-fit:contain; display:block;">
+                                        </a>
+                                    </div>
+                                @else
+                                    <div class="new-trends-frame" style="--new-trends-frame-max-height:375px; height: 370px; min-height: 240px; background: {{ $resolvedHeroBg }}; border-radius: 16px; overflow: hidden;">
+                                        @if($banner->image)
+                                        <div class="new-trends-frame__bg not-fsp-element">
+                                            <div class="base-img new-trends-frame__bg_product-mask">
+                                                <a href="{{ $banner->btn_url ?: route('frontend.category', 'all') }}" style="padding-bottom:100.00%;" class="base-img__href" aria-hidden="true" tabindex="-1">
+                                                    <img style="object-position:initial;" class="base-img__initial fsp__h1-carousel-trends-product-mask base-img__inner fsp-element" src="{{ $banner->image_url }}" alt="{{ $banner->title }}" fetchpriority="auto">
+                                                </a>
+                                            </div>
+                                        </div>
+                                        @endif
+                                        <div class="new-trends-frame__main-content">
+                                            <div class="new-trends-frame__content" style="width: 100% !important; max-width: 600px; padding-left: {{ $banner->image ? '40px' : '50px' }};">
+                                                <div style="background: rgba(255,255,255,0.88); backdrop-filter: blur(8px); padding: 22px 28px; border-radius: 18px; display: inline-block; box-shadow: 0 8px 25px rgba(233,30,99,0.12); border: 1px solid #FCE7F3; max-width: 540px;">
+                                                    <span style="background: linear-gradient(90deg, #FF1E74 0%, #FF6B35 100%); color: #ffffff; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.8px; display: inline-block; margin-bottom: 10px;">SEASON SPECIAL</span>
+                                                    @if($banner->title)
+                                                        <div style="font-size: 32px; font-weight: 900; color: #E91E63; letter-spacing: 0.6px; text-transform: uppercase; line-height: 1.1;">
+                                                            {{ $banner->title }}
+                                                        </div>
+                                                    @endif
+                                                    @if($banner->subtitle)
+                                                        <div style="font-size: 14px; font-weight: 700; color: #1E293B; margin: 8px 0 18px; text-transform: uppercase; letter-spacing: 0.5px;">
+                                                            {{ $banner->subtitle }}
+                                                        </div>
+                                                    @endif
+                                                    <a href="{{ $banner->btn_url ?: route('frontend.category', 'all') }}" style="background: linear-gradient(90deg, #FF1E74 0%, #D80B65 100%); color: #fff; font-size: 13px; font-weight: 800; padding: 11px 28px; border-radius: 999px; display: inline-flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: 0.5px; text-decoration: none; box-shadow: 0 4px 15px rgba(233,30,99,0.35); transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                                                        <span>{{ $banner->btn_text ?: 'Shop Now' }}</span>
+                                                        <i class="fa-solid fa-arrow-right"></i>
+                                                    </a>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
-                                    @endif
+                                @endif
+                            </swiper-slide>
+                        @empty
+                            <swiper-slide class="new-h1-carousel__swiper-slide home-a11y-focus__overflow" role="link" tabindex="0" aria-label="MEGA SALE">
+                                <div class="new-trends-frame" style="--new-trends-frame-max-height:375px; height: 370px; min-height: 240px; background: {{ $mmPastelHeroBg }}; border-radius: 16px; overflow: hidden;">
                                     <div class="new-trends-frame__main-content">
-                                        <div class="new-trends-frame__content" style="padding-left: {{ $banner->image ? '40px' : '60px' }};">
-                                            <div style="background: rgba(255,255,255,0.88); backdrop-filter: blur(8px); padding: 22px 28px; border-radius: 18px; display: inline-block; box-shadow: 0 8px 25px rgba(233,30,99,0.12); border: 1px solid #FCE7F3; max-width: 560px;">
-                                                <span style="background: linear-gradient(90deg, #FF1E74 0%, #FF6B35 100%); color: #ffffff; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.8px; display: inline-block; margin-bottom: 10px;">SEASON SPECIAL</span>
-                                                @if($banner->title)
-                                                    <div style="font-size: 34px; font-weight: 900; color: #E91E63; letter-spacing: 0.8px; text-transform: uppercase; line-height: 1.1;">
-                                                        {{ $banner->title }}
-                                                    </div>
-                                                @endif
-                                                @if($banner->subtitle)
-                                                    <div style="font-size: 15px; font-weight: 700; color: #1E293B; margin: 8px 0 18px; text-transform: uppercase; letter-spacing: 0.6px;">
-                                                        {{ $banner->subtitle }}
-                                                    </div>
-                                                @endif
-                                                <a href="{{ $banner->btn_url ?: route('frontend.category', 'all') }}" style="background: linear-gradient(90deg, #FF1E74 0%, #D80B65 100%); color: #fff; font-size: 13px; font-weight: 800; padding: 11px 28px; border-radius: 999px; display: inline-flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: 0.5px; text-decoration: none; box-shadow: 0 4px 15px rgba(233,30,99,0.35); transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
-                                                    <span>{{ $banner->btn_text ?: 'SHOP NOW' }}</span>
+                                        <div class="new-trends-frame__content" style="width: 100% !important; max-width: 600px; padding-left:50px;">
+                                            <div style="background: rgba(255,255,255,0.88); backdrop-filter: blur(8px); padding: 24px 32px; border-radius: 18px; display: inline-block; box-shadow: 0 8px 25px rgba(233,30,99,0.12); border: 1px solid #FCE7F3;">
+                                                <span style="background: linear-gradient(90deg, #FF1E74 0%, #F59E0B 100%); color: #ffffff; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.8px; display: inline-block; margin-bottom: 10px;">WELCOME TO MINI &amp; MAMA</span>
+                                                <div style="font-size:38px; font-weight:900; color:#E91E63; letter-spacing:1px; text-transform:uppercase; line-height:1;">HAPPINESS MATTERS</div>
+                                                <div style="font-size:15px; font-weight:700; color:#1E293B; margin:8px 0 18px; text-transform:uppercase; letter-spacing:0.6px;">FASHION • ACCESSORIES • GIFTS • MORE</div>
+                                                <a href="{{ route('frontend.category', 'sale') }}" style="background: linear-gradient(90deg, #FF1E74 0%, #D80B65 100%); color:#fff; font-size:13px; font-weight:800; padding:11px 28px; border-radius:999px; display:inline-flex; align-items:center; gap:8px; text-transform:uppercase; letter-spacing:0.5px; box-shadow: 0 4px 15px rgba(233,30,99,0.35);">
+                                                    <span>Shop Now</span>
                                                     <i class="fa-solid fa-arrow-right"></i>
                                                 </a>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                            @endif
-                        </swiper-slide>
-                    @empty
-                        <swiper-slide class="new-h1-carousel__swiper-slide home-a11y-focus__overflow" role="link" tabindex="0" aria-label="MEGA SALE">
-                            <div class="new-trends-frame" style="--new-trends-frame-max-height:380px; min-height: 240px; background: {{ $mmPastelHeroBg }}; border-radius: 16px; overflow: hidden;">
-                                <div class="new-trends-frame__main-content">
-                                    <div class="new-trends-frame__content" style="padding-left:50px;">
-                                        <div style="background: rgba(255,255,255,0.88); backdrop-filter: blur(8px); padding: 24px 32px; border-radius: 18px; display: inline-block; box-shadow: 0 8px 25px rgba(233,30,99,0.12); border: 1px solid #FCE7F3;">
-                                            <span style="background: linear-gradient(90deg, #FF1E74 0%, #F59E0B 100%); color: #ffffff; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.8px; display: inline-block; margin-bottom: 10px;">HOT COLLECTION</span>
-                                            <div style="font-size:40px; font-weight:900; color:#E91E63; letter-spacing:1.2px; text-transform:uppercase; line-height:1;">MINI & MAMA SALE</div>
-                                            <div style="font-size:16px; font-weight:700; color:#1E293B; margin:8px 0 18px; text-transform:uppercase; letter-spacing:0.8px;">UP TO 85% OFF • HAPPINESS MATTERS</div>
-                                            <a href="{{ route('frontend.category', 'sale') }}" style="background: linear-gradient(90deg, #FF1E74 0%, #D80B65 100%); color:#fff; font-size:13px; font-weight:800; padding:12px 28px; border-radius:999px; display:inline-flex; align-items:center; gap:8px; text-transform:uppercase; letter-spacing:0.5px; box-shadow: 0 4px 15px rgba(233,30,99,0.35);">
-                                                <span>SHOP NOW</span>
-                                                <i class="fa-solid fa-arrow-right"></i>
-                                            </a>
-                                        </div>
+                            </swiper-slide>
+                        @endforelse
+                    </swiper-container>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ========================================================
+         2. TRUST BADGES BAR + GET SPECIAL OFFERS NEWSLETTER
+         ======================================================== -->
+    <div class="shein-wrap" style="max-width: 1440px; margin: 16px auto 0; padding: 0 16px;">
+        <div class="mm-trust-news-grid" style="display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: stretch;">
+            
+            <!-- LEFT: 4 TRUST BADGES BAR -->
+            <div class="mm-trust-bar-card" style="background: #ffffff; border: 1.5px solid #FCE7F3; border-radius: 16px; padding: 14px 20px; box-shadow: 0 4px 16px rgba(233,30,99,0.05); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 11px;">
+                    <div style="width: 42px; height: 42px; border-radius: 50%; background: #FCE7F3; color: #E91E63; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
+                        <i class="fa-solid fa-truck-fast"></i>
+                    </div>
+                    <div style="min-width: 0;">
+                        <div style="font-size: 12.5px; font-weight: 800; color: #1E293B; line-height: 1.2;">Fast Delivery</div>
+                        <div style="font-size: 11px; color: #64748B;">Across Bangladesh</div>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 11px;">
+                    <div style="width: 42px; height: 42px; border-radius: 50%; background: #DCFCE7; color: #10B981; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div style="min-width: 0;">
+                        <div style="font-size: 12.5px; font-weight: 800; color: #1E293B; line-height: 1.2;">Secure Payment</div>
+                        <div style="font-size: 11px; color: #64748B;">100% Safe</div>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 11px;">
+                    <div style="width: 42px; height: 42px; border-radius: 50%; background: #F3E8FF; color: #8B5CF6; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </div>
+                    <div style="min-width: 0;">
+                        <div style="font-size: 12.5px; font-weight: 800; color: #1E293B; line-height: 1.2;">Easy Return</div>
+                        <div style="font-size: 11px; color: #64748B;">Within 20 Days</div>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 11px;">
+                    <div style="width: 42px; height: 42px; border-radius: 50%; background: #FEF3C7; color: #F59E0B; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
+                        <i class="fa-solid fa-headset"></i>
+                    </div>
+                    <div style="min-width: 0;">
+                        <div style="font-size: 12.5px; font-weight: 800; color: #1E293B; line-height: 1.2;">Dedicated Support</div>
+                        <div style="font-size: 11px; color: #64748B;">9AM - 10PM</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: COMPACT NEWSLETTER BOX -->
+            <div class="mm-compact-newsletter" style="background: linear-gradient(135deg, #FFD54F 0%, #FFB74D 38%, #FF80AB 82%, #EC407A 100%); border-radius: 16px; padding: 12px 16px; box-shadow: 0 4px 16px rgba(233,30,99,0.12); display: flex; flex-direction: column; justify-content: center; gap: 8px;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,0.88); display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.08);">
+                        🎁
+                    </div>
+                    <div style="line-height: 1.15;">
+                        <div style="font-size: 13.5px; font-weight: 900; color: #1E293B;">Get Special Offers</div>
+                        <div style="font-size: 11px; color: #334155; font-weight: 600;">Subscribe to our newsletter</div>
+                    </div>
+                </div>
+                <form onsubmit="event.preventDefault(); const inp = this.querySelector('input'); if(inp.value){ showToast('🎉 Subscribed! Promo code NEW15 unlocked!'); this.reset(); }" style="display: flex; align-items: center; height: 34px; background: #ffffff; border-radius: 999px; overflow: hidden; padding-right: 3px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                    <input type="email" placeholder="Your Email Address" required style="flex: 1; height: 100%; border: none; outline: none; padding: 0 14px; font-size: 12px; color: #1E293B; background: transparent;">
+                    <button type="submit" aria-label="Subscribe" style="width: 36px; height: 28px; border-radius: 999px; background: #D80B65; color: #ffffff; border: none; display: flex; align-items: center; justify-content: center; font-size: 12px; cursor: pointer; flex-shrink: 0;">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ========================================================
+         3. LEFT PROMO BANNER (UP TO 50% OFF) + RIGHT BEST SELLERS
+         ======================================================== -->
+    <section style="max-width: 1440px; margin: 22px auto 0; padding: 0 16px;">
+        <div class="mm-bestseller-split-grid" style="display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 18px; align-items: stretch;">
+            
+            <!-- LEFT: UP TO 50% OFF SIDEBAR PROMO BANNER -->
+            @if($sidebarPromoBanner && $sidebarPromoBanner->image)
+                <a href="{{ $sidebarPromoBanner->btn_url ?: route('frontend.category', 'sale') }}" class="mm-promo-side-card" style="border-radius: 16px; overflow: hidden; display: block; box-shadow: 0 8px 24px rgba(233,30,99,0.16); border: 1.5px solid #FCE7F3; min-height: 290px;">
+                    <img src="{{ $sidebarPromoBanner->image_url }}" alt="{{ $sidebarPromoBanner->title ?: 'Special Offer' }}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                </a>
+            @else
+                @php
+                    $sbBg = ($sidebarPromoBanner && !empty($sidebarPromoBanner->bg_color)) ? $sidebarPromoBanner->bg_color : 'linear-gradient(145deg, #FACC15 0%, #FB923C 32%, #EC4899 68%, #0EA5E9 100%)';
+                    $sbTitle = ($sidebarPromoBanner && !empty($sidebarPromoBanner->title)) ? $sidebarPromoBanner->title : '50%';
+                    $sbSubTop = ($sidebarPromoBanner && !empty($sidebarPromoBanner->subtitle)) ? $sidebarPromoBanner->subtitle : 'Up to';
+                    $sbBtn = ($sidebarPromoBanner && !empty($sidebarPromoBanner->btn_text)) ? $sidebarPromoBanner->btn_text : 'Shop Now';
+                    $sbUrl = ($sidebarPromoBanner && !empty($sidebarPromoBanner->btn_url)) ? $sidebarPromoBanner->btn_url : route('frontend.category', 'sale');
+                @endphp
+                <a href="{{ $sbUrl }}" class="mm-promo-side-card" style="background: {{ $sbBg }}; border-radius: 16px; padding: 24px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: relative; overflow: hidden; text-decoration: none; box-shadow: 0 8px 24px rgba(233,30,99,0.22); min-height: 290px;">
+                    <div style="position: absolute; top: -25px; left: -25px; width: 90px; height: 90px; border-radius: 50%; background: rgba(255,255,255,0.18);"></div>
+                    <div style="position: absolute; bottom: -25px; right: -25px; width: 100px; height: 100px; border-radius: 50%; background: rgba(255,255,255,0.16);"></div>
+                    <span style="position: relative; z-index: 2; font-size: 20px; margin-bottom: 4px;">🎀</span>
+                    <div style="position: relative; z-index: 2;">
+                        <div style="font-size: 22px; font-weight: 800; color: #ffffff; text-shadow: 0 2px 6px rgba(0,0,0,0.22); line-height: 1.1;">{{ $sbSubTop }}</div>
+                        <div style="font-size: 54px; font-weight: 900; color: #FEF08A; text-shadow: 0 3px 10px rgba(0,0,0,0.25); line-height: 1; margin: 4px 0;">{{ $sbTitle }}</div>
+                        <div style="font-size: 28px; font-weight: 900; color: #ffffff; text-shadow: 0 2px 6px rgba(0,0,0,0.22); line-height: 1.05; letter-spacing: 1px;">OFF</div>
+                    </div>
+                    <span style="position: relative; z-index: 2; margin-top: 16px; background: #FDE047; color: #1E293B; font-size: 12.5px; font-weight: 900; padding: 9px 22px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.18);">
+                        {{ $sbBtn }} <i class="fa-solid fa-arrow-right" style="font-size: 11px;"></i>
+                    </span>
+                </a>
+            @endif
+
+            <!-- RIGHT: BEST SELLERS HEADER + 5 PRODUCT CARDS -->
+            <div style="min-width: 0; display: flex; flex-direction: column; justify-content: space-between;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px;">
+                    <h2 style="font-size: 20px; font-weight: 900; color: #1E293B; letter-spacing: 0.3px; margin: 0; display: flex; align-items: center; gap: 8px;">
+                        <span style="color: #F59E0B;">⭐</span> Best Sellers
+                    </h2>
+                    <a href="{{ route('frontend.category', 'best-sellers') }}" style="font-size: 12px; font-weight: 700; color: #1E293B; background: #ffffff; border: 1.5px solid #FBCFE8; padding: 5px 14px; border-radius: 999px; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 2px 6px rgba(233,30,99,0.06);">
+                        View All <i class="fa-solid fa-arrow-right" style="font-size: 10px; color: #E91E63;"></i>
+                    </a>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px;" class="shein-card-grid mm-bestsellers-cards">
+                    @foreach($bestSellers->take(5) as $rank => $bItem)
+                        @php
+                            $cItem = [
+                                'id' => $bItem->id,
+                                'name' => $bItem->name,
+                                'price' => (float)$bItem->selling_price,
+                                'image' => $bItem->image_url,
+                            ];
+                        @endphp
+                        <div style="display: flex; flex-direction: column; background: #ffffff; border: 1px solid #F3E8F0; border-radius: 14px; padding: 10px; box-shadow: 0 3px 12px rgba(233,30,99,0.05); overflow: hidden; position: relative; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-3px)'; this.style.boxShadow='0 8px 20px rgba(233,30,99,0.12)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 3px 12px rgba(233,30,99,0.05)';">
+                            <div style="position: relative; width: 100%; aspect-ratio: 1/1; border-radius: 10px; overflow: hidden; background: #FFF9FC; cursor: pointer;" onclick="window.location='{{ route('frontend.product', $bItem->id) }}'">
+                                <img src="{{ $bItem->image_url }}" alt="{{ $bItem->name }}" loading="lazy" style="width: 100%; height: 100%; object-fit: cover;">
+                                <button type="button" class="shein-heart-btn" data-id="{{ $bItem->id }}" onclick="event.stopPropagation(); toggleWishlist({{ json_encode($cItem) }})" style="width: 28px; height: 28px; top: 6px; right: 6px; font-size: 13px;"><i class="fa-regular fa-heart"></i></button>
+                            </div>
+                            <div style="padding: 8px 2px 2px; display: flex; flex-direction: column; flex: 1; justify-content: space-between;">
+                                <a href="{{ route('frontend.product', $bItem->id) }}" style="font-size: 12px; font-weight: 600; color: #1E293B; text-decoration: none; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                    {{ $bItem->name }}
+                                </a>
+                                <div style="margin-top: 6px;">
+                                    <div style="font-size: 15px; font-weight: 900; color: #E91E63; margin-bottom: 8px;">
+                                        <span style="font-size: 12px;">৳</span> {{ number_format($bItem->selling_price, 0) }}
                                     </div>
+                                    <button type="button" onclick="addToBag({{ json_encode($cItem) }})" style="width: 100%; background: linear-gradient(90deg, #FF1E74 0%, #D80B65 100%); color: #ffffff; font-size: 11px; font-weight: 800; padding: 7px 8px; border-radius: 999px; border: none; display: flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; box-shadow: 0 3px 10px rgba(233,30,99,0.2);" title="Add to Cart">
+                                        <i class="fa-solid fa-cart-shopping" style="font-size: 11px;"></i> Add to Cart
+                                    </button>
                                 </div>
                             </div>
-                        </swiper-slide>
-                    @endforelse
-                </swiper-container>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ========================================================
+         4. PROMOTIONAL ANNOUNCEMENT BAR (FLASH SALE TICKER)
+         ======================================================== -->
+    <div style="max-width: 1440px; margin: 28px auto 0; padding: 0 16px;">
+        <div style="background: linear-gradient(90deg, #FF1E74 0%, #FF6B35 50%, #F59E0B 100%); color: #ffffff; padding: 11px 18px; border-radius: 14px; text-align: center; font-size: 13px; font-weight: 700; letter-spacing: 0.4px; box-shadow: 0 4px 14px rgba(233,30,99,0.18);">
+            <div style="display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap;">
+                <span style="background: #ffffff; color: #E91E63; font-size: 11px; font-weight: 900; padding: 3px 10px; border-radius: 999px; text-transform: uppercase;">LIMITED TIME</span>
+                <span style="text-shadow: 0 1px 2px rgba(0,0,0,0.15);">✨ <strong>FLASH SALE:</strong> UP TO 85% OFF EVERYTHING + EXTRA 15% OFF USE CODE: <strong>NEW15</strong></span>
+                <div style="display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.35); padding: 3px 10px; border-radius: 999px; font-size: 11px; font-family: monospace;">
+                    <i class="fa-regular fa-clock"></i>
+                    <span id="homePromoCountdown">08 : 45 : 12</span>
+                </div>
+                <a href="{{ route('frontend.category', 'sale') }}" style="background: #ffffff; color: #E91E63; padding: 5px 16px; border-radius: 999px; font-size: 11px; font-weight: 800; text-transform: uppercase; text-decoration: none; margin-left: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.12);">SHOP SALE →</a>
             </div>
         </div>
     </div>
@@ -311,63 +504,7 @@
         </div>
     </section>
 
-    <!-- ========================================================
-         6. BEST SELLERS SECTION
-         ======================================================== -->
-    <section style="max-width: 1440px; margin: 36px auto 0; padding: 0 16px;">
-        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
-            <div>
-                <h2 style="font-size: 20px; font-weight: 900; text-transform: uppercase; color: #1E293B; letter-spacing: 0.5px; margin: 0; display: flex; align-items: center; gap: 8px;">
-                    <span style="color: #F59E0B;">⭐</span> Best Sellers
-                </h2>
-                <p style="font-size: 12px; color: #64748B; margin: 2px 0 0;">Customer favorites loved by thousands of shoppers</p>
-            </div>
-            <a href="{{ route('frontend.category', 'best-sellers') }}" style="font-size: 12px; font-weight: 700; color: #E91E63; background: #FFF0F6; border: 1px solid #FBCFE8; padding: 5px 14px; border-radius: 999px; text-decoration: none; display: flex; align-items: center; gap: 4px;">
-                View All <i class="fa-solid fa-arrow-right" style="font-size: 10px;"></i>
-            </a>
-        </div>
-
-        <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px 12px;" class="shein-card-grid">
-            @foreach($bestSellers->take(5) as $rank => $bItem)
-                @php
-                    $cItem = [
-                        'id' => $bItem->id,
-                        'name' => $bItem->name,
-                        'price' => (float)$bItem->selling_price,
-                        'image' => $bItem->image_url,
-                    ];
-                @endphp
-                <div style="display: flex; flex-direction: column; background: #ffffff; border: 1px solid #FCE7F3; border-radius: 14px; padding: 10px; box-shadow: 0 3px 12px rgba(233,30,99,0.05); overflow: hidden; position: relative; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-3px)'; this.style.boxShadow='0 8px 20px rgba(233,30,99,0.12)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 3px 12px rgba(233,30,99,0.05)';">
-                    <div style="position: relative; width: 100%; aspect-ratio: 3/4; border-radius: 10px; overflow: hidden; background: #FFF9FC; cursor: pointer;" onclick="window.location='{{ route('frontend.product', $bItem->id) }}'">
-                        <img src="{{ $bItem->image_url }}" alt="{{ $bItem->name }}" loading="lazy" style="width: 100%; height: 100%; object-fit: cover;">
-                        <span style="position: absolute; top: 8px; left: 8px; background: linear-gradient(90deg, #F59E0B, #E91E63); color: #ffffff; font-size: 10px; font-weight: 900; padding: 3px 9px; border-radius: 999px;">
-                            #{{ $rank + 1 }}
-                        </span>
-                        <button type="button" class="shein-heart-btn" data-id="{{ $bItem->id }}" onclick="event.stopPropagation(); toggleWishlist({{ json_encode($cItem) }})" style="width: 28px; height: 28px; top: 8px; right: 8px; font-size: 13px;"><i class="fa-regular fa-heart"></i></button>
-                    </div>
-                    <div style="padding: 8px 2px 2px; display: flex; flex-direction: column; flex: 1; justify-content: space-between;">
-                        <div>
-                            <a href="{{ route('frontend.product', $bItem->id) }}" style="font-size: 12px; font-weight: 600; color: #1E293B; text-decoration: none; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                {{ $bItem->name }}
-                            </a>
-                            <div style="display: flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 10px; color: #64748B;">
-                                <span style="color: #F59E0B;"><i class="fa-solid fa-star"></i> 4.9</span>
-                                <span>• 1.5k+ sold</span>
-                            </div>
-                        </div>
-                        <div style="margin-top: 6px;">
-                            <div style="font-size: 15px; font-weight: 900; color: #E91E63; margin-bottom: 8px;">
-                                <span style="font-size: 12px;">৳</span> {{ number_format($bItem->selling_price, 2) }}
-                            </div>
-                            <button type="button" onclick="addToBag({{ json_encode($cItem) }})" style="width: 100%; background: linear-gradient(90deg, #FF1E74 0%, #D80B65 100%); color: #ffffff; font-size: 11px; font-weight: 800; padding: 7px 10px; border-radius: 999px; border: none; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; box-shadow: 0 3px 10px rgba(233,30,99,0.2);" title="Add to Cart">
-                                <i class="fa-solid fa-cart-shopping" style="font-size: 11px;"></i> Add to Cart
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            @endforeach
-        </div>
-    </section>
+    <!-- (Best Sellers showcase now prominently positioned with Left Promo Banner directly below Trust Badges above) -->
 
     <!-- ========================================================
          7. FEATURED PRODUCTS (CATEGORY TABS 5-COLUMN GRID)
@@ -686,10 +823,30 @@
 
 @push('styles')
 <style>
+    .mm-sidebar-cat-item:hover {
+        background: #FFF0F6 !important;
+        color: #E91E63 !important;
+        padding-left: 18px !important;
+    }
+    .mm-sidebar-cat-item:hover i {
+        color: #E91E63 !important;
+    }
     .shein-card-grid {
         display: grid !important;
         grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
         gap: 14px 10px !important;
+    }
+    @media (max-width: 1150px) {
+        .mm-hero-grid, .mm-bestseller-split-grid {
+            grid-template-columns: 205px minmax(0, 1fr) !important;
+            gap: 14px !important;
+        }
+        .mm-trust-news-grid {
+            grid-template-columns: 1fr !important;
+        }
+        .mm-bestsellers-cards {
+            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        }
     }
     @media (max-width: 992px) {
         .shein-card-grid {
@@ -702,25 +859,57 @@
             grid-template-columns: 1fr !important;
         }
     }
+    @media (max-width: 900px) {
+        .mm-hero-cats-sidebar {
+            display: none !important;
+        }
+        .mm-hero-grid, .mm-bestseller-split-grid {
+            grid-template-columns: 1fr !important;
+        }
+        .mm-promo-side-card {
+            min-height: 150px !important;
+            padding: 18px 22px !important;
+            flex-direction: row !important;
+            justify-content: space-between !important;
+            text-align: left !important;
+            gap: 14px;
+        }
+        .mm-promo-side-card > div > div:nth-child(2) {
+            font-size: 38px !important;
+        }
+        .mm-trust-bar-card {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 14px !important;
+        }
+    }
     @media (max-width: 768px) {
         .category-swiper-btn-prev, .category-swiper-btn-next {
             display: none !important;
         }
+        .new-trends-frame {
+            height: 240px !important;
+            min-height: 220px !important;
+        }
         .new-trends-frame__content {
-            padding-left: 20px !important;
-            padding-right: 20px !important;
+            padding-left: 16px !important;
+            padding-right: 16px !important;
         }
         .new-trends-frame__content div:nth-child(2) {
-            font-size: 24px !important;
+            font-size: 22px !important;
         }
     }
     @media (max-width: 640px) {
-        .shein-card-grid {
+        .shein-card-grid, .mm-bestsellers-cards {
             grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
             gap: 10px 8px !important;
         }
         .gift-grid, .reviews-grid, .blog-grid {
             grid-template-columns: 1fr !important;
+        }
+        .mm-trust-bar-card {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            padding: 12px !important;
+            gap: 10px !important;
         }
         .home-newsletter-form {
             flex-direction: column !important;

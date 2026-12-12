@@ -193,9 +193,11 @@
     <div style="background: #ffffff; border-bottom: 1px solid #FCE7F3; position: relative;">
         <div class="shein-wrap" style="max-width: 1440px; margin: 0 auto; padding: 6px 20px; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 14px;">
             <!-- Categories Dropdown Pill Button -->
-            <button type="button" class="first-cate" id="sheinCatBtn" onclick="toggleCategoriesMenu()" style="display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 12.5px; text-transform: uppercase; color: #ffffff; background: linear-gradient(90deg, #FF1E74 0%, #D80B65 100%); padding: 8px 18px; border-radius: 999px; border: none; cursor: pointer; flex-shrink: 0; box-shadow: 0 4px 12px rgba(233, 30, 99, 0.25);">
-                <i class="fa-solid fa-bars" style="font-size: 12px;"></i>
-                <span style="color: #ffffff;">All Categories</span>
+            <button type="button" class="first-cate" id="sheinCatBtn" onclick="toggleCategoriesMenu()" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 800; font-size: 12.5px; text-transform: uppercase; color: #ffffff; background: linear-gradient(90deg, #FF1E74 0%, #D80B65 100%); padding: 9px 18px; min-width: 240px; border-radius: 999px; border: none; cursor: pointer; flex-shrink: 0; box-shadow: 0 4px 12px rgba(233, 30, 99, 0.25);">
+                <span style="display: inline-flex; align-items: center; gap: 8px; color: #ffffff;">
+                    <i class="fa-solid fa-bars" style="font-size: 12px;"></i>
+                    <span>All Categories</span>
+                </span>
                 <i class="fa-solid fa-chevron-down" id="sheinCatChevron" style="font-size: 10px; color: #ffffff; transition: transform 0.2s;"></i>
             </button>
 
@@ -413,7 +415,7 @@
         .mobile-hamburger-btn { display: flex !important; }
         .desktop-search-container { display: none !important; }
         .mobile-search-row { display: block !important; }
-        .first-cate { font-size: 11px !important; padding: 6px 12px !important; }
+        .first-cate { font-size: 11px !important; padding: 6px 12px !important; min-width: auto !important; }
         .top-delivery-label, .top-social-icons, .top-auth-link { display: none !important; }
         .shein-top-ticker { justify-content: center !important; gap: 16px; }
     }

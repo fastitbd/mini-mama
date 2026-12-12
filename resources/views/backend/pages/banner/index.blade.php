@@ -84,6 +84,10 @@
                                                 <span class="badge badge-primary px-2 py-1" style="font-size: 11px;">
                                                     <i class="feather icon-image mr-1"></i> {{ __('Graphic Banner') }}
                                                 </span>
+                                            @elseif($banner->banner_type == 'sidebar')
+                                                <span class="badge badge-warning px-2 py-1" style="font-size: 11px;">
+                                                    <i class="feather icon-layout mr-1"></i> {{ __('Sidebar Promo Card') }}
+                                                </span>
                                             @else
                                                 <span class="badge badge-info px-2 py-1" style="font-size: 11px;">
                                                     <i class="feather icon-tag mr-1"></i> {{ __('Fashion Trend Card') }}
@@ -169,6 +173,7 @@
                         <select class="form-control" name="banner_type" id="edit_type_{{ $banner->id }}" onchange="toggleEditFields('{{ $banner->id }}')">
                             <option value="image" {{ $banner->banner_type == 'image' ? 'selected' : '' }}>{{ __('Full Graphic Hero Banner (Upload Image)') }}</option>
                             <option value="trend" {{ $banner->banner_type == 'trend' ? 'selected' : '' }}>{{ __('Fashion Trend Card (Title, Button & Products)') }}</option>
+                            <option value="sidebar" {{ $banner->banner_type == 'sidebar' ? 'selected' : '' }}>{{ __('Best Sellers Sidebar Promo Card (Up to 50% OFF)') }}</option>
                         </select>
                     </div>
                     <div class="mb-3 col-md-6 text-left">
@@ -256,6 +261,7 @@
                     <select class="form-control" name="banner_type" id="add_banner_type" onchange="toggleAddFields()">
                         <option value="image" selected>{{ __('Full Graphic Hero Banner (Upload Image)') }}</option>
                         <option value="trend">{{ __('Fashion Trend Card (Title, Button & Products)') }}</option>
+                        <option value="sidebar">{{ __('Best Sellers Sidebar Promo Card (Up to 50% OFF)') }}</option>
                     </select>
                 </div>
                 <div class="mb-3 col-md-6 text-left">

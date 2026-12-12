@@ -915,6 +915,7 @@
         @yield('content')
     </main>
 
+    @if(!request()->routeIs('frontend.home'))
     <!-- 5. TRUST & SERVICE BADGES -->
     <section style="background: linear-gradient(90deg, #FFF5F9 0%, #FFFDF2 50%, #F0F9FF 100%); border-top: 1px solid #FCE7F3; border-bottom: 1px solid #FCE7F3; padding: 26px 0;">
         <div class="shein-wrap">
@@ -958,6 +959,7 @@
             </div>
         </div>
     </section>
+    @endif
 
 
     <!-- 7. OFFICIAL SHEIN FOOTER -->
