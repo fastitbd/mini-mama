@@ -325,6 +325,41 @@
 
 @push('styles')
 <style>
+    .policy-dynamic-content h2 {
+        font-size: 20px;
+        font-weight: 900;
+        color: #111111;
+        margin: 18px 0 10px;
+        text-transform: uppercase;
+    }
+    .policy-dynamic-content h3 {
+        font-size: 16px;
+        font-weight: 800;
+        color: #111111;
+        margin: 18px 0 8px;
+    }
+    .policy-dynamic-content p {
+        margin: 0 0 12px;
+        line-height: 1.75;
+    }
+    .policy-dynamic-content ul {
+        list-style: disc !important;
+        padding-left: 22px !important;
+        margin: 8px 0 14px !important;
+    }
+    .policy-dynamic-content ol {
+        list-style: decimal !important;
+        padding-left: 22px !important;
+        margin: 8px 0 14px !important;
+    }
+    .policy-dynamic-content li {
+        margin-bottom: 5px;
+    }
+    .policy-dynamic-content a {
+        color: #E91E63;
+        font-weight: 700;
+        text-decoration: underline;
+    }
     @media (max-width: 600px) {
         .legal-content-card {
             padding: 20px 16px !important;

@@ -589,7 +589,7 @@
                         <span class="font-bold text-slate-800">{{ __('Privacy Policy') }}</span>
                         <a href="{{ route('frontend.privacy') }}" target="_blank" class="text-xs text-blue-600 underline">{{ __('Preview') }} &rarr;</a>
                     </label>
-                    <textarea name="policy_privacy" rows="7" class="field-input w-full font-mono text-xs leading-relaxed" placeholder="Enter privacy policy text or HTML...">{{ get_setting('policy_privacy') }}</textarea>
+                    <textarea name="policy_privacy" rows="6" class="field-input w-full policy-setting-wysiwyg">{{ get_setting('policy_privacy') }}</textarea>
                 </div>
 
                 <!-- Return & Refund Policy -->
@@ -598,7 +598,7 @@
                         <span class="font-bold text-slate-800">{{ __('Return & Refund Policy') }}</span>
                         <a href="{{ route('frontend.returns') }}" target="_blank" class="text-xs text-blue-600 underline">{{ __('Preview') }} &rarr;</a>
                     </label>
-                    <textarea name="policy_returns" rows="7" class="field-input w-full font-mono text-xs leading-relaxed" placeholder="Enter return & refund policy text or HTML...">{{ get_setting('policy_returns') }}</textarea>
+                    <textarea name="policy_returns" rows="6" class="field-input w-full policy-setting-wysiwyg">{{ get_setting('policy_returns') }}</textarea>
                 </div>
 
                 <!-- Shipping & Delivery Policy -->
@@ -607,7 +607,7 @@
                         <span class="font-bold text-slate-800">{{ __('Shipping & Delivery Policy') }}</span>
                         <a href="{{ route('frontend.shipping') }}" target="_blank" class="text-xs text-blue-600 underline">{{ __('Preview') }} &rarr;</a>
                     </label>
-                    <textarea name="policy_shipping" rows="7" class="field-input w-full font-mono text-xs leading-relaxed" placeholder="Enter shipping & delivery policy text or HTML...">{{ get_setting('policy_shipping') }}</textarea>
+                    <textarea name="policy_shipping" rows="6" class="field-input w-full policy-setting-wysiwyg">{{ get_setting('policy_shipping') }}</textarea>
                 </div>
 
                 <!-- Terms & Conditions -->
@@ -616,7 +616,7 @@
                         <span class="font-bold text-slate-800">{{ __('Terms & Conditions') }}</span>
                         <a href="{{ route('frontend.terms') }}" target="_blank" class="text-xs text-blue-600 underline">{{ __('Preview') }} &rarr;</a>
                     </label>
-                    <textarea name="policy_terms" rows="7" class="field-input w-full font-mono text-xs leading-relaxed" placeholder="Enter terms & conditions text or HTML...">{{ get_setting('policy_terms') }}</textarea>
+                    <textarea name="policy_terms" rows="6" class="field-input w-full policy-setting-wysiwyg">{{ get_setting('policy_terms') }}</textarea>
                 </div>
 
                 <!-- Payment Policy -->
@@ -625,7 +625,7 @@
                         <span class="font-bold text-slate-800">{{ __('Payment Policy') }}</span>
                         <a href="{{ route('frontend.payment_policy') }}" target="_blank" class="text-xs text-blue-600 underline">{{ __('Preview') }} &rarr;</a>
                     </label>
-                    <textarea name="policy_payment" rows="7" class="field-input w-full font-mono text-xs leading-relaxed" placeholder="Enter payment policy text or HTML...">{{ get_setting('policy_payment') }}</textarea>
+                    <textarea name="policy_payment" rows="6" class="field-input w-full policy-setting-wysiwyg">{{ get_setting('policy_payment') }}</textarea>
                 </div>
 
                 <!-- About Us Page -->
@@ -634,11 +634,11 @@
                         <span class="font-bold text-slate-800">{{ __('About Us (About the Shop, Story & Location)') }}</span>
                         <a href="{{ route('frontend.about') }}" target="_blank" class="text-xs text-blue-600 underline">{{ __('Preview') }} &rarr;</a>
                     </label>
-                    <textarea name="policy_about" rows="7" class="field-input w-full font-mono text-xs leading-relaxed" placeholder="Enter About Us, Our Story & Store Location content or HTML...">{{ get_setting('policy_about') }}</textarea>
+                    <textarea name="policy_about" rows="6" class="field-input w-full policy-setting-wysiwyg">{{ get_setting('policy_about') }}</textarea>
                 </div>
 
                 <div class="form-actions mt-6">
-                    <button type="submit" class="save-btn">
+                    <button type="submit" class="save-btn" style="background: #0F172A !important; color: #ffffff !important; border: none !important; padding: 10px 22px; border-radius: 8px; font-weight: 700; cursor: pointer;">
                         <span class="btn-text">{{ __('Save Policy Changes') }}</span>
                     </button>
                 </div>
@@ -841,6 +841,28 @@
                 syncCouponsJson();
                 syncTrustBadgesJson();
             });
+        }
+
+        if (window.jQuery && $.fn.summernote) {
+            $('.policy-setting-wysiwyg').summernote({
+                height: 200,
+                placeholder: 'Write formatted content here...',
+                toolbar: [
+                    ['style', ['style']],
+                    ['font', ['bold', 'italic', 'underline', 'clear']],
+                    ['para', ['ul', 'ol', 'paragraph']],
+                    ['insert', ['link']]
+                ]
+            });
+
+            const policiesForm = document.querySelector('#tab-policies form');
+            if (policiesForm) {
+                policiesForm.addEventListener('submit', () => {
+                    $('.policy-setting-wysiwyg').each(function() {
+                        $(this).val($(this).summernote('code'));
+                    });
+                });
+            }
         }
     });
 </script>
