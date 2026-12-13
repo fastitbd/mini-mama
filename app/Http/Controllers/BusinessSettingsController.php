@@ -33,6 +33,7 @@ class BusinessSettingsController extends Controller
             'policy_shipping',
             'policy_terms',
             'policy_payment',
+            'policy_about',
         ];
 
         foreach ($policyKeys as $key) {

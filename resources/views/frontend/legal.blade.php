@@ -261,55 +261,60 @@
 
         @elseif($pageType === 'about')
             <!-- 6. ABOUT US & STORE LOCATION -->
-            <div id="about-shop" style="margin-bottom: 32px;">
-                <h2 style="font-size: 20px; font-weight: 900; color: #111; margin-top: 0; text-transform: uppercase;">
-                    About {{ get_setting('com_name') ?: 'Mini Mama' }}
-                </h2>
-                <p>
-                    Welcome to <strong>{{ get_setting('com_name') ?: 'Mini Mama' }}</strong>, your trusted premier online shopping destination. We are passionate about bringing modern, trendy, and high-quality fashion, lifestyle essentials, and premium accessories right to your fingertips at accessible prices.
-                </p>
-                <p>
-                    Whether you are discovering the newest seasonal drops, curating a capsule wardrobe, or shopping for everyday essentials, {{ get_setting('com_name') ?: 'Mini Mama' }} provides a seamless, joyful, and completely secure shopping experience.
-                </p>
-            </div>
+            @if(!empty(get_setting('policy_about')))
+                <div class="policy-dynamic-content">
+                    {!! get_setting('policy_about') !!}
+                </div>
+            @else
+                <div id="about-shop" style="margin-bottom: 32px;">
+                    <h2 style="font-size: 20px; font-weight: 900; color: #111; margin-top: 0; text-transform: uppercase;">
+                        About {{ get_setting('com_name') ?: 'Mini Mama' }}
+                    </h2>
+                    <p>
+                        Welcome to <strong>{{ get_setting('com_name') ?: 'Mini Mama' }}</strong>, your trusted premier online shopping destination. We are passionate about bringing modern, trendy, and high-quality fashion, lifestyle essentials, and premium accessories right to your fingertips at accessible prices.
+                    </p>
+                    <p>
+                        Whether you are discovering the newest seasonal drops, curating a capsule wardrobe, or shopping for everyday essentials, {{ get_setting('com_name') ?: 'Mini Mama' }} provides a seamless, joyful, and completely secure shopping experience.
+                    </p>
+                </div>
 
-            <div id="our-story" style="margin-bottom: 32px; border-top: 1px solid #eee; padding-top: 24px;">
-                <h2 style="font-size: 20px; font-weight: 900; color: #111; text-transform: uppercase;">
-                    Our Story
-                </h2>
-                <p>
-                    Founded with the vision to make global trendsetting fashion accessible to everyone across Bangladesh and Southeast Asia, Mini Mama started with a simple belief: Everyone deserves to look and feel extraordinary without breaking the bank.
-                </p>
-                <p>
-                    Today, we collaborate directly with top manufacturers, design studios, and reliable couriers to ensure authentic products, strict quality checks, and swift nationwide deliveries to thousands of happy customers daily.
-                </p>
-            </div>
+                <div id="our-story" style="margin-bottom: 32px; border-top: 1px solid #eee; padding-top: 24px;">
+                    <h2 style="font-size: 20px; font-weight: 900; color: #111; text-transform: uppercase;">
+                        Our Story
+                    </h2>
+                    <p>
+                        Founded with the vision to make global trendsetting fashion accessible to everyone across Bangladesh, {{ get_setting('com_name') ?: 'Mini Mama' }} started with a simple belief: Happiness Matters — everyone deserves style and quality without breaking the bank.
+                    </p>
+                    <p>
+                        Today, we collaborate directly with top manufacturers, design studios, and reliable couriers to ensure authentic products, strict quality checks, and swift nationwide deliveries to customers across all 64 districts.
+                    </p>
+                </div>
 
-            <div id="store-location" style="margin-bottom: 24px; border-top: 1px solid #eee; padding-top: 24px;">
-                <h2 style="font-size: 20px; font-weight: 900; color: #111; text-transform: uppercase;">
-                    Store & Corporate Location
-                </h2>
-                <div style="background: #fafafa; border: 1px solid #e0e0e0; border-radius: 6px; padding: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 16px;">
-                    <div>
-                        <div style="font-size: 12px; font-weight: 800; color: #888; text-transform: uppercase;">Corporate Headquarters</div>
-                        <div style="font-size: 15px; font-weight: 800; color: #111; margin: 4px 0 8px;">Shah Ali Plaza Office</div>
-                        <div style="color: #555; font-size: 13px; line-height: 1.6;">
-                            <i class="fa-solid fa-location-dot" style="color: #FA2C19; margin-right: 6px;"></i>
-                            Suite-807, Floor-7th, Shah Ali Plaza,<br>
-                            Mirpur-1216, Dhaka, Bangladesh.
+                <div id="store-location" style="margin-bottom: 24px; border-top: 1px solid #eee; padding-top: 24px;">
+                    <h2 style="font-size: 20px; font-weight: 900; color: #111; text-transform: uppercase;">
+                        Store &amp; Corporate Location
+                    </h2>
+                    <div style="background: #fafafa; border: 1px solid #e0e0e0; border-radius: 6px; padding: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; margin-top: 16px;">
+                        <div>
+                            <div style="font-size: 12px; font-weight: 800; color: #888; text-transform: uppercase;">Store Address</div>
+                            <div style="font-size: 15px; font-weight: 800; color: #111; margin: 4px 0 8px;">{{ get_setting('com_name') ?: 'Mini Mama' }}</div>
+                            <div style="color: #555; font-size: 13px; line-height: 1.6;">
+                                <i class="fa-solid fa-location-dot" style="color: #FA2C19; margin-right: 6px;"></i>
+                                {{ $siteAddress }}
+                            </div>
                         </div>
-                    </div>
-                    <div>
-                        <div style="font-size: 12px; font-weight: 800; color: #888; text-transform: uppercase;">Customer Assistance</div>
-                        <div style="font-size: 13px; color: #555; margin-top: 6px; line-height: 1.6;">
-                            <strong>Hotline:</strong> <a href="tel:{{ $sitePhone }}" style="color: inherit; text-decoration: none;">{{ $sitePhone }}</a><br>
-                            <strong>WhatsApp:</strong> <a href="https://wa.me/{{ $siteWhatsappFull }}" target="_blank" style="color: #25D366; text-decoration: none;">+{{ $siteWhatsappFull }}</a><br>
-                            <strong>Email:</strong> <a href="mailto:{{ $siteEmail }}" style="color: inherit; text-decoration: none;">{{ $siteEmail }}</a><br>
-                            <strong>Hours:</strong> 9:00 AM - 10:00 PM (Daily)
+                        <div>
+                            <div style="font-size: 12px; font-weight: 800; color: #888; text-transform: uppercase;">Customer Assistance</div>
+                            <div style="font-size: 13px; color: #555; margin-top: 6px; line-height: 1.6;">
+                                <strong>Hotline:</strong> <a href="tel:{{ $sitePhone }}" style="color: inherit; text-decoration: none;">{{ $sitePhone }}</a><br>
+                                <strong>WhatsApp:</strong> <a href="https://wa.me/{{ $siteWhatsappFull }}" target="_blank" style="color: #25D366; text-decoration: none;">+{{ $siteWhatsappFull }}</a><br>
+                                <strong>Email:</strong> <a href="mailto:{{ $siteEmail }}" style="color: inherit; text-decoration: none;">{{ $siteEmail }}</a><br>
+                                <strong>Hours:</strong> 9:00 AM - 10:00 PM (Daily)
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
+            @endif
 
         @endif
 

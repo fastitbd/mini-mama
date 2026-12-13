@@ -57,6 +57,9 @@
             <button type="button" onclick="switchPolicyTab('payment', this)" class="policy-tab-btn px-4 py-2.5 rounded-lg text-xs font-bold tracking-wide uppercase transition flex items-center gap-2 bg-slate-100 text-slate-600 hover:bg-slate-200">
                 <i class="feather icon-credit-card"></i> Payment Policy
             </button>
+            <button type="button" onclick="switchPolicyTab('about', this)" class="policy-tab-btn px-4 py-2.5 rounded-lg text-xs font-bold tracking-wide uppercase transition flex items-center gap-2 bg-slate-100 text-slate-600 hover:bg-slate-200">
+                <i class="feather icon-info"></i> About Us
+            </button>
         </div>
 
         <!-- 1. PRIVACY POLICY PANEL -->
@@ -129,6 +132,20 @@
             <textarea name="policy_payment" id="textarea_payment" rows="18" class="w-full p-4 text-xs font-mono border border-slate-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:outline-none bg-slate-50 text-slate-800 leading-relaxed">{{ get_setting('policy_payment') }}</textarea>
         </div>
 
+        <!-- 6. ABOUT US PANEL -->
+        <div id="policy-about" class="policy-panel hidden bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                <div>
+                    <h3 class="text-base font-bold text-slate-800">About Us, Our Story &amp; Store Location</h3>
+                    <p class="text-xs text-slate-500">Public URL: <a href="{{ route('frontend.about') }}" target="_blank" class="text-blue-600 underline">{{ route('frontend.about') }}</a></p>
+                </div>
+                <button type="button" onclick="loadDefaultTemplate('about')" class="text-xs text-orange-600 font-bold hover:underline">
+                    Load Recommended Template
+                </button>
+            </div>
+            <textarea name="policy_about" id="textarea_about" rows="18" class="w-full p-4 text-xs font-mono border border-slate-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:outline-none bg-slate-50 text-slate-800 leading-relaxed">{{ get_setting('policy_about') }}</textarea>
+        </div>
+
         <!-- Submit Button Bottom -->
         <div class="mt-6 flex justify-end">
             <button type="submit" class="inline-flex items-center gap-2 px-6 py-3 text-xs font-bold text-white bg-slate-900 rounded-lg shadow-md hover:bg-orange-600 transition">
@@ -187,9 +204,8 @@
 
 <h3>Delivery Charges & Timeframes:</h3>
 <ul>
-  <li><strong>Inside Dhaka City:</strong> Delivery charge is <strong>৳ 60</strong> (24 to 48 hours delivery).</li>
-  <li><strong>Outside Dhaka (All Divisions & Districts):</strong> Delivery charge is <strong>৳ 120</strong> (2 to 4 business days).</li>
-  <li><strong>Free Express Shipping:</strong> Orders qualifying for free shipping threshold enjoy 100% free delivery.</li>
+  <li><strong>Inside Dhaka City:</strong> Delivery charge is <strong>৳ 70</strong> (24 to 48 hours delivery).</li>
+  <li><strong>Outside Dhaka (All Divisions & Districts):</strong> Delivery charge is <strong>৳ 150</strong> (2 to 4 business days) — <strong>৳ 150 advance payment required via bKash or Bank Transfer</strong>.</li>
 </ul>
 
 <h3>Order Tracking:</h3>
@@ -215,7 +231,18 @@
 </ul>
 
 <h3>Payment Security:</h3>
-<p>All online transactions are encrypted via secure SSL payment channels. We never store credit/debit card PINs or full security CVV numbers.</p>`
+<p>All online transactions are encrypted via secure SSL payment channels. We never store credit/debit card PINs or full security CVV numbers.</p>`,
+
+        about: `<h3>About {{ get_setting('com_name') ?: 'Mini & Mama' }}</h3>
+<p>Welcome to <strong>{{ get_setting('com_name') ?: 'Mini & Mama' }}</strong> — your trusted online fashion, kids, accessories &amp; lifestyle store in Bangladesh.</p>
+
+<h3>Our Story</h3>
+<p>Started with the belief that <strong>Happiness Matters</strong>, we bring hand-picked, trendy, and affordable products for mothers, kids, and families across all 64 districts.</p>
+
+<h3>Store Location &amp; Contact</h3>
+<p><strong>Address:</strong> {{ get_setting('com_address') ?: 'Shah Ali Plaza, Mirpur-1216, Dhaka' }}<br>
+<strong>Phone / WhatsApp:</strong> {{ get_setting('com_phone') ?: '01910-405112' }}<br>
+<strong>Email:</strong> {{ get_setting('com_email') ?: 'support@minimama.com.bd' }}</p>`
     };
 
     function loadDefaultTemplate(type) {

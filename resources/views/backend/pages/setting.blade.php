@@ -628,6 +628,15 @@
                     <textarea name="policy_payment" rows="7" class="field-input w-full font-mono text-xs leading-relaxed" placeholder="Enter payment policy text or HTML...">{{ get_setting('policy_payment') }}</textarea>
                 </div>
 
+                <!-- About Us Page -->
+                <div class="field-group mb-6">
+                    <label class="field-label flex justify-between items-center mb-1.5">
+                        <span class="font-bold text-slate-800">{{ __('About Us (About the Shop, Story & Location)') }}</span>
+                        <a href="{{ route('frontend.about') }}" target="_blank" class="text-xs text-blue-600 underline">{{ __('Preview') }} &rarr;</a>
+                    </label>
+                    <textarea name="policy_about" rows="7" class="field-input w-full font-mono text-xs leading-relaxed" placeholder="Enter About Us, Our Story & Store Location content or HTML...">{{ get_setting('policy_about') }}</textarea>
+                </div>
+
                 <div class="form-actions mt-6">
                     <button type="submit" class="save-btn">
                         <span class="btn-text">{{ __('Save Policy Changes') }}</span>
