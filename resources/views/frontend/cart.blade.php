@@ -234,8 +234,8 @@
                                 </button>
                             </div>
                             <div style="display: flex; gap: 14px; font-size: 12px; color: #666; margin-top: 6px;">
-                                <span>Size: <strong style="color: #111;">${item.size}</strong></span>
-                                <span>Color: <strong style="color: #111;">${item.color || 'Standard'}</strong></span>
+                                ${item.size ? `<span>Size: <strong style="color: #111;">${item.size}</strong></span>` : ''}
+                                ${item.color ? `<span>Color: <strong style="color: #111;">${item.color}</strong></span>` : ''}
                             </div>
                         </div>
 
@@ -262,7 +262,13 @@
 
     function alterFullCartQty(idx, delta) {
         if (!sheinCart[idx]) return;
-        sheinCart[idx].qty += delta;
+        const nextQty = sheinCart[idx].qty + delta;
+        const maxStock = (typeof sheinCart[idx].max_stock === 'number') ? sheinCart[idx].max_stock : null;
+        if (delta > 0 && maxStock !== null && nextQty > maxStock) {
+            showToast(`⚠️ Maximum available stock is ${maxStock} pcs!`);
+            return;
+        }
+        sheinCart[idx].qty = nextQty;
         if (sheinCart[idx].qty <= 0) {
             sheinCart.splice(idx, 1);
         }

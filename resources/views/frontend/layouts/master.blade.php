@@ -1275,24 +1275,47 @@
             document.body.style.overflow = '';
         }
 
-        function addToBag(item, size = 'M', color = 'Standard') {
-            const matchIndex = sheinCart.findIndex(c => c.id === item.id && c.size === size);
+        function addToBag(item, size = '', color = '', qtyToAdd = 1) {
+            const normSize = (size === null || size === undefined) ? '' : String(size);
+            const normColor = (color === null || color === undefined) ? '' : String(color);
+            const maxStock = (typeof item.max_stock === 'number') ? item.max_stock : ((typeof item.stock_qty === 'number') ? Math.floor(item.stock_qty) : null);
+            const addCount = Math.max(1, parseInt(qtyToAdd, 10) || 1);
+
+            if (maxStock !== null && maxStock <= 0) {
+                showToast('⚠️ Sorry, this product is out of stock!');
+                return false;
+            }
+
+            const matchIndex = sheinCart.findIndex(c => c.id === item.id && (c.size || '') === normSize && (c.color || '') === normColor);
+            const currentQty = matchIndex > -1 ? (parseInt(sheinCart[matchIndex].qty, 10) || 0) : 0;
+
+            if (maxStock !== null && (currentQty + addCount) > maxStock) {
+                showToast(`⚠️ Stock limit! Only ${maxStock} pcs available${currentQty > 0 ? ` (${currentQty} already in your bag)` : ''}.`);
+                return false;
+            }
+
             if (matchIndex > -1) {
-                sheinCart[matchIndex].qty += 1;
+                sheinCart[matchIndex].qty = currentQty + addCount;
+                if (maxStock !== null) sheinCart[matchIndex].max_stock = maxStock;
+                if (item.variation_id) sheinCart[matchIndex].variation_id = item.variation_id;
             } else {
                 sheinCart.push({
                     id: item.id,
+                    variation_id: item.variation_id || null,
                     name: item.name,
                     price: parseFloat(item.price),
                     image: item.image_primary || item.image || item.img,
-                    size: size,
-                    color: color,
-                    qty: 1
+                    size: normSize,
+                    color: normColor,
+                    max_stock: maxStock,
+                    qty: addCount
                 });
             }
             saveSheinCart();
-            showToast(`🛍️ Added "${item.name.substring(0, 24)}..." (${size}) to Bag!`);
+            const labelParts = [normColor, normSize].filter(Boolean).join(' / ');
+            showToast(`🛍️ Added "${item.name.substring(0, 24)}..."${labelParts ? ` (${labelParts})` : ''} to Bag!`);
             openCartDrawer();
+            return true;
         }
 
         function saveSheinCart() {
@@ -1338,7 +1361,11 @@
                         <img src="${item.image}" alt="${item.name}">
                         <div style="flex:1;">
                             <div style="font-size:12px; font-weight:600; line-height:1.3; margin-bottom:4px;">${item.name}</div>
-                            <div style="font-size:11px; color:#767676; margin-bottom:6px;">Size: <strong>${item.size}</strong></div>
+                            <div style="font-size:11px; color:#767676; margin-bottom:6px;">
+                                ${item.color ? `Color: <strong>${item.color}</strong>` : ''}
+                                ${item.color && item.size ? ' • ' : ''}
+                                ${item.size ? `Size: <strong>${item.size}</strong>` : ''}
+                            </div>
                             <div style="display:flex; justify-content:space-between; align-items:center;">
                                 <span style="font-size:13px; font-weight:800; color:var(--shein-red);">৳ ${item.price.toFixed(2)}</span>
                                 <div style="display:flex; align-items:center; border:1px solid #ddd; border-radius:2px;">
@@ -1358,7 +1385,13 @@
 
         function alterCartQty(idx, d) {
             if (!sheinCart[idx]) return;
-            sheinCart[idx].qty += d;
+            const nextQty = sheinCart[idx].qty + d;
+            const maxStock = (typeof sheinCart[idx].max_stock === 'number') ? sheinCart[idx].max_stock : null;
+            if (d > 0 && maxStock !== null && nextQty > maxStock) {
+                showToast(`⚠️ Maximum available stock is ${maxStock} pcs!`);
+                return;
+            }
+            sheinCart[idx].qty = nextQty;
             if (sheinCart[idx].qty <= 0) sheinCart.splice(idx, 1);
             saveSheinCart();
         }
@@ -1493,7 +1526,8 @@
         function openQuickModal(item) {
             currentModalItem = item;
             currentModalQty = 1;
-            currentModalChosenSize = (item.sizes && item.sizes.length > 0) ? item.sizes[0] : 'One Size';
+            const modalSizes = Array.isArray(item.sizes) ? item.sizes.filter(Boolean) : [];
+            currentModalChosenSize = modalSizes.length > 0 ? modalSizes[0] : '';
 
             document.getElementById('qModalImg').src = item.image_primary || item.image || item.img;
             document.getElementById('qModalBrand').innerText = item.brand || {!! json_encode(get_setting('com_name') ?: 'FAST IT') !!};
@@ -1505,23 +1539,28 @@
 
             const box = document.getElementById('qModalSizes');
             box.innerHTML = '';
-            (item.sizes || ['XS', 'S', 'M', 'L']).forEach(sz => {
-                const b = document.createElement('button');
-                b.style.cssText = `border:1.5px solid ${sz === currentModalChosenSize ? '#E91E63' : '#F3E8F0'}; background:${sz === currentModalChosenSize ? '#E91E63' : '#fff'}; color:${sz === currentModalChosenSize ? '#fff' : '#1E293B'}; padding:5px 12px; font-size:11px; font-weight:700; border-radius:999px;`;
-                b.innerText = sz;
-                b.onclick = () => {
-                    currentModalChosenSize = sz;
-                    box.querySelectorAll('button').forEach(btn => {
-                        btn.style.border = '1.5px solid #F3E8F0';
-                        btn.style.background = '#fff';
-                        btn.style.color = '#1E293B';
-                    });
-                    b.style.border = '1.5px solid #E91E63';
-                    b.style.background = '#E91E63';
-                    b.style.color = '#fff';
-                };
-                box.appendChild(b);
-            });
+            if (modalSizes.length > 0) {
+                box.parentElement.style.display = '';
+                modalSizes.forEach(sz => {
+                    const b = document.createElement('button');
+                    b.style.cssText = `border:1.5px solid ${sz === currentModalChosenSize ? '#E91E63' : '#F3E8F0'}; background:${sz === currentModalChosenSize ? '#E91E63' : '#fff'}; color:${sz === currentModalChosenSize ? '#fff' : '#1E293B'}; padding:5px 12px; font-size:11px; font-weight:700; border-radius:999px;`;
+                    b.innerText = sz;
+                    b.onclick = () => {
+                        currentModalChosenSize = sz;
+                        box.querySelectorAll('button').forEach(btn => {
+                            btn.style.border = '1.5px solid #F3E8F0';
+                            btn.style.background = '#fff';
+                            btn.style.color = '#1E293B';
+                        });
+                        b.style.border = '1.5px solid #E91E63';
+                        b.style.background = '#E91E63';
+                        b.style.color = '#fff';
+                    };
+                    box.appendChild(b);
+                });
+            } else {
+                box.parentElement.style.display = 'none';
+            }
 
             document.getElementById('quickViewBackdrop').classList.add('active');
             document.body.style.overflow = 'hidden';
@@ -1533,16 +1572,22 @@
         }
 
         function adjustQModalQty(d) {
-            currentModalQty = Math.max(1, currentModalQty + d);
+            const maxStock = (currentModalItem && typeof currentModalItem.stock_qty === 'number') ? Math.floor(currentModalItem.stock_qty) : null;
+            const nextQty = currentModalQty + d;
+            if (d > 0 && maxStock !== null && nextQty > maxStock) {
+                showToast(`⚠️ Maximum available stock is ${maxStock} pcs!`);
+                return;
+            }
+            currentModalQty = Math.max(1, nextQty);
             document.getElementById('qModalQtyVal').innerText = currentModalQty;
         }
 
         function submitQModalToBag() {
             if (!currentModalItem) return;
-            for(let i=0; i<currentModalQty; i++) {
-                addToBag(currentModalItem, currentModalChosenSize);
+            const color = (Array.isArray(currentModalItem.colors) && currentModalItem.colors.length > 0) ? currentModalItem.colors[0] : '';
+            if (addToBag(currentModalItem, currentModalChosenSize, color, currentModalQty)) {
+                closeQuickModal();
             }
-            closeQuickModal();
         }
 
         function showToast(msg) {

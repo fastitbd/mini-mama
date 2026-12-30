@@ -323,11 +323,13 @@
                 <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px;" class="shein-card-grid mm-bestsellers-cards">
                     @foreach($bestSellers->take(5) as $rank => $bItem)
                         @php
+                            $bStock = isset($productStocks[$bItem->id]) ? max(0, (float)$productStocks[$bItem->id]) : max(0, (float)($bItem->main_qty ?? 0));
                             $cItem = [
                                 'id' => $bItem->id,
                                 'name' => $bItem->name,
                                 'price' => (float)$bItem->selling_price,
                                 'image' => $bItem->image_url,
+                                'stock_qty' => (int)($bItem->is_service == 1 ? 999 : $bStock),
                             ];
                         @endphp
                         <div style="display: flex; flex-direction: column; background: #ffffff; border: 1px solid #F3E8F0; border-radius: 14px; padding: 10px; box-shadow: 0 3px 12px rgba(233,30,99,0.05); overflow: hidden; position: relative; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-3px)'; this.style.boxShadow='0 8px 20px rgba(233,30,99,0.12)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 3px 12px rgba(233,30,99,0.05)';">
@@ -492,11 +494,13 @@
         <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px 12px;" class="shein-card-grid">
             @foreach($newArrivals->take(5) as $item)
                 @php
+                    $nStock = isset($productStocks[$item->id]) ? max(0, (float)$productStocks[$item->id]) : max(0, (float)($item->main_qty ?? 0));
                     $cItem = [
                         'id' => $item->id,
                         'name' => $item->name,
                         'price' => (float)$item->selling_price,
                         'image' => $item->image_url,
+                        'stock_qty' => (int)($item->is_service == 1 ? 999 : $nStock),
                     ];
                 @endphp
                 <div style="display: flex; flex-direction: column; background: #ffffff; border: 1px solid #F3E8F0; border-radius: 14px; padding: 10px; box-shadow: 0 3px 12px rgba(233,30,99,0.05); overflow: hidden; position: relative; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-3px)'; this.style.boxShadow='0 8px 20px rgba(233,30,99,0.12)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 3px 12px rgba(233,30,99,0.05)';">
@@ -549,11 +553,13 @@
             @foreach($dbProducts as $prod)
                 @php
                     $isSale = ($prod->discount > 0) || !empty($prod->badge) || ($prod->selling_price < $prod->dis_selling_price);
+                    $pStock = isset($productStocks[$prod->id]) ? max(0, (float)$productStocks[$prod->id]) : max(0, (float)($prod->main_qty ?? 0));
                     $cartItem = [
                         'id' => $prod->id,
                         'name' => $prod->name,
                         'price' => (float)$prod->selling_price,
                         'image' => $prod->image_url,
+                        'stock_qty' => (int)($prod->is_service == 1 ? 999 : $pStock),
                     ];
                 @endphp
                 <div class="shein-product-item" data-tab-cat="cat-{{ $prod->category_id ?? 0 }}" style="display: flex; flex-direction: column; background: #ffffff; border: 1px solid #F3E8F0; border-radius: 14px; padding: 10px; box-shadow: 0 3px 12px rgba(233,30,99,0.04); transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-3px)'; this.style.boxShadow='0 8px 20px rgba(233,30,99,0.1)';" onmouseout="this.style.transform='none'; this.style.boxShadow='0 3px 12px rgba(233,30,99,0.04)';">

@@ -58,6 +58,11 @@ class HomeController extends Controller
 
         $bestSellers = \App\Models\Product::active()->with(['category'])->orderBy('id', 'asc')->take(10)->get();
 
+        $productStocks = \App\Models\PurchaseItem::selectRaw('product_id, SUM(stock_qty) as total_stock')
+            ->groupBy('product_id')
+            ->pluck('total_stock', 'product_id')
+            ->toArray();
+
         return view('frontend.home', compact(
             'categories',
             'circularCategories',
@@ -73,7 +78,8 @@ class HomeController extends Controller
             'storeSections',
             'dbProducts',
             'newArrivals',
-            'bestSellers'
+            'bestSellers',
+            'productStocks'
         ));
     }
 
@@ -81,28 +87,225 @@ class HomeController extends Controller
      * Category / Product Listing Page
      */
     /**
+     * Resolve CSS hex color from a ProductColor name or hex string.
+     */
+    protected function resolveColorHex(?string $colorName): string
+    {
+        $raw = trim((string) $colorName);
+        if ($raw === '') {
+            return '';
+        }
+        if (preg_match('/^#([0-9a-f]{3}|[0-9a-f]{6})$/i', $raw)) {
+            return $raw;
+        }
+        $key = strtolower(preg_replace('/\s+/', ' ', $raw));
+        $map = [
+            'black' => '#111827',
+            'classic black' => '#111827',
+            'jet black' => '#0F172A',
+            'white' => '#FFFFFF',
+            'off white' => '#F8F6F0',
+            'cream' => '#FFFDD0',
+            'ivory' => '#FFFFF0',
+            'beige' => '#E8DFD8',
+            'warm beige' => '#E8DFD8',
+            'red' => '#DC2626',
+            'ruby red' => '#DC2626',
+            'maroon' => '#7F1D1D',
+            'burgundy' => '#800020',
+            'blue' => '#2563EB',
+            'royal blue' => '#1D4ED8',
+            'navy' => '#1E3A8A',
+            'navy blue' => '#1E3A8A',
+            'ocean blue' => '#2B547E',
+            'sky blue' => '#0EA5E9',
+            'light blue' => '#7DD3FC',
+            'baby blue' => '#93C5FD',
+            'cyan' => '#06B6D4',
+            'teal' => '#14B8A6',
+            'green' => '#16A34A',
+            'dark green' => '#14532D',
+            'mint' => '#6EE7B7',
+            'mint green' => '#6EE7B7',
+            'olive' => '#65A30D',
+            'yellow' => '#EAB308',
+            'mustard' => '#CA8A04',
+            'gold' => '#D97706',
+            'golden' => '#D97706',
+            'orange' => '#F97316',
+            'peach' => '#FDBA74',
+            'coral' => '#FB7185',
+            'pink' => '#EC4899',
+            'baby pink' => '#F9A8D4',
+            'light pink' => '#FBCFE8',
+            'hot pink' => '#FF1E74',
+            'rose' => '#F43F5E',
+            'magenta' => '#D946EF',
+            'purple' => '#9333EA',
+            'violet' => '#7C3AED',
+            'lavender' => '#C4B5FD',
+            'brown' => '#78350F',
+            'chocolate' => '#5C2E14',
+            'khaki' => '#C3B091',
+            'grey' => '#6B7280',
+            'gray' => '#6B7280',
+            'ash' => '#9CA3AF',
+            'silver' => '#CBD5E1',
+            'multicolor' => 'linear-gradient(135deg,#FF1E74,#F59E0B,#10B981,#2563EB)',
+            'multi' => 'linear-gradient(135deg,#FF1E74,#F59E0B,#10B981,#2563EB)',
+        ];
+
+        if (isset($map[$key])) {
+            return $map[$key];
+        }
+        foreach ($map as $name => $hex) {
+            if (str_contains($key, $name)) {
+                return $hex;
+            }
+        }
+        return '';
+    }
+
+    /**
+     * Resolve accurate live stock quantity for a product (optionally per variation).
+     */
+    protected function resolveRealProductStock($dbProduct, $variationId = null): float
+    {
+        if (!$dbProduct) {
+            return 0.0;
+        }
+        if ((int)($dbProduct->is_service ?? 0) === 1) {
+            return 999.0;
+        }
+
+        $hasPurchases = \App\Models\PurchaseItem::where('product_id', $dbProduct->id)->exists();
+        if ($hasPurchases) {
+            $hasVariationPurchases = \App\Models\PurchaseItem::where('product_id', $dbProduct->id)
+                ->whereNotNull('product_variation_id')
+                ->exists();
+
+            if ($variationId !== null && $hasVariationPurchases) {
+                return max(0.0, (float) \App\Models\PurchaseItem::where('product_id', $dbProduct->id)
+                    ->where('product_variation_id', $variationId)
+                    ->sum('stock_qty'));
+            }
+
+            return max(0.0, (float) \App\Models\PurchaseItem::where('product_id', $dbProduct->id)
+                ->sum('stock_qty'));
+        }
+
+        return isset($dbProduct->main_qty) ? max(0.0, (float) $dbProduct->main_qty) : 0.0;
+    }
+
+    /**
      * Map a Database Product model to array format for views
      */
-    protected function formatProductModel($dbProduct)
+    protected function formatProductModel($dbProduct, bool $includeVariationDetails = false)
     {
         $catSlug = $dbProduct->category ? ($dbProduct->category->slug ?: strtolower(str_replace(' ', '-', $dbProduct->category->name))) : 'clothing';
         $brandName = $dbProduct->brand?->name ?: (function_exists('get_setting') && get_setting('com_name') ? get_setting('com_name') : 'Mini Mama');
-        
-        $stockQty = isset($dbProduct->main_qty) ? (float)$dbProduct->main_qty : 35;
+
+        if ($includeVariationDetails) {
+            $dbProduct->loadMissing(['color', 'size', 'variations.color', 'variations.size']);
+        }
+
+        $stockQty = $this->resolveRealProductStock($dbProduct);
+        $hasPurchasesWithVar = $includeVariationDetails && \App\Models\PurchaseItem::where('product_id', $dbProduct->id)
+            ->whereNotNull('product_variation_id')
+            ->exists();
+
+        $variationsMatrix = [];
+        $colorOptionsMap = [];
+        $sizeOptionsMap = [];
+
+        $loadedVariations = ($dbProduct->relationLoaded('variations')) ? $dbProduct->variations : collect();
+        if ($loadedVariations->isNotEmpty()) {
+            foreach ($loadedVariations as $v) {
+                $colorName = trim((string)($v->color?->color ?? ''));
+                $sizeName = trim((string)($v->size?->size ?? ''));
+                $vStock = $hasPurchasesWithVar
+                    ? max(0.0, (float) \App\Models\PurchaseItem::where('product_id', $dbProduct->id)->where('product_variation_id', $v->id)->sum('stock_qty'))
+                    : $stockQty;
+
+                $variationsMatrix[] = [
+                    'id' => $v->id,
+                    'color_id' => $v->color_id,
+                    'color_name' => $colorName,
+                    'color_hex' => $this->resolveColorHex($colorName),
+                    'size_id' => $v->size_id,
+                    'size_name' => $sizeName,
+                    'stock_qty' => $vStock,
+                ];
+
+                if ($colorName !== '') {
+                    $cKey = strtolower($colorName);
+                    if (!isset($colorOptionsMap[$cKey])) {
+                        $colorOptionsMap[$cKey] = [
+                            'id' => $v->color_id,
+                            'name' => $colorName,
+                            'hex' => $this->resolveColorHex($colorName),
+                            'stock_qty' => 0.0,
+                        ];
+                    }
+                    if ($hasPurchasesWithVar) {
+                        $colorOptionsMap[$cKey]['stock_qty'] += $vStock;
+                    } else {
+                        $colorOptionsMap[$cKey]['stock_qty'] = $stockQty;
+                    }
+                }
+
+                if ($sizeName !== '') {
+                    $sKey = strtolower($sizeName);
+                    if (!isset($sizeOptionsMap[$sKey])) {
+                        $sizeOptionsMap[$sKey] = [
+                            'id' => $v->size_id,
+                            'name' => $sizeName,
+                            'stock_qty' => 0.0,
+                        ];
+                    }
+                    if ($hasPurchasesWithVar) {
+                        $sizeOptionsMap[$sKey]['stock_qty'] += $vStock;
+                    } else {
+                        $sizeOptionsMap[$sKey]['stock_qty'] = $stockQty;
+                    }
+                }
+            }
+        } else {
+            // Fallback to direct product color_id / size_id if configured directly on products table
+            $directColor = $dbProduct->relationLoaded('color') ? trim((string)($dbProduct->color?->color ?? '')) : '';
+            $directSize = $dbProduct->relationLoaded('size') ? trim((string)($dbProduct->size?->size ?? '')) : '';
+
+            if ($directColor !== '') {
+                $colorOptionsMap[strtolower($directColor)] = [
+                    'id' => $dbProduct->color_id,
+                    'name' => $directColor,
+                    'hex' => $this->resolveColorHex($directColor),
+                    'stock_qty' => $stockQty,
+                ];
+            }
+            if ($directSize !== '') {
+                $sizeOptionsMap[strtolower($directSize)] = [
+                    'id' => $dbProduct->size_id,
+                    'name' => $directSize,
+                    'stock_qty' => $stockQty,
+                ];
+            }
+        }
+
+        $colorOptions = array_values($colorOptionsMap);
+        $sizeOptions = array_values($sizeOptionsMap);
+        $colors = array_map(fn($c) => $c['name'], $colorOptions);
+        $sizes = array_map(fn($s) => $s['name'], $sizeOptions);
+
         $inStock = $stockQty > 0;
         $sku = $dbProduct->barcode ?: ('MM-' . str_pad($dbProduct->id, 5, '0', STR_PAD_LEFT));
 
-        $sizes = ['XS', 'S', 'M', 'L', 'XL'];
-        if ($dbProduct->relationLoaded('variations') || $dbProduct->relationLoaded('product_variations')) {
-            $varSizes = $dbProduct->variations->map(fn($v) => $v->size?->name)->filter()->unique()->values()->all();
-            if (!empty($varSizes)) $sizes = $varSizes;
-        }
-
-        $colors = ['#111111', '#E8DFD8', '#FA2C19', '#2B547E'];
-
         $sellingPrice = (float)$dbProduct->selling_price;
-        $originalPrice = (float)($dbProduct->dis_selling_price ?: round($sellingPrice * 1.4, 2));
-        $discount = $dbProduct->discount ? (int)$dbProduct->discount : ($originalPrice > $sellingPrice ? round((($originalPrice - $sellingPrice) / $originalPrice) * 100) : 0);
+        if ($sellingPrice <= 0 && (float)$dbProduct->dis_selling_price > 0) {
+            $sellingPrice = (float)$dbProduct->dis_selling_price;
+        }
+        $originalPrice = (float)($dbProduct->dis_selling_price ?: ($sellingPrice > 0 ? round($sellingPrice * 1.4, 2) : 0));
+        $discount = $dbProduct->discount ? (int)$dbProduct->discount : (($originalPrice > 0 && $originalPrice > $sellingPrice) ? round((($originalPrice - $sellingPrice) / $originalPrice) * 100) : 0);
 
         return [
             'id' => $dbProduct->id,
@@ -111,6 +314,7 @@ class HomeController extends Controller
             'barcode' => $dbProduct->barcode,
             'stock_qty' => $stockQty,
             'in_stock' => $inStock,
+            'is_service' => (int)($dbProduct->is_service ?? 0) === 1,
             'category' => $catSlug,
             'category_name' => $dbProduct->category?->name ?? 'Clothing',
             'category_id' => $dbProduct->category_id,
@@ -119,15 +323,19 @@ class HomeController extends Controller
             'original_price' => $originalPrice,
             'discount' => $discount,
             'rating' => 4.90,
-            'reviews_count' => 1250,
+            'reviews_count' => 0,
             'sold_count' => '5.2k',
             'claimed_pct' => 65,
             'image_primary' => $dbProduct->image_url,
             'image_hover' => $dbProduct->image_url,
             'colors' => $colors,
+            'color_options' => $colorOptions,
             'sizes' => $sizes,
-            'designs' => ['Standard Fit', 'Relaxed Chic', 'Slim Tailored'],
-            'description' => $dbProduct->description ?: 'Designed for modern sophistication and effortless day-to-night elegance. Crafted from premium breathable fabric with tailored drape and reinforced seams. Features versatile styling adaptability suitable for both formal occasions and casual outings.',
+            'size_options' => $sizeOptions,
+            'variations' => $variationsMatrix,
+            'has_variation_stock' => $hasPurchasesWithVar,
+            'designs' => [],
+            'description' => $dbProduct->description ?: 'Designed for modern sophistication and effortless day-to-night elegance. Crafted from premium breathable materials with careful quality checks.',
         ];
     }
 
@@ -188,10 +396,10 @@ class HomeController extends Controller
     public function product($id)
     {
         $categories = $this->getCategories();
-        $dbProduct = \App\Models\Product::with(['category', 'brand'])->find($id);
+        $dbProduct = \App\Models\Product::with(['category', 'brand', 'color', 'size', 'variations.color', 'variations.size'])->find($id);
 
         if ($dbProduct) {
-            $product = $this->formatProductModel($dbProduct);
+            $product = $this->formatProductModel($dbProduct, true);
             $relatedProducts = \App\Models\Product::active()
                 ->where('id', '!=', $dbProduct->id)
                 ->take(6)
@@ -843,6 +1051,35 @@ class HomeController extends Controller
             $orderPayload['due_amount'] = $dueAmount;
         }
 
+        // Server-side stock validation against real inventory before creating order
+        if (!empty($cartItems)) {
+            $qtyByProduct = [];
+            foreach ($cartItems as $item) {
+                $prodId = isset($item['id']) ? (int)$item['id'] : 0;
+                $varId = !empty($item['variation_id']) ? (int)$item['variation_id'] : null;
+                $reqQty = max(1, (int)($item['qty'] ?? 1));
+                if ($prodId <= 0) {
+                    continue;
+                }
+                $key = $prodId . ':' . ($varId ?? 'all');
+                if (!isset($qtyByProduct[$key])) {
+                    $qtyByProduct[$key] = ['product_id' => $prodId, 'variation_id' => $varId, 'qty' => 0, 'name' => $item['name'] ?? 'Product'];
+                }
+                $qtyByProduct[$key]['qty'] += $reqQty;
+            }
+
+            foreach ($qtyByProduct as $entry) {
+                $dbProd = \App\Models\Product::find($entry['product_id']);
+                if (!$dbProd || (int)($dbProd->is_service ?? 0) === 1) {
+                    continue;
+                }
+                $available = $this->resolveRealProductStock($dbProd, $entry['variation_id']);
+                if ($entry['qty'] > $available) {
+                    return redirect()->back()->withInput()->with('error', "স্টক সীমিত! '{$dbProd->name}' পণ্যের সর্বোচ্চ {$available} pcs স্টকে আছে (আপনি {$entry['qty']} pcs অর্ডার করার চেষ্টা করেছেন)।");
+                }
+            }
+        }
+
         $webOrder = \App\Models\WebsiteOrder::create($orderPayload);
 
         if (!empty($cartItems)) {
@@ -855,11 +1092,12 @@ class HomeController extends Controller
                 \App\Models\WebsiteOrderItem::create([
                     'website_order_id' => $webOrder->id,
                     'product_id' => $dbProduct ? $dbProduct->id : $prodId,
+                    'product_variation_id' => !empty($item['variation_id']) ? (int)$item['variation_id'] : null,
                     'product_name' => $item['name'] ?? ($dbProduct ? $dbProduct->name : 'Product'),
                     'product_code' => $dbProduct ? ($dbProduct->barcode ?: (string)$dbProduct->id) : ($item['sku'] ?? 'SKU-001'),
                     'product_image' => $dbProduct ? ($dbProduct->images ?: null) : ($item['image'] ?? null),
-                    'size' => $item['size'] ?? 'M',
-                    'color' => $item['color'] ?? 'Standard',
+                    'size' => isset($item['size']) && trim((string)$item['size']) !== '' ? trim((string)$item['size']) : null,
+                    'color' => isset($item['color']) && trim((string)$item['color']) !== '' ? trim((string)$item['color']) : null,
                     'quantity' => $qty,
                     'unit_price' => $price,
                     'subtotal' => $price * $qty,

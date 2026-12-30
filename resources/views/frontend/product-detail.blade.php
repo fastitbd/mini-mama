@@ -46,11 +46,11 @@
                 
                 <!-- Stock Availability Badge -->
                 @if($product['in_stock'])
-                    <span style="font-size: 11px; font-weight: 800; color: #10B981; background: #ECFDF5; padding: 3px 8px; border-radius: 12px; display: inline-flex; align-items: center; gap: 4px;">
+                    <span id="detailStockBadge" style="font-size: 11px; font-weight: 800; color: #10B981; background: #ECFDF5; padding: 3px 8px; border-radius: 12px; display: inline-flex; align-items: center; gap: 4px;">
                         <i class="fa-solid fa-circle-check"></i> In Stock ({{ (int)$product['stock_qty'] }} available)
                     </span>
                 @else
-                    <span style="font-size: 11px; font-weight: 800; color: #EF4444; background: #FEF2F2; padding: 3px 8px; border-radius: 12px;">
+                    <span id="detailStockBadge" style="font-size: 11px; font-weight: 800; color: #EF4444; background: #FEF2F2; padding: 3px 8px; border-radius: 12px;">
                         Out of Stock
                     </span>
                 @endif
@@ -101,37 +101,76 @@
                 </div>
             </div>
 
-            <!-- 1. Color Variations -->
-            <div style="margin-bottom: 18px;">
-                <div style="font-size: 12px; font-weight: 700; margin-bottom: 8px;">
-                    Color: <span id="chosenColorLabel" style="font-weight: 600; color: #FA2C19;">Black</span>
+            <!-- 1. Color Variations (Only shown if product has dynamic colors assigned) -->
+            @php
+                $colorOptions = $product['color_options'] ?? [];
+                $sizeOptions = $product['size_options'] ?? [];
+                $firstColor = $colorOptions[0] ?? null;
+                $firstSize = $sizeOptions[0] ?? null;
+            @endphp
+            @if(!empty($colorOptions))
+                <div style="margin-bottom: 18px;" id="colorVariationSection">
+                    <div style="font-size: 12px; font-weight: 700; margin-bottom: 8px;">
+                        Color: <span id="chosenColorLabel" style="font-weight: 700; color: #FA2C19;">{{ $firstColor['name'] }}</span>
+                    </div>
+                    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;" id="detailColorOptions">
+                        @foreach($colorOptions as $cOpt)
+                            @php
+                                $cOut = ($cOpt['stock_qty'] ?? 0) <= 0;
+                                $cBg = $cOpt['hex'] ?? '';
+                                $isFirstColor = $loop->first;
+                            @endphp
+                            @if(!empty($cBg))
+                                <button type="button"
+                                        class="color-dot {{ $isFirstColor ? 'active' : '' }}"
+                                        data-color-name="{{ $cOpt['name'] }}"
+                                        data-color-id="{{ $cOpt['id'] ?? '' }}"
+                                        data-stock="{{ (float)($cOpt['stock_qty'] ?? 0) }}"
+                                        style="width: 30px; height: 30px; border-radius: 50%; background: {{ $cBg }}; border: 2px solid {{ $isFirstColor ? '#000' : '#CBD5E1' }}; box-shadow: {{ $isFirstColor ? '0 0 0 2px #fff inset' : 'none' }}; cursor: {{ $cOut ? 'not-allowed' : 'pointer' }}; opacity: {{ $cOut ? '0.4' : '1' }}; position: relative; transition: transform 0.15s;"
+                                        onclick="selectProductColor('{{ addslashes($cOpt['name']) }}', '{{ $cOpt['id'] ?? '' }}', this)"
+                                        title="{{ $cOpt['name'] }}{{ $cOut ? ' (Out of Stock)' : '' }}">
+                                </button>
+                            @else
+                                <button type="button"
+                                        class="color-pill-btn {{ $isFirstColor ? 'active' : '' }}"
+                                        data-color-name="{{ $cOpt['name'] }}"
+                                        data-color-id="{{ $cOpt['id'] ?? '' }}"
+                                        data-stock="{{ (float)($cOpt['stock_qty'] ?? 0) }}"
+                                        style="padding: 6px 14px; font-size: 12px; font-weight: 700; border: 1.5px solid {{ $isFirstColor ? '#000' : '#CBD5E1' }}; background: {{ $isFirstColor ? '#000' : '#fff' }}; color: {{ $isFirstColor ? '#fff' : '#1E293B' }}; border-radius: 6px; cursor: {{ $cOut ? 'not-allowed' : 'pointer' }}; opacity: {{ $cOut ? '0.45' : '1' }};"
+                                        onclick="selectProductColor('{{ addslashes($cOpt['name']) }}', '{{ $cOpt['id'] ?? '' }}', this)">
+                                    {{ $cOpt['name'] }}{{ $cOut ? ' (Out)' : '' }}
+                                </button>
+                            @endif
+                        @endforeach
+                    </div>
                 </div>
-                <div style="display: flex; gap: 10px; align-items: center;">
-                    @php
-                        $colorNames = ['#111111' => 'Classic Black', '#E8DFD8' => 'Warm Beige', '#FA2C19' => 'Ruby Red', '#2B547E' => 'Ocean Blue'];
-                    @endphp
-                    @foreach($product['colors'] as $c)
-                        <span class="color-dot" data-name="{{ $colorNames[$c] ?? 'Selected Shade' }}" style="width: 26px; height: 26px; border-radius: 50%; background-color: {{ $c }}; border: 2px solid {{ $loop->first ? '#000' : '#ddd' }}; cursor: pointer; transition: transform 0.15s;" onclick="selectProductColor('{{ $c }}', '{{ $colorNames[$c] ?? 'Shade' }}', this)" title="{{ $colorNames[$c] ?? 'Color' }}"></span>
-                    @endforeach
-                </div>
-            </div>
+            @endif
 
-            <!-- 2. Size Variations -->
-            <div style="margin-bottom: 18px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                    <span style="font-size: 12px; font-weight: 700;">Size: <strong id="chosenSizeLabel" style="color: #111;">{{ $product['sizes'][0] ?? 'M' }}</strong></span>
-                    <a href="javascript:void(0)" onclick="openSizeGuideModal()" style="font-size: 11px; text-decoration: underline; color: #666;">
-                        <i class="fa-solid fa-ruler-horizontal"></i> Size Guide
-                    </a>
+            <!-- 2. Size Variations (Only shown if product actually has sizes assigned) -->
+            @if(!empty($sizeOptions))
+                <div style="margin-bottom: 18px;" id="sizeVariationSection">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <span style="font-size: 12px; font-weight: 700;">Size: <strong id="chosenSizeLabel" style="color: #111;">{{ $firstSize['name'] }}</strong></span>
+                        <a href="javascript:void(0)" onclick="openSizeGuideModal()" style="font-size: 11px; text-decoration: underline; color: #666;">
+                            <i class="fa-solid fa-ruler-horizontal"></i> Size Guide
+                        </a>
+                    </div>
+                    <div class="size-pills" id="detailSizePills" style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        @foreach($sizeOptions as $szOpt)
+                            @php $sOut = ($szOpt['stock_qty'] ?? 0) <= 0; @endphp
+                            <button type="button"
+                                    class="size-pill-btn {{ $loop->first ? 'active' : '' }}"
+                                    data-size-name="{{ $szOpt['name'] }}"
+                                    data-size-id="{{ $szOpt['id'] ?? '' }}"
+                                    data-stock="{{ (float)($szOpt['stock_qty'] ?? 0) }}"
+                                    onclick="selectDetailSize('{{ addslashes($szOpt['name']) }}', '{{ $szOpt['id'] ?? '' }}', this)"
+                                    style="padding: 6px 14px; font-size: 12px; font-weight: 700; border: 1px solid {{ $loop->first ? '#000' : '#ddd' }}; background: {{ $loop->first ? '#000' : '#fff' }}; color: {{ $loop->first ? '#fff' : '#000' }}; border-radius: 2px; cursor: {{ $sOut ? 'not-allowed' : 'pointer' }}; opacity: {{ $sOut ? '0.45' : '1' }};">
+                                {{ $szOpt['name'] }}{{ $sOut ? ' (Out)' : '' }}
+                            </button>
+                        @endforeach
+                    </div>
                 </div>
-                <div class="size-pills" id="detailSizePills" style="display: flex; gap: 8px; flex-wrap: wrap;">
-                    @foreach($product['sizes'] as $sz)
-                        <button type="button" class="size-pill-btn {{ $loop->first ? 'active' : '' }}" onclick="selectDetailSize('{{ $sz }}', this)" style="padding: 6px 14px; font-size: 12px; font-weight: 700; border: 1px solid {{ $loop->first ? '#000' : '#ddd' }}; background: {{ $loop->first ? '#000' : '#fff' }}; color: {{ $loop->first ? '#fff' : '#000' }}; border-radius: 2px; cursor: pointer;">
-                            {{ $sz }}
-                        </button>
-                    @endforeach
-                </div>
-            </div>
+            @endif
 
             <!-- 3. Design / Style Variation (Where applicable) -->
             @if(!empty($product['designs']))
@@ -151,17 +190,17 @@
 
             <!-- Quantity, Add to Cart & Buy Now Buttons -->
             <div style="margin-bottom: 24px;">
-                <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 12px;">
+                <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 6px;">
                     <!-- Quantity Stepper -->
                     <div class="cart-qty-ctrl" style="height: 48px; display: flex; align-items: center; border: 1px solid #ccc; border-radius: 3px;">
-                        <button class="qty-btn" style="width: 38px; height: 100%; border: none; background: transparent; font-size: 16px; cursor: pointer;" onclick="adjustDetailQty(-1)">-</button>
-                        <span class="qty-val" id="detailQtyVal" style="width: 44px; text-align: center; font-size: 14px; font-weight: 800;">1</span>
-                        <button class="qty-btn" style="width: 38px; height: 100%; border: none; background: transparent; font-size: 16px; cursor: pointer;" onclick="adjustDetailQty(1)">+</button>
+                        <button type="button" id="detailQtyMinus" class="qty-btn" style="width: 38px; height: 100%; border: none; background: transparent; font-size: 16px; cursor: pointer;" onclick="adjustDetailQty(-1)">-</button>
+                        <span class="qty-val" id="detailQtyVal" style="width: 44px; text-align: center; font-size: 14px; font-weight: 800;">{{ $product['in_stock'] ? 1 : 0 }}</span>
+                        <button type="button" id="detailQtyPlus" class="qty-btn" style="width: 38px; height: 100%; border: none; background: transparent; font-size: 16px; cursor: pointer;" onclick="adjustDetailQty(1)">+</button>
                     </div>
 
                     <!-- Add to Bag Button -->
-                    <button type="button" class="shein-btn-primary" style="flex: 1; height: 48px; font-size: 13px; font-weight: 800; letter-spacing: 0.5px; background: #000; color: #fff; border: none; border-radius: 3px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; text-transform: uppercase;" onclick="addDetailToBag()">
-                        <i class="fa-solid fa-bag-shopping"></i> ADD TO BAG
+                    <button type="button" id="detailAddToBagBtn" class="shein-btn-primary" {{ !$product['in_stock'] ? 'disabled' : '' }} style="flex: 1; height: 48px; font-size: 13px; font-weight: 800; letter-spacing: 0.5px; background: {{ $product['in_stock'] ? '#000' : '#94A3B8' }}; color: #fff; border: none; border-radius: 3px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: {{ $product['in_stock'] ? 'pointer' : 'not-allowed' }}; text-transform: uppercase;" onclick="addDetailToBag()">
+                        <i class="fa-solid fa-bag-shopping"></i> <span>{{ $product['in_stock'] ? 'ADD TO BAG' : 'OUT OF STOCK' }}</span>
                     </button>
 
                     <!-- Wishlist Button -->
@@ -169,10 +208,19 @@
                         <i class="fa-regular fa-heart"></i>
                     </button>
                 </div>
+                <div id="detailStockHint" style="font-size: 11px; color: {{ $product['in_stock'] ? '#64748B' : '#DC2626' }}; font-weight: 600; margin-bottom: 10px;">
+                    @if($product['in_stock'])
+                        @if(empty($product['is_service']))
+                            Maximum orderable quantity: <strong>{{ (int)$product['stock_qty'] }} pcs</strong>
+                        @endif
+                    @else
+                        This product / selected variation is currently out of stock.
+                    @endif
+                </div>
 
                 <!-- Buy Now Button (Instant Checkout) -->
-                <button type="button" onclick="buyNowAction()" style="width: 100%; height: 46px; background: #FA2C19; color: #ffffff; font-size: 14px; font-weight: 900; letter-spacing: 0.5px; border: none; border-radius: 3px; cursor: pointer; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 12px rgba(250,44,25,0.3); transition: background 0.2s;" onmouseover="this.style.background='#d62000'" onmouseout="this.style.background='#FA2C19'">
-                    <i class="fa-solid fa-bolt"></i> BUY NOW • INSTANT CHECKOUT
+                <button type="button" id="detailBuyNowBtn" {{ !$product['in_stock'] ? 'disabled' : '' }} onclick="buyNowAction()" style="width: 100%; height: 46px; background: {{ $product['in_stock'] ? '#FA2C19' : '#CBD5E1' }}; color: #ffffff; font-size: 14px; font-weight: 900; letter-spacing: 0.5px; border: none; border-radius: 3px; cursor: {{ $product['in_stock'] ? 'pointer' : 'not-allowed' }}; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: {{ $product['in_stock'] ? '0 4px 12px rgba(250,44,25,0.3)' : 'none' }}; transition: background 0.2s;">
+                    <i class="fa-solid fa-bolt"></i> <span>{{ $product['in_stock'] ? 'BUY NOW • INSTANT CHECKOUT' : 'OUT OF STOCK' }}</span>
                 </button>
             </div>
 
@@ -455,10 +503,17 @@
 
 @push('scripts')
 <script>
-    let selectedSize = "{{ $product['sizes'][0] ?? 'M' }}";
-    let selectedColor = "{{ $product['colors'][0] ?? '#111111' }}";
-    let selectedDesign = "{{ $product['designs'][0] ?? 'Standard Fit' }}";
-    let detailQty = 1;
+    const productData = @json($product);
+    const variationMatrix = productData.variations || [];
+    const hasVariationStock = Boolean(productData.has_variation_stock);
+    let selectedColorId = (productData.color_options && productData.color_options.length > 0) ? String(productData.color_options[0].id || '') : '';
+    let selectedColor = (productData.color_options && productData.color_options.length > 0) ? productData.color_options[0].name : '';
+    let selectedSizeId = (productData.size_options && productData.size_options.length > 0) ? String(productData.size_options[0].id || '') : '';
+    let selectedSize = (productData.size_options && productData.size_options.length > 0) ? productData.size_options[0].name : '';
+    let selectedDesign = (productData.designs && productData.designs.length > 0) ? productData.designs[0] : '';
+    let selectedVariationId = null;
+    let currentMaxStock = Math.max(0, Math.floor(Number(productData.stock_qty || 0)));
+    let detailQty = currentMaxStock > 0 ? 1 : 0;
 
     function changeMainImg(src, thumb) {
         document.getElementById('detailMainImg').src = src;
@@ -466,9 +521,94 @@
         thumb.style.border = '2px solid #000';
     }
 
-    function selectDetailSize(sz, btn) {
+    function updateVariationStockUI() {
+        let matched = null;
+        if (variationMatrix.length > 0) {
+            matched = variationMatrix.find(v => {
+                const cOk = !selectedColorId || String(v.color_id || '') === selectedColorId;
+                const sOk = !selectedSizeId || String(v.size_id || '') === selectedSizeId;
+                return cOk && sOk;
+            });
+            if (!matched && selectedColorId) {
+                matched = variationMatrix.find(v => String(v.color_id || '') === selectedColorId);
+            }
+            if (!matched && selectedSizeId) {
+                matched = variationMatrix.find(v => String(v.size_id || '') === selectedSizeId);
+            }
+        }
+
+        if (matched) {
+            selectedVariationId = matched.id;
+            currentMaxStock = productData.is_service ? 999 : Math.max(0, Math.floor(Number(hasVariationStock ? matched.stock_qty : productData.stock_qty)));
+        } else {
+            selectedVariationId = null;
+            currentMaxStock = productData.is_service ? 999 : Math.max(0, Math.floor(Number(productData.stock_qty || 0)));
+        }
+
+        if (currentMaxStock <= 0) {
+            detailQty = 0;
+        } else if (detailQty < 1) {
+            detailQty = 1;
+        } else if (detailQty > currentMaxStock) {
+            detailQty = currentMaxStock;
+        }
+
+        const qtyEl = document.getElementById('detailQtyVal');
+        if (qtyEl) qtyEl.innerText = detailQty;
+
+        const badge = document.getElementById('detailStockBadge');
+        if (badge) {
+            if (currentMaxStock > 0) {
+                badge.style.color = '#10B981';
+                badge.style.background = '#ECFDF5';
+                badge.innerHTML = `<i class="fa-solid fa-circle-check"></i> In Stock (${currentMaxStock} available)`;
+            } else {
+                badge.style.color = '#EF4444';
+                badge.style.background = '#FEF2F2';
+                badge.innerHTML = 'Out of Stock';
+            }
+        }
+
+        const hint = document.getElementById('detailStockHint');
+        if (hint) {
+            if (currentMaxStock > 0) {
+                hint.style.color = '#64748B';
+                hint.innerHTML = productData.is_service ? '' : `Maximum orderable quantity: <strong>${currentMaxStock} pcs</strong>`;
+            } else {
+                hint.style.color = '#DC2626';
+                hint.innerHTML = 'This product / selected variation is currently out of stock.';
+            }
+        }
+
+        const addBtn = document.getElementById('detailAddToBagBtn');
+        const buyBtn = document.getElementById('detailBuyNowBtn');
+        const plusBtn = document.getElementById('detailQtyPlus');
+        const inStockNow = currentMaxStock > 0;
+
+        if (addBtn) {
+            addBtn.disabled = !inStockNow;
+            addBtn.style.background = inStockNow ? '#000' : '#94A3B8';
+            addBtn.style.cursor = inStockNow ? 'pointer' : 'not-allowed';
+            const sp = addBtn.querySelector('span');
+            if (sp) sp.innerText = inStockNow ? 'ADD TO BAG' : 'OUT OF STOCK';
+        }
+        if (buyBtn) {
+            buyBtn.disabled = !inStockNow;
+            buyBtn.style.background = inStockNow ? '#FA2C19' : '#CBD5E1';
+            buyBtn.style.cursor = inStockNow ? 'pointer' : 'not-allowed';
+            const sp = buyBtn.querySelector('span');
+            if (sp) sp.innerText = inStockNow ? 'BUY NOW • INSTANT CHECKOUT' : 'OUT OF STOCK';
+        }
+        if (plusBtn) {
+            plusBtn.style.opacity = detailQty >= currentMaxStock ? '0.4' : '1';
+        }
+    }
+
+    function selectDetailSize(sz, sizeId, btn) {
         selectedSize = sz;
-        document.getElementById('chosenSizeLabel').innerText = sz;
+        selectedSizeId = String(sizeId || '');
+        const lbl = document.getElementById('chosenSizeLabel');
+        if (lbl) lbl.innerText = sz;
         document.querySelectorAll('#detailSizePills .size-pill-btn').forEach(b => {
             b.style.background = '#fff';
             b.style.color = '#000';
@@ -477,13 +617,32 @@
         btn.style.background = '#000';
         btn.style.color = '#fff';
         btn.style.border = '1px solid #000';
+        updateVariationStockUI();
     }
 
-    function selectProductColor(color, name, dot) {
-        selectedColor = color;
-        document.getElementById('chosenColorLabel').innerText = name;
-        document.querySelectorAll('.color-dot').forEach(d => d.style.border = '2px solid #ddd');
-        dot.style.border = '2px solid #000';
+    function selectProductColor(name, colorId, btn) {
+        selectedColor = name;
+        selectedColorId = String(colorId || '');
+        const lbl = document.getElementById('chosenColorLabel');
+        if (lbl) lbl.innerText = name;
+        document.querySelectorAll('#detailColorOptions .color-dot').forEach(d => {
+            d.style.border = '2px solid #CBD5E1';
+            d.style.boxShadow = 'none';
+        });
+        document.querySelectorAll('#detailColorOptions .color-pill-btn').forEach(p => {
+            p.style.background = '#fff';
+            p.style.color = '#1E293B';
+            p.style.border = '1.5px solid #CBD5E1';
+        });
+        if (btn.classList.contains('color-dot')) {
+            btn.style.border = '2px solid #000';
+            btn.style.boxShadow = '0 0 0 2px #fff inset';
+        } else {
+            btn.style.background = '#000';
+            btn.style.color = '#fff';
+            btn.style.border = '1.5px solid #000';
+        }
+        updateVariationStockUI();
         showToast('Color selected: ' + name);
     }
 
@@ -502,28 +661,57 @@
     }
 
     function adjustDetailQty(delta) {
-        detailQty = Math.max(1, detailQty + delta);
+        if (currentMaxStock <= 0) {
+            showToast('⚠️ This product is currently out of stock.');
+            return;
+        }
+        const nextQty = detailQty + delta;
+        if (nextQty > currentMaxStock) {
+            showToast(`⚠️ Maximum available stock is ${currentMaxStock} pcs!`);
+            detailQty = currentMaxStock;
+        } else if (nextQty < 1) {
+            detailQty = 1;
+        } else {
+            detailQty = nextQty;
+        }
         document.getElementById('detailQtyVal').innerText = detailQty;
+        const plusBtn = document.getElementById('detailQtyPlus');
+        if (plusBtn) plusBtn.style.opacity = detailQty >= currentMaxStock ? '0.4' : '1';
+    }
+
+    function buildCartPayload() {
+        return Object.assign({}, productData, {
+            variation_id: selectedVariationId,
+            max_stock: currentMaxStock,
+        });
     }
 
     function addDetailToBag() {
-        const item = @json($product);
-        for(let i=0; i<detailQty; i++) {
-            addToBag(item, selectedSize, selectedColor);
+        if (currentMaxStock <= 0 || detailQty <= 0) {
+            showToast('⚠️ Sorry, this product is out of stock.');
+            return false;
         }
+        const item = buildCartPayload();
+        return addToBag(item, selectedSize, selectedColor, detailQty);
     }
 
-    // BUY NOW: Add to bag and instantly redirect to checkout
+    // BUY NOW: Add to bag (respecting stock) and instantly redirect to checkout
     function buyNowAction() {
-        const item = @json($product);
-        for(let i=0; i<detailQty; i++) {
-            addToBag(item, selectedSize, selectedColor);
+        if (currentMaxStock <= 0 || detailQty <= 0) {
+            showToast('⚠️ Sorry, this product is out of stock.');
+            return;
         }
+        const added = addDetailToBag();
+        if (!added) return;
         showToast('🚀 Redirecting to Instant Checkout...');
         setTimeout(() => {
             window.location.href = "{{ route('frontend.checkout') }}";
         }, 300);
     }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        updateVariationStockUI();
+    });
 
     function copySku() {
         const sku = document.getElementById('productSkuText').innerText;

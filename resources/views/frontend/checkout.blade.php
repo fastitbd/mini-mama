@@ -765,7 +765,9 @@
                     <img src="${item.image}" alt="${item.name}" style="width: 48px; height: 64px; object-fit: cover; border-radius: 2px;">
                     <div style="flex: 1; min-width: 0;">
                         <div style="font-size: 12px; font-weight: 600; color: #222; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${item.name}</div>
-                        <div style="font-size: 11px; color: #777; margin: 2px 0;">Size: <strong>${item.size || 'M'}</strong> | Qty: <strong>${item.qty}</strong></div>
+                        <div style="font-size: 11px; color: #777; margin: 2px 0;">
+                            ${item.color ? `Color: <strong>${item.color}</strong> | ` : ''}${item.size ? `Size: <strong>${item.size}</strong> | ` : ''}Qty: <strong>${item.qty}</strong>
+                        </div>
                         <div style="font-size: 13px; font-weight: 800; color: #000;">৳ ${(item.price * item.qty).toFixed(2)}</div>
                     </div>
                 </div>
