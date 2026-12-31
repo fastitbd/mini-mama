@@ -14,10 +14,10 @@
     </div>
 
     <!-- Product Details Main Layout -->
-    <div style="display: grid; grid-template-columns: 55% 45%; gap: 40px; margin-bottom: 50px;" class="product-detail-grid">
+    <div style="display: grid; grid-template-columns: minmax(0, 55fr) minmax(0, 45fr); gap: 36px; margin-bottom: 50px;" class="product-detail-grid">
         <!-- Left: Image Gallery -->
-        <div>
-            <div class="product-gallery-grid" style="display: grid; grid-template-columns: 84px 1fr; gap: 16px;">
+        <div style="min-width: 0;">
+            <div class="product-gallery-grid" style="display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 16px;">
                 <!-- Thumbnail Column -->
                 <div class="product-gallery-thumbs" style="display: flex; flex-direction: column; gap: 10px;">
                     <img src="{{ $product['image_primary'] }}" alt="Thumb 1" class="p-thumb active" style="width: 84px; height: 112px; object-fit: cover; border: 2px solid #000; cursor: pointer; border-radius: 2px;" onclick="changeMainImg(this.src, this)">
@@ -25,20 +25,23 @@
                     <img src="{{ $product['image_primary'] }}" alt="Thumb 3" class="p-thumb" style="width: 84px; height: 112px; object-fit: cover; border: 1px solid #ddd; cursor: pointer; border-radius: 2px; filter: brightness(0.95);" onclick="changeMainImg(this.src, this)">
                 </div>
 
-                <!-- Main Display Image with Zoom -->
-                <div style="position: relative; background: #f9f9f9; border-radius: 4px; overflow: hidden;">
-                    <img id="detailMainImg" src="{{ $product['image_primary'] }}" alt="{{ $product['name'] }}" style="width: 100%; height: 620px; object-fit: cover; transition: transform 0.3s ease;">
+                <!-- Main Display Image with Cursor Hover Zoom-In -->
+                <div id="detailImgZoomWrap" style="position: relative; background: #f9f9f9; border-radius: 6px; overflow: hidden; cursor: zoom-in;">
+                    <img id="detailMainImg" src="{{ $product['image_primary'] }}" alt="{{ $product['name'] }}" style="width: 100%; height: 620px; object-fit: cover; display: block; transition: transform 0.14s ease-out; transform-origin: center center; will-change: transform;">
                     @if(isset($product['discount']) && $product['discount'] > 0)
-                        <span class="discount-badge" style="font-size: 13px; padding: 4px 10px; top: 12px; left: 12px; position: absolute; background: #FA2C19; color: #fff; font-weight: 800; border-radius: 2px;">
+                        <span class="discount-badge" style="font-size: 13px; padding: 4px 10px; top: 12px; left: 12px; position: absolute; background: #FA2C19; color: #fff; font-weight: 800; border-radius: 2px; pointer-events: none; z-index: 2;">
                             -{{ $product['discount'] }}%
                         </span>
                     @endif
+                    <span id="detailZoomHint" class="detail-zoom-hint" style="position: absolute; bottom: 12px; right: 12px; background: rgba(15, 23, 42, 0.72); color: #ffffff; font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; pointer-events: none; transition: opacity 0.2s ease; z-index: 2;">
+                        <i class="fa-solid fa-magnifying-glass-plus"></i> Hover to Zoom
+                    </span>
                 </div>
             </div>
         </div>
 
         <!-- Right: Purchase Panel & Info -->
-        <div style="display: flex; flex-direction: column;">
+        <div style="display: flex; flex-direction: column; min-width: 0;">
             <div style="display: flex; align-items: center; justify-content: space-between;">
                 <span style="font-size: 11px; font-weight: 800; color: #999; text-transform: uppercase; letter-spacing: 0.5px;">
                     {{ $product['brand'] ?? (get_setting('com_name') ?: 'Mini Mama') }}
@@ -470,6 +473,9 @@
         .mobile-sticky-buy-bar {
             display: block !important;
         }
+        .detail-zoom-hint {
+            display: none !important;
+        }
         body {
             padding-bottom: 72px !important;
         }
@@ -516,10 +522,46 @@
     let detailQty = currentMaxStock > 0 ? 1 : 0;
 
     function changeMainImg(src, thumb) {
-        document.getElementById('detailMainImg').src = src;
+        const mainImg = document.getElementById('detailMainImg');
+        mainImg.src = src;
+        mainImg.style.transformOrigin = 'center center';
+        mainImg.style.transform = 'scale(1)';
         document.querySelectorAll('.p-thumb').forEach(t => t.style.border = '1px solid #ddd');
         thumb.style.border = '2px solid #000';
     }
+
+    // Cursor-following Zoom-In on Main Product Image
+    (function initProductImageZoom() {
+        document.addEventListener('DOMContentLoaded', () => {
+            const wrap = document.getElementById('detailImgZoomWrap');
+            const img = document.getElementById('detailMainImg');
+            const hint = document.getElementById('detailZoomHint');
+            if (!wrap || !img) return;
+
+            wrap.addEventListener('mouseenter', () => {
+                if (window.innerWidth <= 768) return;
+                if (hint) hint.style.opacity = '0';
+                wrap.style.cursor = 'zoom-out';
+            });
+
+            wrap.addEventListener('mousemove', (e) => {
+                if (window.innerWidth <= 768) return;
+                const rect = wrap.getBoundingClientRect();
+                const xPct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+                const yPct = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+                img.style.transformOrigin = `${xPct}% ${yPct}%`;
+                img.style.transform = 'scale(2.2)';
+                if (hint) hint.style.opacity = '0';
+            });
+
+            wrap.addEventListener('mouseleave', () => {
+                img.style.transformOrigin = 'center center';
+                img.style.transform = 'scale(1)';
+                if (hint) hint.style.opacity = '1';
+                wrap.style.cursor = 'zoom-in';
+            });
+        });
+    })();
 
     function updateVariationStockUI() {
         let matched = null;

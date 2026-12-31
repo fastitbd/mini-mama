@@ -245,7 +245,7 @@
                                             <span class="badge badge-secondary px-2 py-1">{{ $data->category?->name ?? 'General' }}</span>
                                         </td>
                                         <td>
-                                            <span class="font-weight-bold text-dark">RM {{ number_format($data->selling_price, 2) }}</span>
+                                            <span class="font-weight-bold text-dark">{{ empty(get_setting('com_currency')) ? 'BDT' : get_setting('com_currency') }} {{ number_format($data->selling_price, 2) }}</span>
                                             @if($data->discount > 0)
                                                 <small class="text-danger d-block font-weight-bold">-{{ number_format($data->discount, 2) }}</small>
                                             @endif

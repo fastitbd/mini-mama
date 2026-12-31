@@ -411,9 +411,9 @@
                                     <label class="text-[11px] font-semibold text-slate-600 dark:text-slate-400 block mb-1">Min. Order / Condition</label>
                                     <input type="text" class="c-condition w-full text-xs p-2 border border-slate-200 dark:border-slate-700 rounded bg-transparent" value="{{ $c['condition'] ?? 'No Min. Buy' }}" placeholder="No Min. Buy" oninput="syncCouponsJson()">
                                 </div>
-                                <div>
+                                <div class="field-group-cap">
                                     <label class="text-[11px] font-semibold text-slate-600 dark:text-slate-400 block mb-1">Cap / Max Limit</label>
-                                    <input type="text" class="c-cap w-full text-xs p-2 border border-slate-200 dark:border-slate-700 rounded bg-transparent" value="{{ $c['cap'] ?? 'Capped at RM16.35' }}" placeholder="Capped at RM16.35" oninput="syncCouponsJson()">
+                                    <input type="text" class="c-cap w-full text-xs p-2 border border-slate-200 dark:border-slate-700 rounded bg-transparent" value="{{ $c['cap'] ?? ('Capped at ' . (get_setting('com_currency') ?: 'BDT') . ' 300') }}" placeholder="Capped at {{ get_setting('com_currency') ?: 'BDT' }} 300" oninput="syncCouponsJson()">
                                 </div>
                                 <div class="flex items-center gap-2">
                                     <div class="flex-1">
@@ -708,7 +708,8 @@
             const disc = row.querySelector('.c-discount').value.trim() || '20';
             const code = row.querySelector('.c-code').value.trim().toUpperCase() || ('NEW' + disc);
             const cond = row.querySelector('.c-condition').value.trim() || 'No Min. Buy';
-            const cap = row.querySelector('.c-cap').value.trim() || 'Capped at RM16.35';
+            const curCode = {!! json_encode(get_setting('com_currency') ?: 'BDT') !!};
+            const cap = row.querySelector('.c-cap').value.trim() || ('Capped at ' + curCode + ' 300');
             const title = row.querySelector('.c-title').value.trim() || 'Product Coupon';
             
             list.push({
@@ -751,11 +752,11 @@
             </div>
             <div>
                 <label class="text-[11px] font-semibold text-slate-600 dark:text-slate-400 block mb-1">Min. Order / Condition</label>
-                <input type="text" class="c-condition w-full text-xs p-2 border border-slate-200 dark:border-slate-700 rounded bg-transparent" value="Orders RM50+" placeholder="Orders RM50+" oninput="syncCouponsJson()">
+                <input type="text" class="c-condition w-full text-xs p-2 border border-slate-200 dark:border-slate-700 rounded bg-transparent" value="Orders {{ get_setting('com_currency') ?: 'BDT' }} 1,000+" placeholder="Orders {{ get_setting('com_currency') ?: 'BDT' }} 1,000+" oninput="syncCouponsJson()">
             </div>
             <div>
                 <label class="text-[11px] font-semibold text-slate-600 dark:text-slate-400 block mb-1">Cap / Max Limit</label>
-                <input type="text" class="c-cap w-full text-xs p-2 border border-slate-200 dark:border-slate-700 rounded bg-transparent" value="Capped at RM40.00" placeholder="Capped at RM40.00" oninput="syncCouponsJson()">
+                <input type="text" class="c-cap w-full text-xs p-2 border border-slate-200 dark:border-slate-700 rounded bg-transparent" value="Capped at {{ get_setting('com_currency') ?: 'BDT' }} 500" placeholder="Capped at {{ get_setting('com_currency') ?: 'BDT' }} 500" oninput="syncCouponsJson()">
             </div>
             <div class="flex items-center gap-2">
                 <div class="flex-1">
