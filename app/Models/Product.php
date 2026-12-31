@@ -117,7 +117,7 @@ class Product extends Model
             }
             return asset('uploads/products/' . $this->images);
         }
-        return 'https://img.ltwebstatic.com/images3_pi/2025/03/20/82/1742462671a1240a0a25a837d2e0819b6910605858_thumbnail_405x552.jpg';
+        return asset('frontend/images/product-placeholder.svg');
     }
 
     public function scopeSuperDeals($query)
