@@ -42,7 +42,7 @@
                                         <td class="table_data_style_left">{{ $data->bank_name }}</td>
                                         <td>{{ $data->account_number }}</td>
                                         {{-- <td>{{ number_format($data->opening_balance,2) }}</td> --}}
-                                        <td>{{ current_balance($data->id) > 0 ? number_format(current_balance($data->id),2) : number_format(current_balance($data->id),2) }}</td>
+                                        <td>{{ number_format($current, 2) }}</td>
                                         <td>
                                             <input type="checkbox" data-toggle="toggle" data-on="{{ __('Active') }}"
                                                 class="status-update" {{ $data->status == 1 ? 'checked' : '' }}

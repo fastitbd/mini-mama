@@ -65,15 +65,15 @@ class InvoiceController extends Controller
                   ->orWhere('id', 1);
             });
         }
-        $data['allCustomer'] = $custQuery->get();
-        $data['allSupplier'] = \App\Models\Supplier::get();
+        $data['allCustomer'] = $custQuery->select('id', 'name', 'phone')->get();
+        $data['allSupplier'] = \App\Models\Supplier::select('id', 'name')->get();
 
         if ($filterBranchId) {
             $productIds = BranchProduct::where('branch_id', $filterBranchId)->pluck('product_id');
-            $data['allProduct'] = Product::whereIn('id', $productIds)->orderBy('id', 'desc')->get();
+            $data['allProduct'] = Product::select('id', 'name', 'barcode')->whereIn('id', $productIds)->orderBy('id', 'desc')->get();
             $query->where('branch_id', $filterBranchId);
         } else {
-            $data['allProduct'] = Product::orderBy('id', 'desc')->get();
+            $data['allProduct'] = Product::select('id', 'name', 'barcode')->orderBy('id', 'desc')->get();
         }
 
         if ($request->filled('branch_id')) {

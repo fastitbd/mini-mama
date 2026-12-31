@@ -69,11 +69,6 @@ class CustomerController extends Controller
                         ->orWhereNull('branch_id')
                         ->orWhere('id', 1);
                 });
-            } else {
-                $data['customers'] = Customer::with('discountGroup')
-                    ->orderByRaw("CASE WHEN id = 1 THEN 0 ELSE 1 END")
-                    ->orderBy('id', 'asc')
-                    ->paginate(20);
             }
         } else {
             // Regular branch user

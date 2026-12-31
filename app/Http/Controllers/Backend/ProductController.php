@@ -37,31 +37,33 @@ class ProductController extends Controller
         $data['category_id'] = $request->category_id;
         $data['sub_category_id'] = $request->sub_category_id;
         $data['barcode'] = $request->barcode;
-        $data['subCategories'] = $request->category_id ? SubCategory::where('category_id', $request->category_id)->orderBy('name', 'asc')->get() : SubCategory::orderBy('name', 'asc')->get();
-        $query = Product::with(['brand', 'category', 'subCategory', 'unit.related_unit'])->where('is_service', 0);
+        $data['subCategories'] = $request->category_id
+            ? SubCategory::select('id', 'name')->where('category_id', $request->category_id)->orderBy('name', 'asc')->get()
+            : SubCategory::select('id', 'name')->orderBy('name', 'asc')->get();
+
+        $query = Product::with(['brand:id,name', 'category:id,name', 'subCategory:id,name', 'unit:id,name,related_unit_id,related_value', 'unit.related_unit:id,name', 'product_variations.size:id,size', 'product_variations.color:id,color'])
+            ->where('is_service', 0);
 
         if ($userBranchId == 1) {
             if ($filterBranchId && empty($request->barcode) && empty($request->product_id)) {
-                $productIds = BranchProduct::where('branch_id', $filterBranchId)->pluck('product_id');
-                $categoryds = BranchCategory::where('branch_id', $filterBranchId)->pluck('category_id');
-                $query->whereIn('id', $productIds);
-                $data['produc'] = Product::whereIn('id', $productIds)->where('is_service', 0)->orderBy('id', 'desc')->paginate(20);
-                $data['categories'] = Category::whereIn('id', $categoryds)->orderBy('id', 'desc')->get();
+                $branchProdSub = DB::table('branch_products')->where('branch_id', $filterBranchId)->select('product_id');
+                $branchCatSub = DB::table('branch_categories')->where('branch_id', $filterBranchId)->select('category_id');
+                $query->whereIn('id', $branchProdSub);
+                $data['produc'] = Product::select('id', 'name')->whereIn('id', $branchProdSub)->where('is_service', 0)->orderBy('name', 'asc')->get();
+                $data['categories'] = Category::select('id', 'name')->whereIn('id', $branchCatSub)->orderBy('name', 'asc')->get();
             } else {
-                $data['produc'] = Product::where('is_service', 0)->orderBy('id', 'desc')->paginate(20);
-                $data['categories'] = Category::orderBy('id', 'desc')->get();
+                $data['produc'] = Product::select('id', 'name')->where('is_service', 0)->orderBy('name', 'asc')->get();
+                $data['categories'] = Category::select('id', 'name')->orderBy('name', 'asc')->get();
             }
         } else {
-            $categoryds = BranchCategory::where('branch_id', $userBranchId)->pluck('category_id');
-            $productIds = BranchProduct::where('branch_id', $userBranchId)->pluck('product_id');
-            $data['produc'] = Product::whereIn('id', $productIds)->where('is_service', 0)->orderBy('id', 'desc')->paginate(20);
-            $query->whereIn('id', $productIds)->orderBy('id', 'desc')->paginate(20);
-            $query->whereIn('id', $productIds)->orderBy('id', 'desc')->get();
-            $data['categories'] = Category::whereIn('id', $categoryds)->orderBy('id', 'desc')->get();
-            $query->whereIn('id', $productIds)->count();
+            $branchProdSub = DB::table('branch_products')->where('branch_id', $userBranchId)->select('product_id');
+            $branchCatSub = DB::table('branch_categories')->where('branch_id', $userBranchId)->select('category_id');
+            $query->whereIn('id', $branchProdSub);
+            $data['produc'] = Product::select('id', 'name')->whereIn('id', $branchProdSub)->where('is_service', 0)->orderBy('name', 'asc')->get();
+            $data['categories'] = Category::select('id', 'name')->whereIn('id', $branchCatSub)->orderBy('name', 'asc')->get();
         }
 
-        $data['com'] = BusinessSetting::where('id', 6)->first();
+        $data['com'] = null;
 
         if ($request->product_id != null) {
             $query->where('id', $request->product_id);
@@ -101,6 +103,27 @@ class ProductController extends Controller
         $data['products'] = $query
             ->orderBy('created_at', 'DESC')
             ->paginate(15)->appends($request->all());
+
+        // Precompute invoice & purchase item counts for the current page in 2 bulk queries (replaces 30+ N+1 queries)
+        $pageProductIds = $data['products']->getCollection()->pluck('id')->all();
+        if (!empty($pageProductIds)) {
+            $data['invoiceItemCounts'] = DB::table('invoice_items')
+                ->whereIn('product_id', $pageProductIds)
+                ->selectRaw('product_id, COUNT(*) as cnt')
+                ->groupBy('product_id')
+                ->pluck('cnt', 'product_id')
+                ->toArray();
+
+            $data['purchaseItemCounts'] = DB::table('purchase_items')
+                ->whereIn('product_id', $pageProductIds)
+                ->selectRaw('product_id, COUNT(*) as cnt')
+                ->groupBy('product_id')
+                ->pluck('cnt', 'product_id')
+                ->toArray();
+        } else {
+            $data['invoiceItemCounts'] = [];
+            $data['purchaseItemCounts'] = [];
+        }
 
         return view('backend.pages.product.index', $data);
     }

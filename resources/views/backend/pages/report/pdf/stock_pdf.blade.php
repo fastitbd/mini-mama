@@ -28,14 +28,26 @@
                 <tbody>
                     @foreach($products as $data)
                         @php
-                            $purchased_qty = purchased_qty($data);
-                            $invoiced_qty = invoiced_qty($data);
-                            $stock_qty = product_stock($data);
-                            $returned_qty = returned_qty($data);
-                            $damaged_qty = damaged_qty($data);
-                            $return_pur_qty = return_pur_qty($data);
+                            $m = $stockMetrics[(int) $data->id] ?? null;
+                            if ($m) {
+                                $purchased_qty = $m['purchased_qty'];
+                                $invoiced_qty = $m['invoiced_qty'];
+                                $stock_qty = $m['stock_formatted'];
+                                $returned_qty = $m['returned_qty'];
+                                $damaged_qty = $m['damaged_qty'];
+                                $return_pur_qty = $m['return_pur_qty'];
+                                $fake_val = (float) $m['fake_stock_val'];
+                            } else {
+                                $purchased_qty = purchased_qty($data);
+                                $invoiced_qty = invoiced_qty($data);
+                                $stock_qty = product_stock($data);
+                                $returned_qty = returned_qty($data);
+                                $damaged_qty = damaged_qty($data);
+                                $return_pur_qty = return_pur_qty($data);
+                                $fake_val = product_fake_stock_val($data);
+                            }
                             $factor = ($data->unit && $data->unit->related_value) ? $data->unit->related_value : 1;
-                            $stock = product_fake_stock_val($data) * ($data->purchase_price / $factor);
+                            $stock = $fake_val * ($data->purchase_price / $factor);
                         @endphp
                         <tr>
                             <td>{{ $loop->index + 1 }}</td>

@@ -27,39 +27,33 @@ class AppServiceProvider extends ServiceProvider
 
         view()->composer('backend.layouts.includes.sidebar', function ($view) {
             $today = \Carbon\Carbon::today()->toDateString();
-            
-            $todayDueCount = \App\Models\InstallmentSchedule::where('due_date', $today)
-                ->where('status', 'pending')
-                ->count();
-                
-            $todayCollectionCount = \App\Models\InstallmentSchedule::where('paid_date', $today)
-                ->where('status', 'paid')
-                ->count();
-                
-            $overdueCount = \App\Models\InstallmentSchedule::where('due_date', '<', $today)
-                ->where('status', 'pending')
-                ->count();
-                
-            $totalOverdueSum = \App\Models\InstallmentSchedule::where('due_date', '<', $today)
-                ->where('status', 'pending')
-                ->sum(\Illuminate\Support\Facades\DB::raw('amount - paid_amount'));
-                
-            $totalOverdueCount = \App\Models\InstallmentSchedule::where('due_date', '<', $today)
-                ->where('status', 'pending')
-                ->distinct('installment_id')
-                ->count('installment_id');
-                
-            $completedCount = \App\Models\Installment::where('status', 'completed')
-                ->count();
-                
-            $view->with(compact(
-                'todayDueCount',
-                'todayCollectionCount',
-                'overdueCount',
-                'totalOverdueSum',
-                'totalOverdueCount',
-                'completedCount'
-            ));
+
+            $sidebarCounts = \Illuminate\Support\Facades\Cache::remember('sidebar_badge_counts_' . $today, 60, function () use ($today) {
+                $scheduleStats = \App\Models\InstallmentSchedule::selectRaw("
+                    SUM(CASE WHEN due_date = ? AND status = 'pending' THEN 1 ELSE 0 END) as today_due_count,
+                    SUM(CASE WHEN paid_date = ? AND status = 'paid' THEN 1 ELSE 0 END) as today_collection_count,
+                    SUM(CASE WHEN due_date < ? AND status = 'pending' THEN 1 ELSE 0 END) as overdue_count,
+                    SUM(CASE WHEN due_date < ? AND status = 'pending' THEN (amount - paid_amount) ELSE 0 END) as total_overdue_sum,
+                    COUNT(DISTINCT CASE WHEN due_date < ? AND status = 'pending' THEN installment_id ELSE NULL END) as total_overdue_count
+                ", [$today, $today, $today, $today, $today])->first();
+
+                $completedCount = \App\Models\Installment::where('status', 'completed')->count();
+                $websiteOrdersProcessingCount = \App\Models\WebsiteOrder::where('status', 'processing')->count();
+                $pendingReviewsCount = \App\Models\ProductReview::where('status', 'pending')->count();
+
+                return [
+                    'todayDueCount' => (int) ($scheduleStats->today_due_count ?? 0),
+                    'todayCollectionCount' => (int) ($scheduleStats->today_collection_count ?? 0),
+                    'overdueCount' => (int) ($scheduleStats->overdue_count ?? 0),
+                    'totalOverdueSum' => (float) ($scheduleStats->total_overdue_sum ?? 0),
+                    'totalOverdueCount' => (int) ($scheduleStats->total_overdue_count ?? 0),
+                    'completedCount' => (int) $completedCount,
+                    'websiteOrdersProcessingCount' => (int) $websiteOrdersProcessingCount,
+                    'pendingReviewsCount' => (int) $pendingReviewsCount,
+                ];
+            });
+
+            $view->with($sidebarCounts);
         });
     }
 }

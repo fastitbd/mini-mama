@@ -48,18 +48,19 @@ class PDFController extends Controller
             });
         }
 
-        $products = $query->get();
+        $products = $query->with('unit.related_unit')->get();
         $data['products'] = $products;
 
         $userBranchId = auth()->user()->branch_id;
         $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
         $branchId = ($userBranchId == 1) ? $filterBranchId : $userBranchId;
 
-        $data['totalPrice'] = $products->sum(function ($product) use ($branchId) {
-            if ($product->is_service == 1) {
-                return 0;
-            }
-            return product_fake_stock_val($product, $branchId) * product_purchase_unit_cost($product, $branchId);
+        $nonServiceProducts = $products->where('is_service', 0);
+        $metrics = \App\Services\StockMetricsService::bulkProductMetrics($nonServiceProducts, $branchId);
+        $data['stockMetrics'] = $metrics;
+        $data['totalPrice'] = $nonServiceProducts->sum(function ($product) use ($metrics) {
+            $m = $metrics[(int) $product->id] ?? null;
+            return $m ? ((float) $m['fake_stock_val'] * (float) $m['unit_cost']) : 0;
         });
 
         $pdf = PDF::loadView('backend.pages.report.pdf.stock_pdf', $data);

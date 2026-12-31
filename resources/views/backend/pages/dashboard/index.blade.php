@@ -35,57 +35,16 @@
 
 @section('content')
     @php
-        $userBranchId = auth()->user()->branch_id;
-        $filterBranchId = session('branch_filter_id', null);
-        $branchIdForQuery = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : ($userBranchId == 1 ? null : $userBranchId);
-
-        $invoiceQuery = App\Models\Invoice::query();
-        $total_return_query = App\Models\ReturnTbl::query();
-        $total_purchase_query = App\Models\Purchase::query();
-        $return_purchase_query = App\Models\ReturnPurchase::query();
-        $baseQuery = App\Models\Invoice::where('sale_type', 'Online');
-        $top_selling_query = App\Models\InvoiceItem::select('product_id', \DB::raw('SUM(main_qty) as total_qty'));
-
-        if ($branchIdForQuery) {
-            $invoiceQuery->where('branch_id', $branchIdForQuery);
-            $total_return_query->where('branch_id', $branchIdForQuery);
-            $total_purchase_query->where('branch_id', $branchIdForQuery);
-            $return_purchase_query->where('branch_id', $branchIdForQuery);
-            $baseQuery->where('branch_id', $branchIdForQuery);
-            $top_selling_query->where('branch_id', $branchIdForQuery);
-        }
-
-        $total_invoice = App\Models\Invoice::getFakeSum($invoiceQuery, 'total_amount');
-        $total_return = $total_return_query->sum('total_return');
-        $total_purchase = $total_purchase_query->sum('total_amount');
-        $return_purchase = $return_purchase_query->sum('total_return');
         $currency = '৳';
-
-        // Online Sale Order Summary Counts matching Online Sale List statuses
-        $online_order_counts = [
-            'all'             => (clone $baseQuery)->count(),
-            'processing'      => (clone $baseQuery)->where('order_status', 'processing')->count(),
-            'rts'             => (clone $baseQuery)->where('order_status', 'rts')->count(),
-            'in_review'       => (clone $baseQuery)->where('order_status', 'in_review')->count(),
-            'pending_courier' => (clone $baseQuery)->whereIn('order_status', ['pending', 'pending_courier'])->count(),
-            'in_transit'      => (clone $baseQuery)->where('order_status', 'in_transit')->count(),
-            'all_in_courier'  => (clone $baseQuery)->whereNotNull('consignment_id')->where('consignment_id', '!=', '')->count(),
-            'on_hold'         => (clone $baseQuery)->whereIn('order_status', ['on_hold', 'hold'])->count(),
-            'delivered'       => (clone $baseQuery)->where('order_status', 'delivered')->count(),
-            'partial'         => (clone $baseQuery)->whereIn('order_status', ['partial', 'partial_delivered'])->count(),
-            'pending_return'  => (clone $baseQuery)->where('order_status', 'pending_return')->count(),
-            'returned'        => (clone $baseQuery)->where(function($q) {
-                $q->where('status', 2)->orWhereIn('order_status', ['returned']);
-            })->count(),
-            'cancelled'       => (clone $baseQuery)->whereIn('order_status', ['cancelled', 'cancelled_approval_pending'])->count(),
+        $total_invoice = $total_invoice ?? ($total_sale ?? 0);
+        $online_order_counts = $online_order_counts ?? [
+            'all' => 0, 'processing' => 0, 'rts' => 0, 'in_review' => 0,
+            'pending_courier' => 0, 'in_transit' => 0, 'all_in_courier' => 0,
+            'on_hold' => 0, 'delivered' => 0, 'partial' => 0,
+            'pending_return' => 0, 'returned' => 0, 'cancelled' => 0,
         ];
-
-        // Top Selling Products Query
-        $top_selling_products = $top_selling_query->groupBy('product_id')
-            ->orderBy('total_qty', 'desc')
-            ->limit(10)
-            ->with('product')
-            ->get();
+        $top_selling_products = $top_selling_products ?? collect();
+        $top_selling_metrics = $top_selling_metrics ?? [];
     @endphp
 
     <div class="">
@@ -570,16 +529,9 @@
                             @forelse ($top_selling_products as $item)
                                 @php
                                     $product = $item->product;
-                                    if ($product) {
-                                        $purchase = (float) purchased_qty($product);
-                                        $sale     = (float) invoiced_qty($product);
-                                        $sale_ret = (float) returned_qty($product);
-                                        $pur_ret  = (float) return_pur_qty($product);
-                                        $damage   = (float) damaged_qty($product);
-                                        $adjust_in_total = (float) adjust_in($product);
-                                        $adjust_out_total = (float) adjust_out($product);
-
-                                        $stock = $purchase - $sale + $adjust_in_total - $adjust_out_total - $pur_ret - $damage;
+                                    $m = $product ? ($top_selling_metrics[(int) $product->id] ?? null) : null;
+                                    if ($m) {
+                                        $stock = $m['purchased_num'] - $m['invoiced_num'] + $m['adjust_in_num'] - $m['adjust_out_num'] - $m['return_pur_num'] - $m['damaged_num'];
                                     } else {
                                         $stock = 0;
                                     }

@@ -100,9 +100,10 @@
                                 @endphp
                                 @foreach($products as $key => $data)
                                     @php
-                                        $stock_qty = product_stock($data);
+                                        $m = $lowStockMetrics[(int) $data->id] ?? null;
+                                        $stock_qty = $m ? $m['stock_formatted'] : product_stock($data);
                                         $factor = ($data->unit && $data->unit->related_unit) ? ($data->unit->related_value ?: 1) : 1;
-                                        $currentBaseStock = (float)product_fake_stock_val($data);
+                                        $currentBaseStock = $m ? (float) $m['fake_stock_val'] : (float) product_fake_stock_val($data);
                                         
                                         if ($data->main_qty !== null && $data->main_qty > 0) {
                                             $alertThresholdInBase = (float)$data->main_qty * $factor;

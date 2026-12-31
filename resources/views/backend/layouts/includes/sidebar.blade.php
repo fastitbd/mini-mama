@@ -421,8 +421,8 @@
 
         {{-- Website Orders --}}
         @php
-            $websiteOrdersProcessingCount = \App\Models\WebsiteOrder::where('status', 'processing')->count();
-            $pendingReviewsCount = \App\Models\ProductReview::where('status', 'pending')->count();
+            $websiteOrdersProcessingCount = $websiteOrdersProcessingCount ?? 0;
+            $pendingReviewsCount = $pendingReviewsCount ?? 0;
         @endphp
         <a href="{{ route('website-orders.index') }}"
             class="flex items-center justify-between px-3 py-2.5 rounded-xl text-[14.5px] font-medium transition-all duration-200 mb-0.5 {{ $currentRoute === 'website-orders.index' ? 'active' : 'text-slate-300 hover:bg-slate-700/60 hover:text-white' }}">

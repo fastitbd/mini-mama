@@ -118,14 +118,17 @@ class ReportController extends Controller
             }
         }
 
-        $allProductsQuery = clone $query;
-        $allProducts = $allProductsQuery->with('product_variations')->get();
+        $branchIdForStock = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : ($userBranchId == 1 ? null : $userBranchId);
 
+        $allProducts = (clone $query)->with(['unit.related_unit'])->get();
         $data['products'] = $query
             ->orderBy('created_at', 'DESC')
             ->paginate(20)->appends($request->all());
 
-        // grand totals
+        // Compute ALL stock metrics & grand totals in ~7-8 GROUP BY SQL queries instead of ~20 per product!
+        $allMetrics = \App\Services\StockMetricsService::bulkProductMetrics($allProducts, $branchIdForStock);
+        $data['stockMetrics'] = $allMetrics;
+
         $grand_purchase   = 0;
         $grand_sale       = 0;
         $grand_transfer   = 0;
@@ -139,37 +142,27 @@ class ReportController extends Controller
         $grand_purchase_value = 0;
         $grand_mrp_value = 0;
 
-        $branchIdForStock = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : ($userBranchId == 1 ? null : $userBranchId);
-
         foreach ($allProducts as $product) {
-            $purchase = (float) purchased_qty($product);
-            $sale     = (float) invoiced_qty($product);
-            $transfer = (float) stock_transfer_qty($product);
-            $receive  = (float) stock_receive_qty($product);
-            $sale_ret = (float) returned_qty($product);
-            $pur_ret  = (float) return_pur_qty($product);
-            $damage   = (float) damaged_qty($product);
-            $adjust_in_total = (float) adjust_in($product);
-            $adjust_out_total = (float) adjust_out($product);
-
-            $factor = ($product->unit && $product->unit->related_value) ? (float)$product->unit->related_value : 1;
+            $m = $allMetrics[(int) $product->id] ?? null;
+            if (!$m) {
+                continue;
+            }
+            $factor = ($product->unit && $product->unit->related_value) ? (float) $product->unit->related_value : 1;
             if ($factor <= 0) $factor = 1;
-            $fakeStockQty = product_fake_stock_val($product, $branchIdForStock);
-            $stock = $fakeStockQty / $factor;
-
-            $unitCost = product_purchase_unit_cost($product, $branchIdForStock);
+            $fakeStockQty = (float) $m['fake_stock_val'];
+            $unitCost = (float) $m['unit_cost'];
             $sellingPriceUnit = ((float) ($product->selling_price ?: $product->dis_selling_price)) / $factor;
 
-            $grand_purchase  += $purchase;
-            $grand_sale      += $sale;
-            $grand_transfer  += $transfer;
-            $grand_receive   += $receive;
-            $grand_sale_ret  += $sale_ret;
-            $grand_pur_ret   += $pur_ret;
-            $grand_damage    += $damage;
-            $grand_stock_qty += $stock;
-            $grand_adjust_in_total += $adjust_in_total;
-            $grand_adjust_out_total += $adjust_out_total;
+            $grand_purchase  += (float) $m['purchased_num'];
+            $grand_sale      += (float) $m['invoiced_num'];
+            $grand_transfer  += (float) $m['transfer_num'];
+            $grand_receive   += (float) $m['receive_num'];
+            $grand_sale_ret  += (float) $m['returned_num'];
+            $grand_pur_ret   += (float) $m['return_pur_num'];
+            $grand_damage    += (float) $m['damaged_num'];
+            $grand_stock_qty += ($fakeStockQty / $factor);
+            $grand_adjust_in_total += (float) $m['adjust_in_num'];
+            $grand_adjust_out_total += (float) $m['adjust_out_num'];
 
             $grand_purchase_value += ($fakeStockQty * $unitCost);
             $grand_mrp_value += ($fakeStockQty * $sellingPriceUnit);
@@ -1229,22 +1222,22 @@ class ReportController extends Controller
                 $productIds = BranchProduct::where('branch_id', $filterBranchId)->pluck('product_id');
                 $brandIds = BranchBrand::where('branch_id', $filterBranchId)->pluck('brand_id');
                 $categoryIds = BranchCategory::where('branch_id', $filterBranchId)->pluck('category_id');
-                $data['produc'] = Product::whereIn('id', $productIds)->where('is_service', 0)->get();
-                $data['brands'] = Brand::whereIn('id', $brandIds)->get();
-                $data['categories'] = Category::whereIn('id', $categoryIds)->get();
+                $data['produc'] = Product::select('id', 'name', 'barcode')->whereIn('id', $productIds)->where('is_service', 0)->get();
+                $data['brands'] = Brand::select('id', 'name')->whereIn('id', $brandIds)->get();
+                $data['categories'] = Category::select('id', 'name')->whereIn('id', $categoryIds)->get();
                 $query->whereIn('id', $productIds);
             } else {
-                $data['produc'] = Product::where('is_service', 0)->get();
-                $data['brands'] = Brand::get();
-                $data['categories'] = Category::get();
+                $data['produc'] = Product::select('id', 'name', 'barcode')->where('is_service', 0)->get();
+                $data['brands'] = Brand::select('id', 'name')->get();
+                $data['categories'] = Category::select('id', 'name')->get();
             }
         } else {
             $productIds = BranchProduct::where('branch_id', $userBranchId)->pluck('product_id');
             $brandIds = BranchBrand::where('branch_id', $filterBranchId ?: $userBranchId)->pluck('brand_id');
             $categoryIds = BranchCategory::where('branch_id', $filterBranchId ?: $userBranchId)->pluck('category_id');
-            $data['produc'] = Product::whereIn('id', $productIds)->where('is_service', 0)->get();
-            $data['brands'] = Brand::whereIn('id', $brandIds)->get();
-            $data['categories'] = Category::whereIn('id', $categoryIds)->get();
+            $data['produc'] = Product::select('id', 'name', 'barcode')->whereIn('id', $productIds)->where('is_service', 0)->get();
+            $data['brands'] = Brand::select('id', 'name')->whereIn('id', $brandIds)->get();
+            $data['categories'] = Category::select('id', 'name')->whereIn('id', $categoryIds)->get();
             $query->whereIn('id', $productIds);
         }
 
@@ -1278,6 +1271,8 @@ class ReportController extends Controller
         }
 
         $data['products'] = $query->orderBy('main_qty', 'asc')->get();
+        $branchIdForLowStock = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : ($userBranchId == 1 ? null : $userBranchId);
+        $data['lowStockMetrics'] = \App\Services\StockMetricsService::bulkProductMetrics($data['products'], $branchIdForLowStock);
 
         return view('backend.pages.report.low_stock_report', $data);
     }

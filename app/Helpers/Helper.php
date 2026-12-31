@@ -222,13 +222,19 @@ function main_menu_permission($menuName)
 if (!function_exists('get_setting')) {
     function get_setting($key)
     {
-        $settings = Cache::remember('business_settings', 86400, function () {
-            return BusinessSetting::all();
-        });
+        static $settingsMap = null;
 
-        $setting = $settings->where('type', $key)->first();
+        if ($settingsMap === null) {
+            $settings = Cache::remember('business_settings', 86400, function () {
+                return BusinessSetting::select('type', 'value')->get();
+            });
+            $settingsMap = [];
+            foreach ($settings as $item) {
+                $settingsMap[$item->type] = $item->value;
+            }
+        }
 
-        return $setting?->value ?? "";
+        return $settingsMap[$key] ?? "";
     }
 }
 

@@ -34,17 +34,21 @@ class WebsiteOrderController extends Controller
         $search = $request->get('search');
         $courierFilter = $request->get('courier_service');
 
-        // Status counts for top carousel pills
+        // Status counts for top carousel pills (1 GROUP BY query instead of 9 COUNT queries)
+        $statusCountsRaw = WebsiteOrder::selectRaw('status, COUNT(*) as cnt')
+            ->groupBy('status')
+            ->pluck('cnt', 'status');
+
         $counts = [
-            'processing' => WebsiteOrder::where('status', 'processing')->count(),
-            'good_no_response' => WebsiteOrder::where('status', 'good_no_response')->count(),
-            'no_response' => WebsiteOrder::where('status', 'no_response')->count(),
-            'advance_payment' => WebsiteOrder::where('status', 'advance_payment')->count(),
-            'on_hold' => WebsiteOrder::where('status', 'on_hold')->count(),
-            'approved' => WebsiteOrder::where('status', 'approved')->count(),
-            'delivered' => WebsiteOrder::where('status', 'delivered')->count(),
-            'cancelled' => WebsiteOrder::where('status', 'cancelled')->count(),
-            'all' => WebsiteOrder::count(),
+            'processing' => (int) ($statusCountsRaw['processing'] ?? 0),
+            'good_no_response' => (int) ($statusCountsRaw['good_no_response'] ?? 0),
+            'no_response' => (int) ($statusCountsRaw['no_response'] ?? 0),
+            'advance_payment' => (int) ($statusCountsRaw['advance_payment'] ?? 0),
+            'on_hold' => (int) ($statusCountsRaw['on_hold'] ?? 0),
+            'approved' => (int) ($statusCountsRaw['approved'] ?? 0),
+            'delivered' => (int) ($statusCountsRaw['delivered'] ?? 0),
+            'cancelled' => (int) ($statusCountsRaw['cancelled'] ?? 0),
+            'all' => (int) $statusCountsRaw->sum(),
         ];
 
         $query = WebsiteOrder::with(['items.product.unit', 'items.variation', 'invoice'])
@@ -76,8 +80,18 @@ class WebsiteOrderController extends Controller
 
         $orders = $query->paginate(20)->appends($request->all());
 
+        // Precompute stock for all order items on the current page in 1 SQL query
+        $pageProductIds = $orders->getCollection()
+            ->flatMap(fn ($order) => $order->items->pluck('product_id'))
+            ->filter()
+            ->unique()
+            ->map(fn ($id) => (int) $id)
+            ->values()
+            ->all();
+        $bulkStocks = \App\Services\StockMetricsService::bulkOrderItemStocks($pageProductIds, true);
+
         // Attach courier fraud check stats for each order's customer phone
-        $orders->getCollection()->transform(function ($order) {
+        $orders->getCollection()->transform(function ($order) use ($bulkStocks) {
             try {
                 $order->fraud_stats = $this->fraudChecker->checkFraud($order->customer_phone);
             } catch (\Exception $e) {
@@ -92,18 +106,16 @@ class WebsiteOrderController extends Controller
                 ];
             }
 
-            // Also check stock availability for each item in the order
+            // Check stock availability using bulk preloaded map
             $canApprove = true;
             $stockDetails = [];
             foreach ($order->items as $item) {
                 $prod = $item->product;
                 if ($prod && $prod->is_service == 0) {
-                    $stockQ = PurchaseItem::where('product_id', $item->product_id)
-                        ->where('stock_qty', '>', 0);
-                    if ($item->product_variation_id) {
-                        $stockQ->where('product_variation_id', $item->product_variation_id);
-                    }
-                    $available = (float) $stockQ->sum('stock_qty');
+                    $pid = (int) $item->product_id;
+                    $available = $item->product_variation_id
+                        ? (float) ($bulkStocks['by_variation']["{$pid}:{$item->product_variation_id}"] ?? 0)
+                        : (float) ($bulkStocks['by_product'][$pid] ?? 0);
                     $required = (float) $item->quantity;
                     $itemInStock = $available >= $required;
                     if (!$itemInStock) {

@@ -14,109 +14,176 @@ use App\Models\ReturnPurchase;
 use App\Models\BankTransaction;
 use App\Models\Customer;
 use App\Models\ReturnTbl;
+use App\Services\StockMetricsService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Barryvdh\DomPDF\Facade\Pdf;
 
 class DashboardController extends Controller
 {
     public function index(Request $request)
     {
-
-        $userBranchId = auth()->user()->branch_id;
+        $user = auth()->user();
+        $userBranchId = $user->branch_id;
         $filterBranchId = session('branch_filter_id', null);
+        $branchId = ($userBranchId == 1) ? $filterBranchId : $userBranchId;
+        $hasFakeSale = (float) ($user->fake_sale_percentage ?? 0) > 0;
+        $today = date('Y-m-d');
 
-        if ($userBranchId == 1) {
-            if ($filterBranchId) {
-                $data['total_pur_due'] = Purchase::where('branch_id', $filterBranchId)->sum('total_due');
-                $total_pur = Purchase::where('branch_id', $filterBranchId)->sum('total_amount');
-                $productIds = BranchProduct::where('branch_id', $filterBranchId)->pluck('product_id');
-                $data['total_product'] = Product::whereIn('id', $productIds)->count();
-                $data['total_sale_due'] = Invoice::getFakeSum(Invoice::where('branch_id', $filterBranchId), 'total_due');
-                $total_inv = Invoice::getFakeSum(Invoice::where('branch_id', $filterBranchId), 'total_amount');
-                $data['total_customer'] = Customer::where('branch_id', $filterBranchId)->count();
-                $data['total_return_amount'] = ReturnTbl::where('branch_id', $filterBranchId)->sum('total_return');
-                $data['inv_due'] = Invoice::getFakeSum(Invoice::where('branch_id', $filterBranchId)->where('date', date('Y-m-d')), 'total_due');
-                $saleCost = InvoiceItem::getFakeSum(InvoiceItem::where('branch_id', $filterBranchId), 'inv_subtotal');
-                $purchaseCost = InvoiceItem::getFakeSum(InvoiceItem::where('branch_id', $filterBranchId), 'pur_subtotal');
-                $returns = ReturnItem::where('branch_id', $filterBranchId)->get();
-                $discount = Invoice::getFakeSum(Invoice::where('branch_id', $filterBranchId), 'discount_amount');
-                $returnDis = ReturnTbl::where('branch_id', $filterBranchId)->sum('discount_amount');
-                $returnAmu = ReturnTbl::where('branch_id', $filterBranchId)->sum('total_return');
-                $data['total_invoice_count'] = Invoice::where('branch_id', $filterBranchId)->count();
-            } else {
-                $data['total_pur_due'] = Purchase::sum('total_due');
-                $total_pur = Purchase::sum('total_amount');
-                $data['total_pur_amount'] = $total_pur;
-                $data['total_product'] = Product::count();
-                $data['total_sale_due'] = Invoice::getFakeSum(Invoice::query(), 'total_due');
-                $total_inv = Invoice::getFakeSum(Invoice::query(), 'total_amount');
-                $data['total_customer'] = Customer::count();
-                $data['total_return_amount'] = ReturnTbl::sum('total_return');
-                $data['inv_due'] = Invoice::getFakeSum(Invoice::where('date', date('Y-m-d')), 'total_due');
-                $saleCost = InvoiceItem::getFakeSum(InvoiceItem::query(), 'inv_subtotal');
-                $purchaseCost = InvoiceItem::getFakeSum(InvoiceItem::query(), 'pur_subtotal');
-                $returns = ReturnItem::get();
-                $returnAmu = ReturnTbl::sum('total_return');
-                $discount = Invoice::getFakeSum(Invoice::query(), 'discount_amount');
-                $returnDis = ReturnTbl::sum('discount_amount');
-                $data['total_invoice_count'] = Invoice::count();
-            }
-        } else {
-            $data['total_pur_due'] = Purchase::where('branch_id', $userBranchId)->sum('total_due');
-            $total_pur = Purchase::where('branch_id', $userBranchId)->sum('total_amount');
-            $productIds = BranchProduct::where('branch_id', $userBranchId)->pluck('product_id');
-            $data['total_product'] = Product::whereIn('id', $productIds)->count();
-            $data['total_sale_due'] = Invoice::getFakeSum(Invoice::where('branch_id', $userBranchId), 'total_due');
-            $total_inv = Invoice::getFakeSum(Invoice::where('branch_id', $userBranchId), 'total_amount');
-            $data['total_customer'] = Customer::where('branch_id', $userBranchId)->count();
-            $data['total_return_amount'] = ReturnTbl::where('branch_id', $userBranchId)->sum('total_return');
-            $data['inv_due'] = Invoice::getFakeSum(Invoice::where('branch_id', $userBranchId)->where('date', date('Y-m-d')), 'total_due');
-            $saleCost = InvoiceItem::getFakeSum(InvoiceItem::where('branch_id', $userBranchId), 'inv_subtotal');
-            $purchaseCost = InvoiceItem::getFakeSum(InvoiceItem::where('branch_id', $userBranchId), 'pur_subtotal');
-            $returns = ReturnItem::where('branch_id', $userBranchId)->get();
-            $discount = Invoice::getFakeSum(Invoice::where('branch_id', $userBranchId), 'discount_amount');
-            $returnDis = ReturnTbl::where('branch_id', $userBranchId)->sum('discount_amount');
-            $returnAmu = ReturnTbl::where('branch_id', $userBranchId)->sum('total_return');
-            $data['total_invoice_count'] = Invoice::where('branch_id', $userBranchId)->count();
-        }
-
+        // 1. Purchase totals (1 query)
+        $purStats = DB::table('purchases')
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+            ->selectRaw('COALESCE(SUM(total_due), 0) as total_pur_due, COALESCE(SUM(total_amount), 0) as total_pur')
+            ->first();
+        $data['total_pur_due'] = (float) ($purStats->total_pur_due ?? 0);
+        $total_pur = (float) ($purStats->total_pur ?? 0);
         $data['total_pur_amount'] = $total_pur;
-        $data['total_sale'] = $total_inv;
-        $returnSale = ($userBranchId == 1 && $filterBranchId) 
-            ? ReturnItem::where('branch_id', $filterBranchId)->sum('subtotal')
-            : ($userBranchId == 1 ? ReturnItem::sum('subtotal') : ReturnItem::where('branch_id', $userBranchId)->sum('subtotal'));
 
-        $returnPur = ($userBranchId == 1 && $filterBranchId)
-            ? ReturnItem::where('branch_id', $filterBranchId)->sum('pur_subtotal')
-            : ($userBranchId == 1 ? ReturnItem::sum('pur_subtotal') : ReturnItem::where('branch_id', $userBranchId)->sum('pur_subtotal'));
+        // 2. Branch product IDs subquery (avoids fetching huge array when filtering by branch)
+        $branchProductIdsQuery = $branchId
+            ? DB::table('branch_products')->where('branch_id', $branchId)->select('product_id')
+            : null;
 
-        $dis = $discount - $returnDis;
-        $netSale = $saleCost - $returnSale;
-        $netPur = $purchaseCost - $returnPur;
-        $totalProfit = $netSale - $netPur;
-        $profit = $totalProfit - $dis;
-        $sale_amu = $total_inv - $profit;
-        $branchIdForStock = ($userBranchId == 1) ? $filterBranchId : $userBranchId;
-        if ($branchIdForStock) {
-            $productIds = BranchProduct::where('branch_id', $branchIdForStock)->pluck('product_id');
-            $stockProducts = Product::whereIn('id', $productIds)->where('is_service', 0)->with('unit')->get();
+        // 3. Product & Customer counts (2 queries)
+        $data['total_product'] = DB::table('products')
+            ->when($branchProductIdsQuery, fn ($q) => $q->whereIn('id', $branchProductIdsQuery))
+            ->count();
+
+        $data['total_customer'] = DB::table('customers')
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+            ->count();
+
+        // 4. ReturnTbl totals (1 query)
+        $returnTblStats = DB::table('return_tbls')
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+            ->selectRaw('COALESCE(SUM(total_return), 0) as total_return, COALESCE(SUM(discount_amount), 0) as discount_amount')
+            ->first();
+        $data['total_return_amount'] = (float) ($returnTblStats->total_return ?? 0);
+        $returnDis = (float) ($returnTblStats->discount_amount ?? 0);
+
+        // 5. ReturnItem totals (1 query)
+        $returnItemStats = DB::table('return_items')
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+            ->selectRaw('COALESCE(SUM(subtotal), 0) as subtotal, COALESCE(SUM(pur_subtotal), 0) as pur_subtotal')
+            ->first();
+        $returnSale = (float) ($returnItemStats->subtotal ?? 0);
+        $returnPur = (float) ($returnItemStats->pur_subtotal ?? 0);
+
+        // 6. Invoice & InvoiceItem totals (2 queries when fake_sale_percentage <= 0)
+        if ($hasFakeSale) {
+            $invBase = Invoice::when($branchId, fn ($q) => $q->where('branch_id', $branchId));
+            $allInvoices = (clone $invBase)->get();
+            $realInvoices = Invoice::filterRealInvoices($allInvoices);
+            $data['total_sale_due'] = (float) $realInvoices->sum('total_due');
+            $total_inv = (float) $realInvoices->sum('total_amount');
+            $discount = (float) $realInvoices->sum('discount_amount');
+            $data['inv_due'] = (float) $realInvoices->where('date', $today)->sum('total_due');
+            $data['total_invoice_count'] = $allInvoices->count();
+
+            $allInvItems = InvoiceItem::with('invoice:id,branch_id,created_at')
+                ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+                ->get();
+            $realInvItems = InvoiceItem::filterByFakeSale($allInvItems);
+            $saleCost = (float) $realInvItems->sum('inv_subtotal');
+            $purchaseCost = (float) $realInvItems->sum('pur_subtotal');
         } else {
-            $stockProducts = Product::where('is_service', 0)->with('unit')->get();
+            $invStats = DB::table('invoices')
+                ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+                ->selectRaw('
+                    COALESCE(SUM(total_due), 0) as total_sale_due,
+                    COALESCE(SUM(total_amount), 0) as total_inv,
+                    COALESCE(SUM(discount_amount), 0) as discount_amount,
+                    COALESCE(SUM(CASE WHEN date = ? THEN total_due ELSE 0 END), 0) as inv_due,
+                    COUNT(*) as total_invoice_count
+                ', [$today])
+                ->first();
+            $data['total_sale_due'] = (float) ($invStats->total_sale_due ?? 0);
+            $total_inv = (float) ($invStats->total_inv ?? 0);
+            $discount = (float) ($invStats->discount_amount ?? 0);
+            $data['inv_due'] = (float) ($invStats->inv_due ?? 0);
+            $data['total_invoice_count'] = (int) ($invStats->total_invoice_count ?? 0);
+
+            $itemStats = DB::table('invoice_items')
+                ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+                ->selectRaw('COALESCE(SUM(inv_subtotal), 0) as sale_cost, COALESCE(SUM(pur_subtotal), 0) as purchase_cost')
+                ->first();
+            $saleCost = (float) ($itemStats->sale_cost ?? 0);
+            $purchaseCost = (float) ($itemStats->purchase_cost ?? 0);
         }
 
-        $avail_stock = 0;
-        $avail_stock_sale = 0;
-        foreach ($stockProducts as $product) {
-            $fakeStockQty = product_fake_stock_val($product, $branchIdForStock);
-            $factor = ($product->unit && $product->unit->related_value) ? (float)$product->unit->related_value : 1;
-            if ($factor <= 0) $factor = 1;
+        $data['total_sale'] = $total_inv;
+        $data['total_invoice'] = $total_inv;
+        $data['total_return'] = $data['total_return_amount'];
+        $data['total_purchase'] = $total_pur;
+        $data['return_purchase'] = (float) DB::table('return_purchases')
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+            ->sum('total_return');
 
-            $unitCost = product_purchase_unit_cost($product, $branchIdForStock);
-            $sellingPriceUnit = ((float) $product->selling_price) / $factor;
+        // 7. Available Stock Valuation (1-2 SQL queries, 0 Product model hydration when fake_sale_percentage <= 0)
+        $avail_stock = 0.0;
+        $avail_stock_sale = 0.0;
+        if ($hasFakeSale) {
+            $stockProducts = Product::select('id', 'unit_id', 'purchase_price', 'selling_price', 'dis_selling_price', 'is_service')
+                ->where('is_service', 0)
+                ->when($branchProductIdsQuery, fn ($q) => $q->whereIn('id', $branchProductIdsQuery))
+                ->with('unit:id,related_value')
+                ->get();
+            $valuation = StockMetricsService::bulkStockValuation($stockProducts, $branchId);
+            $avail_stock = $valuation['purchase_value'];
+            $avail_stock_sale = $valuation['sale_value'];
+        } else {
+            $purSub = DB::table('purchase_items')
+                ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+                ->selectRaw('
+                    product_id,
+                    SUM(stock_qty) as actual_stock,
+                    SUM(CASE WHEN stock_qty > 0 THEN stock_qty ELSE 0 END) as active_stock_sum,
+                    SUM(CASE WHEN stock_qty > 0 THEN stock_qty * rate ELSE 0 END) as active_rate_val,
+                    SUM(main_qty) as all_main_qty,
+                    SUM(COALESCE(sub_qty, 0)) as all_sub_qty,
+                    SUM(subtotal) as all_subtotal
+                ')
+                ->groupBy('product_id');
 
-            $avail_stock += $fakeStockQty * $unitCost;
-            $avail_stock_sale += $fakeStockQty * $sellingPriceUnit;
+            $stockRows = DB::table('products')
+                ->leftJoin('units', 'units.id', '=', 'products.unit_id')
+                ->joinSub($purSub, 'pi', 'pi.product_id', '=', 'products.id')
+                ->where('products.is_service', 0)
+                ->when($branchProductIdsQuery, fn ($q) => $q->whereIn('products.id', $branchProductIdsQuery))
+                ->select(
+                    'products.purchase_price',
+                    'products.selling_price',
+                    'units.related_value',
+                    'pi.actual_stock',
+                    'pi.active_stock_sum',
+                    'pi.active_rate_val',
+                    'pi.all_main_qty',
+                    'pi.all_sub_qty',
+                    'pi.all_subtotal'
+                )
+                ->get();
+
+            foreach ($stockRows as $row) {
+                $stockQty = (float) ($row->actual_stock ?? 0);
+                if ($stockQty == 0.0) {
+                    continue;
+                }
+                $factor = ((float) ($row->related_value ?? 0) > 0) ? (float) $row->related_value : 1.0;
+                $activeStockSum = (float) ($row->active_stock_sum ?? 0);
+                if ($activeStockSum > 0) {
+                    $unitCost = ((float) $row->active_rate_val / $factor) / $activeStockSum;
+                } else {
+                    $totalPurQty = (float) $row->all_main_qty + ((float) $row->all_sub_qty / $factor);
+                    $totalPurSubtotal = (float) $row->all_subtotal;
+                    $unitCost = ($totalPurQty > 0 && $totalPurSubtotal > 0)
+                        ? ($totalPurSubtotal / $totalPurQty) / $factor
+                        : ((float) $row->purchase_price) / $factor;
+                }
+                $sellingPriceUnit = ((float) $row->selling_price) / $factor;
+                $avail_stock += $stockQty * $unitCost;
+                $avail_stock_sale += $stockQty * $sellingPriceUnit;
+            }
         }
 
         // When no sales have occurred yet, sync stock purchase valuation to total purchase amount
@@ -126,8 +193,60 @@ class DashboardController extends Controller
 
         $data['totalPrice'] = $avail_stock;
         $data['available_stock_sale_val'] = $avail_stock_sale;
+
+        // 8. Online order status summary counts (1 query instead of 13)
+        $onlineStats = DB::table('invoices')
+            ->where('sale_type', 'Online')
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+            ->selectRaw("
+                COUNT(*) as all_count,
+                SUM(CASE WHEN order_status = 'processing' THEN 1 ELSE 0 END) as processing,
+                SUM(CASE WHEN order_status = 'rts' THEN 1 ELSE 0 END) as rts,
+                SUM(CASE WHEN order_status = 'in_review' THEN 1 ELSE 0 END) as in_review,
+                SUM(CASE WHEN order_status IN ('pending', 'pending_courier') THEN 1 ELSE 0 END) as pending_courier,
+                SUM(CASE WHEN order_status = 'in_transit' THEN 1 ELSE 0 END) as in_transit,
+                SUM(CASE WHEN consignment_id IS NOT NULL AND consignment_id != '' THEN 1 ELSE 0 END) as all_in_courier,
+                SUM(CASE WHEN order_status IN ('on_hold', 'hold') THEN 1 ELSE 0 END) as on_hold,
+                SUM(CASE WHEN order_status = 'delivered' THEN 1 ELSE 0 END) as delivered,
+                SUM(CASE WHEN order_status IN ('partial', 'partial_delivered') THEN 1 ELSE 0 END) as partial,
+                SUM(CASE WHEN order_status = 'pending_return' THEN 1 ELSE 0 END) as pending_return,
+                SUM(CASE WHEN status = 2 OR order_status = 'returned' THEN 1 ELSE 0 END) as returned,
+                SUM(CASE WHEN order_status IN ('cancelled', 'cancelled_approval_pending') THEN 1 ELSE 0 END) as cancelled
+            ")
+            ->first();
+
+        $data['online_order_counts'] = [
+            'all'             => (int) ($onlineStats->all_count ?? 0),
+            'processing'      => (int) ($onlineStats->processing ?? 0),
+            'rts'             => (int) ($onlineStats->rts ?? 0),
+            'in_review'       => (int) ($onlineStats->in_review ?? 0),
+            'pending_courier' => (int) ($onlineStats->pending_courier ?? 0),
+            'in_transit'      => (int) ($onlineStats->in_transit ?? 0),
+            'all_in_courier'  => (int) ($onlineStats->all_in_courier ?? 0),
+            'on_hold'         => (int) ($onlineStats->on_hold ?? 0),
+            'delivered'       => (int) ($onlineStats->delivered ?? 0),
+            'partial'         => (int) ($onlineStats->partial ?? 0),
+            'pending_return'  => (int) ($onlineStats->pending_return ?? 0),
+            'returned'        => (int) ($onlineStats->returned ?? 0),
+            'cancelled'       => (int) ($onlineStats->cancelled ?? 0),
+        ];
+
+        // 9. Top Selling Products + bulk stock metrics (1 query + 0 if empty)
+        $topSelling = InvoiceItem::select('product_id', DB::raw('SUM(main_qty) as total_qty'))
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+            ->groupBy('product_id')
+            ->orderBy('total_qty', 'desc')
+            ->limit(10)
+            ->with(['product:id,name,barcode,images,selling_price,unit_id,is_service', 'product.unit:id,name,related_unit_id,related_value', 'product.unit.related_unit:id,name'])
+            ->get();
+
+        $topProducts = $topSelling->pluck('product')->filter();
+        $data['top_selling_products'] = $topSelling;
+        $data['top_selling_metrics'] = $topProducts->isNotEmpty()
+            ? StockMetricsService::bulkProductMetrics($topProducts, $branchId)
+            : [];
+
         $items = $this->getDashboardData('Today');
-        $branch_id = session('branch_id');
 
         return view('backend.pages.dashboard.index', $data, ['data' => $items, 'filter' => 'Today']);
     }
@@ -190,82 +309,122 @@ public static function getRealSum($query, $column)
         }
 
         $dateRange = [$sdate, $edate];
-        $userBranchId = auth()->user()->branch_id;
+        $user = auth()->user();
+        $userBranchId = $user->branch_id;
         $filterBranchId = session('branch_filter_id', null);
+        $branchId = ($userBranchId == 1) ? $filterBranchId : $userBranchId;
+        $hasFakeSale = (float) ($user->fake_sale_percentage ?? 0) > 0;
 
-        $total_sale_today = 0;
-        $totalpurchase = 0;
-        $totalExpense = 0;
+        if ($hasFakeSale) {
+            $invItems = InvoiceItem::with('invoice:id,branch_id,created_at')
+                ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+                ->whereBetween('date', $dateRange)
+                ->get();
+            $realInvItems = InvoiceItem::filterByFakeSale($invItems);
+            $saleCost = (float) $realInvItems->sum('inv_subtotal');
+            $purchaseCost = (float) $realInvItems->sum('pur_subtotal');
 
-        if ($userBranchId == 1) {
-            if ($filterBranchId) {
-                $grossSale = InvoiceItem::getFakeSum(InvoiceItem::where('branch_id', $filterBranchId)->whereBetween('date', $dateRange), 'inv_subtotal');
-                $returnSale = ReturnItem::where('branch_id', $filterBranchId)->whereBetween('date', $dateRange)->sum('subtotal');
-                $discount = Invoice::getFakeSum(Invoice::where('branch_id', $filterBranchId)->whereBetween('date', $dateRange), 'discount_amount');
-                $total_sale_today = max(0, $grossSale - $returnSale - $discount);
-                $totalpurchase = Purchase::where('branch_id', $filterBranchId)->whereBetween('date', $dateRange)->sum('total_amount');
-                $totalExpense = Expense::where('branch_id', $filterBranchId)->whereBetween('date', $dateRange)->sum('amount');
-            } else {
-                $grossSale = InvoiceItem::getFakeSum(InvoiceItem::whereBetween('date', $dateRange), 'inv_subtotal');
-                $returnSale = ReturnItem::whereBetween('date', $dateRange)->sum('subtotal');
-                $discount = Invoice::getFakeSum(Invoice::query()->whereBetween('date', $dateRange), 'discount_amount');
-                $total_sale_today = max(0, $grossSale - $returnSale - $discount);
-                $totalpurchase = Purchase::whereBetween('date', $dateRange)->sum('total_amount');
-                $totalExpense = Expense::whereBetween('date', $dateRange)->sum('amount');
-            }
+            $discount = (float) Invoice::getFakeSum(
+                Invoice::when($branchId, fn ($q) => $q->where('branch_id', $branchId))->whereBetween('date', $dateRange),
+                'discount_amount'
+            );
         } else {
-            $grossSale = InvoiceItem::getFakeSum(InvoiceItem::where('branch_id', $userBranchId)->whereBetween('date', $dateRange), 'inv_subtotal');
-            $returnSale = ReturnItem::where('branch_id', $userBranchId)->whereBetween('date', $dateRange)->sum('subtotal');
-            $discount = Invoice::getFakeSum(Invoice::where('branch_id', $userBranchId)->whereBetween('date', $dateRange), 'discount_amount');
-            $total_sale_today = max(0, $grossSale - $returnSale - $discount);
-            $totalpurchase = Purchase::where('branch_id', $userBranchId)->whereBetween('date', $dateRange)->sum('total_amount');
-            $totalExpense = Expense::where('branch_id', $userBranchId)->whereBetween('date', $dateRange)->sum('amount');
+            $itemStats = DB::table('invoice_items')
+                ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+                ->whereBetween('date', $dateRange)
+                ->selectRaw('COALESCE(SUM(inv_subtotal), 0) as sale_cost, COALESCE(SUM(pur_subtotal), 0) as purchase_cost')
+                ->first();
+            $saleCost = (float) ($itemStats->sale_cost ?? 0);
+            $purchaseCost = (float) ($itemStats->purchase_cost ?? 0);
+
+            $discount = (float) DB::table('invoices')
+                ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+                ->whereBetween('date', $dateRange)
+                ->sum('discount_amount');
         }
+
+        $returnItemStats = DB::table('return_items')
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+            ->whereBetween('date', $dateRange)
+            ->selectRaw('COALESCE(SUM(subtotal), 0) as return_sale, COALESCE(SUM(pur_subtotal), 0) as return_pur')
+            ->first();
+        $returnSale = (float) ($returnItemStats->return_sale ?? 0);
+        $returnPur = (float) ($returnItemStats->return_pur ?? 0);
+
+        $returnDis = (float) DB::table('return_tbls')
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+            ->whereBetween('date', $dateRange)
+            ->sum('discount_amount');
+
+        $totalpurchase = (float) DB::table('purchases')
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+            ->whereBetween('date', $dateRange)
+            ->sum('total_amount');
+
+        $totalExpense = (float) DB::table('expenses')
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+            ->whereBetween('date', $dateRange)
+            ->sum('amount');
+
+        $total_sale_today = max(0, $saleCost - $returnSale - $discount);
+        $profit = ($saleCost - $returnSale) - ($purchaseCost - $returnPur) - ($discount - $returnDis);
 
         return [
             'sale'       => $total_sale_today,
             'purchase'   => $totalpurchase,
             'expense'    => $totalExpense,
-            'profit'     => $this->calculateProfit($dateRange),
+            'profit'     => $profit,
         ];
     }
 
     private function calculateProfit($dateRange)
     {
-        $userBranchId = auth()->user()->branch_id;
+        $user = auth()->user();
+        $userBranchId = $user->branch_id;
         $filterBranchId = session('branch_filter_id', null);
+        $branchId = ($userBranchId == 1) ? $filterBranchId : $userBranchId;
+        $hasFakeSale = (float) ($user->fake_sale_percentage ?? 0) > 0;
 
-        if ($userBranchId == 1) {
-            if ($filterBranchId) {
-                $saleCost = InvoiceItem::getFakeSum(InvoiceItem::where('branch_id', $filterBranchId)->whereBetween('date', $dateRange), 'inv_subtotal');
-                $purchaseCost = InvoiceItem::getFakeSum(InvoiceItem::where('branch_id', $filterBranchId)->whereBetween('date', $dateRange), 'pur_subtotal');
-                $returnSale = ReturnItem::where('branch_id', $filterBranchId)->whereBetween('date', $dateRange)->sum('subtotal');
-                $returnPur = ReturnItem::where('branch_id', $filterBranchId)->whereBetween('date', $dateRange)->sum('pur_subtotal');
-                $discount = Invoice::getFakeSum(Invoice::where('branch_id', $filterBranchId)->whereBetween('date', $dateRange), 'discount_amount');
-                $returnDis = ReturnTbl::where('branch_id', $filterBranchId)->whereBetween('date', $dateRange)->sum('discount_amount');
-            } else {
-                $saleCost = InvoiceItem::getFakeSum(InvoiceItem::whereBetween('date', $dateRange), 'inv_subtotal');
-                $purchaseCost = InvoiceItem::getFakeSum(InvoiceItem::whereBetween('date', $dateRange), 'pur_subtotal');
-                $returnSale = ReturnItem::whereBetween('date', $dateRange)->sum('subtotal');
-                $returnPur = ReturnItem::whereBetween('date', $dateRange)->sum('pur_subtotal');
-                $discount = Invoice::getFakeSum(Invoice::query()->whereBetween('date', $dateRange), 'discount_amount');
-                $returnDis = ReturnTbl::whereBetween('date', $dateRange)->sum('discount_amount');
-            }
+        if ($hasFakeSale) {
+            $invItems = InvoiceItem::with('invoice:id,branch_id,created_at')
+                ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+                ->whereBetween('date', $dateRange)
+                ->get();
+            $realInvItems = InvoiceItem::filterByFakeSale($invItems);
+            $saleCost = (float) $realInvItems->sum('inv_subtotal');
+            $purchaseCost = (float) $realInvItems->sum('pur_subtotal');
+            $discount = (float) Invoice::getFakeSum(
+                Invoice::when($branchId, fn ($q) => $q->where('branch_id', $branchId))->whereBetween('date', $dateRange),
+                'discount_amount'
+            );
         } else {
-            $saleCost = InvoiceItem::getFakeSum(InvoiceItem::where('branch_id', $userBranchId)->whereBetween('date', $dateRange), 'inv_subtotal');
-            $purchaseCost = InvoiceItem::getFakeSum(InvoiceItem::where('branch_id', $userBranchId)->whereBetween('date', $dateRange), 'pur_subtotal');
-            $returnSale = ReturnItem::where('branch_id', $userBranchId)->whereBetween('date', $dateRange)->sum('subtotal');
-            $returnPur = ReturnItem::where('branch_id', $userBranchId)->whereBetween('date', $dateRange)->sum('pur_subtotal');
-            $discount = Invoice::getFakeSum(Invoice::where('branch_id', $userBranchId)->whereBetween('date', $dateRange), 'discount_amount');
-            $returnDis = ReturnTbl::where('branch_id', $userBranchId)->whereBetween('date', $dateRange)->sum('discount_amount');
+            $itemStats = DB::table('invoice_items')
+                ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+                ->whereBetween('date', $dateRange)
+                ->selectRaw('COALESCE(SUM(inv_subtotal), 0) as sale_cost, COALESCE(SUM(pur_subtotal), 0) as purchase_cost')
+                ->first();
+            $saleCost = (float) ($itemStats->sale_cost ?? 0);
+            $purchaseCost = (float) ($itemStats->purchase_cost ?? 0);
+            $discount = (float) DB::table('invoices')
+                ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+                ->whereBetween('date', $dateRange)
+                ->sum('discount_amount');
         }
 
-        $netSale = $saleCost - $returnSale;
-        $netPur = $purchaseCost - $returnPur;
-        $dis = $discount - $returnDis;
-        $totalProfit = $netSale - $netPur;
-        $profit = $totalProfit - $dis;
-        return $profit;
+        $returnItemStats = DB::table('return_items')
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+            ->whereBetween('date', $dateRange)
+            ->selectRaw('COALESCE(SUM(subtotal), 0) as return_sale, COALESCE(SUM(pur_subtotal), 0) as return_pur')
+            ->first();
+        $returnSale = (float) ($returnItemStats->return_sale ?? 0);
+        $returnPur = (float) ($returnItemStats->return_pur ?? 0);
+
+        $returnDis = (float) DB::table('return_tbls')
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+            ->whereBetween('date', $dateRange)
+            ->sum('discount_amount');
+
+        return ($saleCost - $returnSale) - ($purchaseCost - $returnPur) - ($discount - $returnDis);
     }
 
 

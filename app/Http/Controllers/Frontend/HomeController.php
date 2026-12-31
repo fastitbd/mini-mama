@@ -200,7 +200,7 @@ class HomeController extends Controller
     /**
      * Map a Database Product model to array format for views
      */
-    protected function formatProductModel($dbProduct, bool $includeVariationDetails = false)
+    protected function formatProductModel($dbProduct, bool $includeVariationDetails = false, ?array $preloadedStockMap = null, ?array $preloadedVarStockMap = null)
     {
         $catSlug = $dbProduct->category ? ($dbProduct->category->slug ?: strtolower(str_replace(' ', '-', $dbProduct->category->name))) : 'clothing';
         $brandName = $dbProduct->brand?->name ?: (function_exists('get_setting') && get_setting('com_name') ? get_setting('com_name') : 'Mini Mama');
@@ -209,10 +209,26 @@ class HomeController extends Controller
             $dbProduct->loadMissing(['color', 'size', 'variations.color', 'variations.size']);
         }
 
-        $stockQty = $this->resolveRealProductStock($dbProduct);
-        $hasPurchasesWithVar = $includeVariationDetails && \App\Models\PurchaseItem::where('product_id', $dbProduct->id)
-            ->whereNotNull('product_variation_id')
-            ->exists();
+        if ($preloadedStockMap !== null) {
+            if ((int) ($dbProduct->is_service ?? 0) === 1) {
+                $stockQty = 999.0;
+            } else {
+                $entry = $preloadedStockMap[(int) $dbProduct->id] ?? null;
+                $stockQty = ($entry && $entry['has_purchases'])
+                    ? (float) $entry['total_stock']
+                    : (isset($dbProduct->main_qty) ? max(0.0, (float) $dbProduct->main_qty) : 0.0);
+            }
+        } else {
+            $stockQty = $this->resolveRealProductStock($dbProduct);
+        }
+
+        if ($includeVariationDetails) {
+            $varStockMap = $preloadedVarStockMap ?? \App\Services\StockMetricsService::bulkVariationStocks((int) $dbProduct->id);
+            $hasPurchasesWithVar = !empty($varStockMap);
+        } else {
+            $varStockMap = [];
+            $hasPurchasesWithVar = false;
+        }
 
         $variationsMatrix = [];
         $colorOptionsMap = [];
@@ -224,7 +240,7 @@ class HomeController extends Controller
                 $colorName = trim((string)($v->color?->color ?? ''));
                 $sizeName = trim((string)($v->size?->size ?? ''));
                 $vStock = $hasPurchasesWithVar
-                    ? max(0.0, (float) \App\Models\PurchaseItem::where('product_id', $dbProduct->id)->where('product_variation_id', $v->id)->sum('stock_qty'))
+                    ? (float) ($varStockMap[(int) $v->id] ?? 0.0)
                     : $stockQty;
 
                 $variationsMatrix[] = [
@@ -346,8 +362,10 @@ class HomeController extends Controller
     {
         $categories = $this->getCategories();
         
-        $dbProducts = \App\Models\Product::active()->with(['category', 'subCategory', 'brand'])->get()->map(function($p) {
-            return $this->formatProductModel($p);
+        $dbProductModels = \App\Models\Product::active()->with(['category', 'subCategory', 'brand'])->get();
+        $stockMap = \App\Services\StockMetricsService::bulkFrontendStocks($dbProductModels->pluck('id')->all());
+        $dbProducts = $dbProductModels->map(function($p) use ($stockMap) {
+            return $this->formatProductModel($p, false, $stockMap);
         })->toArray();
 
         $allProducts = array_merge($dbProducts, $this->getRecommendedProducts(), $this->getFlashSaleProducts());
@@ -399,12 +417,18 @@ class HomeController extends Controller
         $dbProduct = \App\Models\Product::with(['category', 'brand', 'color', 'size', 'variations.color', 'variations.size'])->find($id);
 
         if ($dbProduct) {
-            $product = $this->formatProductModel($dbProduct, true);
-            $relatedProducts = \App\Models\Product::active()
+            $relatedModels = \App\Models\Product::active()
+                ->with(['category', 'brand'])
                 ->where('id', '!=', $dbProduct->id)
                 ->take(6)
-                ->get()
-                ->map(fn($p) => $this->formatProductModel($p))
+                ->get();
+            $productIdsForStock = $relatedModels->pluck('id')->push($dbProduct->id)->all();
+            $stockMap = \App\Services\StockMetricsService::bulkFrontendStocks($productIdsForStock);
+            $varStockMap = \App\Services\StockMetricsService::bulkVariationStocks((int) $dbProduct->id);
+
+            $product = $this->formatProductModel($dbProduct, true, $stockMap, $varStockMap);
+            $relatedProducts = $relatedModels
+                ->map(fn($p) => $this->formatProductModel($p, false, $stockMap))
                 ->toArray();
             if (empty($relatedProducts)) {
                 $allRec = $this->getRecommendedProducts();
@@ -515,8 +539,10 @@ class HomeController extends Controller
         $query = $request->get('q', '');
         $categories = $this->getCategories();
 
-        $dbProducts = \App\Models\Product::active()->with(['category', 'subCategory', 'brand'])->get()->map(function($p) {
-            return $this->formatProductModel($p);
+        $dbProductModels = \App\Models\Product::active()->with(['category', 'subCategory', 'brand'])->get();
+        $stockMap = \App\Services\StockMetricsService::bulkFrontendStocks($dbProductModels->pluck('id')->all());
+        $dbProducts = $dbProductModels->map(function($p) use ($stockMap) {
+            return $this->formatProductModel($p, false, $stockMap);
         })->toArray();
 
         $allProducts = array_merge($dbProducts, $this->getRecommendedProducts(), $this->getFlashSaleProducts());

@@ -322,17 +322,32 @@
                                 @endphp
                                 @forelse($products as $data)
                                     @php
-                                        $purchased_qty = purchased_qty($data);
-                                        $invoiced_qty = invoiced_qty($data);
-                                        $stock_qty = product_stock($data);
-                                        $stock_transfer_qty = stock_transfer_qty($data);
-                                        $stock_receive_qty = stock_receive_qty($data);
-                                        $returned_qty = returned_qty($data);
-                                        $damaged_qty = damaged_qty($data);
-                                        $adjust_in = adjust_in($data);
-                                        $adjust_out = adjust_out($data);
-                                        $return_pur_qty = return_pur_qty($data);
-                                        // dd($stock_qty);
+                                        $m = $stockMetrics[(int) $data->id] ?? null;
+                                        if ($m) {
+                                            $purchased_qty = $m['purchased_qty'];
+                                            $invoiced_qty = $m['invoiced_qty'];
+                                            $stock_qty = $m['stock_formatted'];
+                                            $stock_transfer_qty = $m['transfer_qty'];
+                                            $stock_receive_qty = $m['receive_qty'];
+                                            $returned_qty = $m['returned_qty'];
+                                            $damaged_qty = $m['damaged_qty'];
+                                            $adjust_in = $m['adjust_in'];
+                                            $adjust_out = $m['adjust_out'];
+                                            $return_pur_qty = $m['return_pur_qty'];
+                                            $current_fake_stock_val = (float) $m['fake_stock_val'];
+                                        } else {
+                                            $purchased_qty = purchased_qty($data);
+                                            $invoiced_qty = invoiced_qty($data);
+                                            $stock_qty = product_stock($data);
+                                            $stock_transfer_qty = stock_transfer_qty($data);
+                                            $stock_receive_qty = stock_receive_qty($data);
+                                            $returned_qty = returned_qty($data);
+                                            $damaged_qty = damaged_qty($data);
+                                            $adjust_in = adjust_in($data);
+                                            $adjust_out = adjust_out($data);
+                                            $return_pur_qty = return_pur_qty($data);
+                                            $current_fake_stock_val = product_fake_stock_val($data);
+                                        }
 
                                         $row_purchase += (float) $purchased_qty;
                                         $row_sale     += (float) $invoiced_qty;
@@ -341,10 +356,10 @@
                                         $row_damage   += (float) $damaged_qty;
                                         $row_adjust_in_total   += (float) $adjust_in;
                                         $row_adjust_out_total   += (float) $adjust_out;
-                                        
+
                                         $row_factor = ($data->unit && $data->unit->related_value) ? (float)$data->unit->related_value : 1;
                                         if ($row_factor <= 0) $row_factor = 1;
-                                        $row_stock_qty += (product_fake_stock_val($data) / $row_factor);
+                                        $row_stock_qty += ($current_fake_stock_val / $row_factor);
                                     @endphp
                                     <tr>
                                         <td class="table_data_style_left">{{ $loop->index + 1 }}</td>

@@ -51,8 +51,8 @@
                 <div class="card-body pt-1">
                     <form action="{{ route('product.index') }}" method="GET">
                         @php
-                            $categories = App\Models\Category::get();
-                            $produc = App\Models\Product::get();
+                            $categories = $categories ?? collect();
+                            $produc = $produc ?? collect();
                         @endphp
                         <div class="row">
 
@@ -160,31 +160,8 @@
                             <tbody>
                                 @forelse($products as $data)
                                     @php
-                                        $count_inv = App\Models\InvoiceItem::where('product_id', $data->id)->count();
-                                        $count_pur = App\Models\PurchaseItem::where('product_id', $data->id)->count();
-
-                                        $userBranchId = auth()->user()->branch_id;
-                                        $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
-
-                                        if ($userBranchId == 1) {
-                                            if ($filterBranchId) {
-                                                $branch_product = App\Models\BranchProduct::where(
-                                                    'branch_id',
-                                                    $filterBranchId,
-                                                )
-                                                    ->where('product_id', $data->id)
-                                                    ->get();
-                                            } else {
-                                                $branch_product = App\Models\BranchProduct::where(
-                                                    'product_id',
-                                                    $data->id,
-                                                )->get();
-                                            }
-                                        } else {
-                                            $branch_product = App\Models\BranchProduct::where('product_id', $data->id)
-                                                ->where('branch_id', $userBranchId)
-                                                ->get();
-                                        }
+                                        $count_inv = (int) ($invoiceItemCounts[$data->id] ?? 0);
+                                        $count_pur = (int) ($purchaseItemCounts[$data->id] ?? 0);
                                     @endphp
                                     <tr>
                                         <td class="table_data_style_left" style="text-align: center;">
