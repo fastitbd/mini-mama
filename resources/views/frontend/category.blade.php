@@ -173,6 +173,7 @@
                                 'name' => $prod['name'],
                                 'price' => (float)$prod['price'],
                                 'image' => $prod['image_primary'],
+                                'stock_qty' => (int)(!empty($prod['is_service']) ? 999 : ($prod['stock_qty'] ?? 0)),
                             ];
                         @endphp
                         <div class="product-card cat-prod-card" data-name="{{ strtolower($prod['name']) }}" data-price="{{ (float)$prod['price'] }}" style="display: flex; flex-direction: column; background: #ffffff; position: relative;">
@@ -193,10 +194,10 @@
                                     </span>
                                 @endif
 
-                                <!-- Quick Add Bar -->
-                                <div class="quick-add-trigger" onclick="openQuickModal({{ json_encode($prod) }})" style="position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.85); color: #fff; padding: 9px 0; text-align: center; font-size: 11px; font-weight: 800; text-transform: uppercase; cursor: pointer;">
-                                    <i class="fa-solid fa-bag-shopping" style="margin-right: 4px;"></i> QUICK ADD
-                                </div>
+                                <!-- Add to Cart Bar -->
+                                <button type="button" class="quick-add-trigger" onclick="event.preventDefault(); event.stopPropagation(); addToBag({{ json_encode($cItem) }})" style="position: absolute; bottom: 0; left: 0; right: 0; width: 100%; border: none; background: linear-gradient(90deg, #FF1E74 0%, #D80B65 100%); color: #fff; padding: 9px 0; text-align: center; font-size: 11px; font-weight: 800; text-transform: uppercase; cursor: pointer;">
+                                    <i class="fa-solid fa-cart-shopping" style="margin-right: 4px;"></i> Add to Cart
+                                </button>
                             </div>
 
                             <div class="product-info-box" style="padding: 10px 4px 4px;">

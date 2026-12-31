@@ -368,7 +368,9 @@ class HomeController extends Controller
             return $this->formatProductModel($p, false, $stockMap);
         })->toArray();
 
-        $allProducts = array_merge($dbProducts, $this->getRecommendedProducts(), $this->getFlashSaleProducts());
+        $allProducts = !empty($dbProducts)
+            ? $dbProducts
+            : array_merge($this->getRecommendedProducts(), $this->getFlashSaleProducts());
         
         $dbCategory = null;
         if ($slug && $slug !== 'all') {
@@ -545,7 +547,9 @@ class HomeController extends Controller
             return $this->formatProductModel($p, false, $stockMap);
         })->toArray();
 
-        $allProducts = array_merge($dbProducts, $this->getRecommendedProducts(), $this->getFlashSaleProducts());
+        $allProducts = !empty($dbProducts)
+            ? $dbProducts
+            : array_merge($this->getRecommendedProducts(), $this->getFlashSaleProducts());
 
         $filtered = collect($allProducts)->filter(function($p) use ($query) {
             return str_contains(strtolower($p['name']), strtolower($query)) ||
