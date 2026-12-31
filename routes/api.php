@@ -25,3 +25,7 @@ Route::get('/categories', [ApiController::class, 'categories']);
 Route::get('/brands', [ApiController::class, 'brands']);
 Route::get('/customers', [ApiController::class, 'customers']);
 Route::get('/suppliers', [ApiController::class, 'suppliers']);
+
+// Extracted Mini & Mama SQL dataset preview & branch sync API
+Route::get('/import-data/preview', [ApiController::class, 'previewImportData']);
+Route::post('/import-data/sync', [ApiController::class, 'syncImportData']);
