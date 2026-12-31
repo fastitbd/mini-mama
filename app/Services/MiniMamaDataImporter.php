@@ -302,8 +302,7 @@ class MiniMamaDataImporter
                     $existing = null;
                     if ($barcode !== null) {
                         $existing = DB::table('products')->where('barcode', $barcode)->first();
-                    }
-                    if (!$existing) {
+                    } else {
                         $existing = DB::table('products')
                             ->whereRaw('LOWER(name) = ?', [strtolower($name)])
                             ->first();
