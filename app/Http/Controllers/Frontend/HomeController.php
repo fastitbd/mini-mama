@@ -206,7 +206,11 @@ class HomeController extends Controller
         $brandName = $dbProduct->brand?->name ?: (function_exists('get_setting') && get_setting('com_name') ? get_setting('com_name') : 'Mini Mama');
 
         if ($includeVariationDetails) {
-            $dbProduct->loadMissing(['color', 'size', 'variations.color', 'variations.size']);
+            $relations = ['color', 'size', 'variations.color', 'variations.size'];
+            if (\Illuminate\Support\Facades\Schema::hasTable('product_images')) {
+                $relations[] = 'productImages';
+            }
+            $dbProduct->loadMissing($relations);
         }
 
         if ($preloadedStockMap !== null) {
@@ -235,10 +239,40 @@ class HomeController extends Controller
         $sizeOptionsMap = [];
 
         $loadedVariations = ($dbProduct->relationLoaded('variations')) ? $dbProduct->variations : collect();
+        $galleryItems = [];
+        $seenGalleryUrls = [];
+
+        $pushGalleryItem = function (string $url, string $label = '', $variationId = null, $colorId = null, $sizeId = null) use (&$galleryItems, &$seenGalleryUrls) {
+            $url = trim($url);
+            if ($url === '' || isset($seenGalleryUrls[$url])) {
+                return;
+            }
+            $seenGalleryUrls[$url] = true;
+            $galleryItems[] = [
+                'url' => $url,
+                'label' => $label,
+                'variation_id' => $variationId,
+                'color_id' => $colorId,
+                'size_id' => $sizeId,
+            ];
+        };
+
+        // 1. Primary cover image first
+        $primaryImgUrl = $dbProduct->image_url;
+        $pushGalleryItem($primaryImgUrl, '');
+
+        // 2. Additional uploaded product gallery images
+        if ($dbProduct->relationLoaded('productImages') && $dbProduct->productImages->isNotEmpty()) {
+            foreach ($dbProduct->productImages as $gImg) {
+                $pushGalleryItem($gImg->image_url, '');
+            }
+        }
+
         if ($loadedVariations->isNotEmpty()) {
             foreach ($loadedVariations as $v) {
                 $colorName = trim((string)($v->color?->color ?? ''));
                 $sizeName = trim((string)($v->size?->size ?? ''));
+                $vImageUrl = $v->image_url;
                 $vStock = $hasPurchasesWithVar
                     ? (float) ($varStockMap[(int) $v->id] ?? 0.0)
                     : $stockQty;
@@ -251,7 +285,13 @@ class HomeController extends Controller
                     'size_id' => $v->size_id,
                     'size_name' => $sizeName,
                     'stock_qty' => $vStock,
+                    'image_url' => $vImageUrl,
                 ];
+
+                if ($vImageUrl) {
+                    $vLbl = trim(implode(' / ', array_filter([$colorName, $sizeName])));
+                    $pushGalleryItem($vImageUrl, $vLbl, $v->id, $v->color_id, $v->size_id);
+                }
 
                 if ($colorName !== '') {
                     $cKey = strtolower($colorName);
@@ -261,7 +301,10 @@ class HomeController extends Controller
                             'name' => $colorName,
                             'hex' => $this->resolveColorHex($colorName),
                             'stock_qty' => 0.0,
+                            'image_url' => $vImageUrl ?: null,
                         ];
+                    } elseif (empty($colorOptionsMap[$cKey]['image_url']) && $vImageUrl) {
+                        $colorOptionsMap[$cKey]['image_url'] = $vImageUrl;
                     }
                     if ($hasPurchasesWithVar) {
                         $colorOptionsMap[$cKey]['stock_qty'] += $vStock;
@@ -277,7 +320,10 @@ class HomeController extends Controller
                             'id' => $v->size_id,
                             'name' => $sizeName,
                             'stock_qty' => 0.0,
+                            'image_url' => $vImageUrl ?: null,
                         ];
+                    } elseif (empty($sizeOptionsMap[$sKey]['image_url']) && $vImageUrl) {
+                        $sizeOptionsMap[$sKey]['image_url'] = $vImageUrl;
                     }
                     if ($hasPurchasesWithVar) {
                         $sizeOptionsMap[$sKey]['stock_qty'] += $vStock;
@@ -342,8 +388,9 @@ class HomeController extends Controller
             'reviews_count' => 0,
             'sold_count' => '5.2k',
             'claimed_pct' => 65,
-            'image_primary' => $dbProduct->image_url,
-            'image_hover' => $dbProduct->image_url,
+            'image_primary' => $primaryImgUrl,
+            'image_hover' => $galleryItems[1]['url'] ?? $primaryImgUrl,
+            'gallery_images' => $galleryItems,
             'colors' => $colors,
             'color_options' => $colorOptions,
             'sizes' => $sizes,
@@ -416,7 +463,11 @@ class HomeController extends Controller
     public function product($id)
     {
         $categories = $this->getCategories();
-        $dbProduct = \App\Models\Product::with(['category', 'brand', 'color', 'size', 'variations.color', 'variations.size'])->find($id);
+        $productRelations = ['category', 'brand', 'color', 'size', 'variations.color', 'variations.size'];
+        if (\Illuminate\Support\Facades\Schema::hasTable('product_images')) {
+            $productRelations[] = 'productImages';
+        }
+        $dbProduct = \App\Models\Product::with($productRelations)->find($id);
 
         if ($dbProduct) {
             $relatedModels = \App\Models\Product::active()

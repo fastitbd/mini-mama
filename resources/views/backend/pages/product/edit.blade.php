@@ -335,20 +335,12 @@
                                  <textarea class="form-control summernote" id="description" name="description" rows="4">{!! $data->description !!}</textarea>
                              </div>
 
-                            {{-- Image --}}
-                            <div class="mt-2 col-md-6">
-                                <label for="image" class="form-label fw-bold">Product
-                                    Images</label>
-                                <input class="form-control image-uploadify" type="file" name="images"
-                                    accept="image/*" onchange="readURL(this);">
-                            </div>
-
-                            <div class="mt-2 col-md-6">
-                                <img id="image"
-                                    src="{{ !empty($data->images) ? asset('public/uploads/products/' . $data->images) : asset('backend/images/no_images.png') }}"
-                                    width="120px" style="border-radius: 5px" height="80px" />
-                                <input type="hidden" name="old_image" value="{{ $data->images }}">
-                            </div>
+                            {{-- Product Images, Multi-Image Gallery & Variation-wise Images --}}
+                            @include('backend.pages.product._media_upload_section', [
+                                'product' => $data,
+                                'galleryImages' => $galleryImages ?? collect(),
+                                'existingVariations' => $existingVariations ?? collect(),
+                            ])
 
                             @if (auth()->user()->branch_id == 1)
                                 <div class="mt-2 col-md-12">
@@ -701,7 +693,6 @@
                     ]
                 });
             }
-        $(document).ready(function() {
             // Attach input/change event listeners for all price & discount fields
             $('#purchase_price, #selling_price, #discount_price, #discount').on('input change', function() {
                 var purchasePrice = parseFloat($('#purchase_price').val()) || 0;

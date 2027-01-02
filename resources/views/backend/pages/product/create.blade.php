@@ -269,17 +269,12 @@
                                  <textarea class="form-control summernote" id="description" name="description" rows="4"></textarea>
                              </div>
 
-                            {{-- Image --}}
-                            <div class="mt-2 col-md-6 ">
-                                <label for="image" class="form-label fw-bold">{{ __('Product Images') }}</label>
-                                <input class="form-control image-uploadify" type="file" name="images"
-                                    accept="image/*" onchange="readURL(this);">
-                            </div>
-
-                            <div class="mt-2 col-md-6 ">
-                                <img id="image" style="border-radius: 5px"
-                                    src="{{ asset('backend/images/no_images.png') }}" width="120px" height="80px" />
-                            </div>
+                            {{-- Product Images, Multi-Image Gallery & Variation-wise Images --}}
+                            @include('backend.pages.product._media_upload_section', [
+                                'product' => null,
+                                'galleryImages' => collect(),
+                                'existingVariations' => collect(),
+                            ])
                             @if (auth()->user()->branch_id == 1)
                                 <div class="mt-2 col-md-12">
                                     <label class="form-label fw-bold">{{ __('Branch *') }}</label>

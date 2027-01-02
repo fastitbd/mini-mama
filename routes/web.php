@@ -439,6 +439,8 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified',
         Route::post('/multiple/barcode/print', 'print')->name('multiple.barcode-print')->withoutMiddleware('permission');
         Route::post('/product/update-description/{id}', 'updateDescription')->name('product.update-description');
         Route::post('/product/bulk-section', 'bulkSection')->name('product.bulk-section');
+        Route::post('/product/gallery-image/{id}/delete', 'deleteGalleryImage')->name('product.gallery-image.delete');
+        Route::post('/product/variation-image/{id}/delete', 'deleteVariationImage')->name('product.variation-image.delete');
     });
 
     Route::post('store-section/seed-demo', [StoreSectionController::class, 'seedDemoData'])->name('store-section.seed-demo');

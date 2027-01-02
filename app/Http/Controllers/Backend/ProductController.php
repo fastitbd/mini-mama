@@ -6,6 +6,7 @@ use App\Models\Unit;
 use App\Models\Brand;
 use App\Models\Branch;
 use App\Models\Product;
+use App\Models\ProductImage;
 use App\Models\Category;
 use App\Models\SubCategory;
 use App\Models\Purchase;
@@ -24,6 +25,9 @@ use App\Models\BusinessSetting;
 use App\Models\StoreSection;
 use App\Models\ProductVariation;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 
@@ -198,6 +202,10 @@ class ProductController extends Controller
                 'purchase_price' => 'required',
                 'selling_price' => 'required',
                 'status' => 'required',
+                'images' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:5120',
+                'gallery_images.*' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:5120',
+                'color_images.*' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:5120',
+                'variation_combo_images.*' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:5120',
             ],
             [
                 'barcode.unique' => 'The product barcode has already been taken !',
@@ -278,9 +286,7 @@ class ProductController extends Controller
 
         $image = $request->file('images');
         if ($image) {
-            $imgName = date('YmdHi') . $image->getClientOriginalName();
-            $image->move(public_path('uploads/products/'), $imgName);
-            $product->images = $imgName;
+            $product->images = $this->storeProductImageFile($image);
         }
 
         DB::transaction(function () use ($request, $product) {
@@ -368,6 +374,7 @@ class ProductController extends Controller
         });
 
         $product->save();
+        $this->syncGalleryAndVariationImages($request, $product);
         $product->load('category', 'brand');
         session()->flash('success', __('Product created successfully!'));
         logActivity('Create Product', "Product '{$product->name}' created", $product);
@@ -383,9 +390,10 @@ class ProductController extends Controller
         $data['colors'] = ProductColor::all();
         $data['units'] = Unit::all();
         $data['allBranch'] = Branch::get();
-        $selectedVariations = ProductVariation::where('product_id', $id)->get();
-        $data['selectedColorIds'] = $selectedVariations->pluck('color_id')->unique()->toArray();
-        $data['selectedSizeIds'] = $selectedVariations->pluck('size_id')->unique()->toArray();
+        $selectedVariations = ProductVariation::with(['size', 'color'])->where('product_id', $id)->get();
+        $data['existingVariations'] = $selectedVariations;
+        $data['selectedColorIds'] = $selectedVariations->pluck('color_id')->filter()->unique()->values()->toArray();
+        $data['selectedSizeIds'] = $selectedVariations->pluck('size_id')->filter()->unique()->values()->toArray();
         
         $lockedSizeIds = [];
         $lockedColorIds = [];
@@ -402,7 +410,12 @@ class ProductController extends Controller
         $data['lockedSizeIds'] = array_unique($lockedSizeIds);
         $data['lockedColorIds'] = array_unique($lockedColorIds);
 
-        $data['data'] = Product::with(['brand', 'category', 'unit.related_unit', 'warranty'])->where('id', $id)->first();
+        $productQuery = Product::with(['brand', 'category', 'unit.related_unit', 'warranty']);
+        if (Schema::hasTable('product_images')) {
+            $productQuery->with('productImages');
+        }
+        $data['data'] = $productQuery->where('id', $id)->first();
+        $data['galleryImages'] = ($data['data'] && Schema::hasTable('product_images')) ? $data['data']->productImages : collect();
         $data['warranties'] = \App\Models\Warranty::where('status', 1)->orderBy('id', 'asc')->get();
 
         return view('backend.pages.product.edit', $data);
@@ -418,6 +431,11 @@ class ProductController extends Controller
             'purchase_price' => 'required',
             'selling_price' => 'required',
             'status' => 'required',
+            'images' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:5120',
+            'gallery_images.*' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:5120',
+            'variation_images.*' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:5120',
+            'color_images.*' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:5120',
+            'variation_combo_images.*' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:5120',
         ], [
             'barcode.unique' => 'The product barcode has already been taken !',
         ]);
@@ -613,6 +631,9 @@ class ProductController extends Controller
                 });
 
                 if (!$exists) {
+                    if (!empty($old->image)) {
+                        $this->deleteProductImageFile($old->image);
+                    }
                     $old->delete();
                 }
             }
@@ -676,22 +697,204 @@ class ProductController extends Controller
 
         $image = $request->file('images');
         if ($image) {
-            $imgName = date('YmdHi') . $image->getClientOriginalName();
-            $image->move(public_path('uploads/products/'), $imgName);
-            if (file_exists(public_path('uploads/products/' . $product->images)) and !empty($product->images)) {
-                unlink(public_path('uploads/products/' . $product->images));
-            }
-            $product->images = $imgName;
+            $oldImg = $product->images;
+            $product->images = $this->storeProductImageFile($image);
+            $this->deleteProductImageFile($oldImg);
         } else {
             $product->images = $request->old_image;
         }
         
         $product->save();
+        $this->syncGalleryAndVariationImages($request, $product);
         $product->load('category', 'brand');
         logActivity('Update Product', "Product '{$product->name}' updated", $product);
 
         session()->flash('success', __('Product update successfully!'));
         return Redirect()->route('product.index');
+    }
+
+    /**
+     * Store an uploaded image in public/uploads/products with a collision-free filename.
+     */
+    protected function storeProductImageFile($file): string
+    {
+        $uploadDir = public_path('uploads/products');
+        File::ensureDirectoryExists($uploadDir);
+        $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
+        $imgName = date('YmdHis') . '_' . Str::random(8) . '.' . $ext;
+        $file->move($uploadDir, $imgName);
+        return $imgName;
+    }
+
+    /**
+     * Safely remove a local product image file if it exists.
+     */
+    protected function deleteProductImageFile(?string $filename): void
+    {
+        $filename = trim((string) $filename);
+        if ($filename === '' || str_starts_with($filename, 'http://') || str_starts_with($filename, 'https://') || str_starts_with($filename, '//')) {
+            return;
+        }
+        $path = public_path('uploads/products/' . $filename);
+        if (file_exists($path) && is_file($path)) {
+            @unlink($path);
+        }
+    }
+
+    /**
+     * Save gallery multi-images and variation/color-wise images for a product.
+     */
+    protected function syncGalleryAndVariationImages(Request $request, Product $product): void
+    {
+        // 1. Product Gallery Multi-Images
+        if (Schema::hasTable('product_images')) {
+            if ($request->filled('remove_gallery_ids') && is_array($request->remove_gallery_ids)) {
+                $toRemove = ProductImage::where('product_id', $product->id)
+                    ->whereIn('id', $request->remove_gallery_ids)
+                    ->get();
+                foreach ($toRemove as $gImg) {
+                    $this->deleteProductImageFile($gImg->image);
+                    $gImg->delete();
+                }
+            }
+
+            if ($request->hasFile('gallery_images')) {
+                $maxSort = (int) ProductImage::where('product_id', $product->id)->max('sort_order');
+                foreach ((array) $request->file('gallery_images') as $file) {
+                    if ($file && $file->isValid()) {
+                        $maxSort++;
+                        ProductImage::create([
+                            'product_id' => $product->id,
+                            'image' => $this->storeProductImageFile($file),
+                            'sort_order' => $maxSort,
+                        ]);
+                    }
+                }
+            }
+        }
+
+        // 2. Variation-wise Images (exact variation + color-level quick apply)
+        if (!Schema::hasColumn('product_variations', 'image')) {
+            return;
+        }
+
+        $variations = ProductVariation::where('product_id', $product->id)->get();
+        if ($variations->isEmpty()) {
+            return;
+        }
+
+        // Remove explicitly cleared variation images
+        if ($request->filled('remove_variation_images') && is_array($request->remove_variation_images)) {
+            $removeIds = array_map('intval', $request->remove_variation_images);
+            foreach ($variations as $pv) {
+                if (in_array((int) $pv->id, $removeIds, true) && !empty($pv->image)) {
+                    $this->deleteProductImageFile($pv->image);
+                    $pv->image = null;
+                    $pv->save();
+                }
+            }
+        }
+
+        // Track which variation IDs receive an exact upload (so color-level upload won't override them)
+        $exactUpdatedVarIds = [];
+
+        // 2a. Existing variations by ID: variation_images[{variation_id}]
+        if ($request->hasFile('variation_images')) {
+            $byId = $variations->keyBy('id');
+            foreach ((array) $request->file('variation_images') as $varId => $file) {
+                if (!$file || !$file->isValid()) {
+                    continue;
+                }
+                $pv = $byId->get((int) $varId);
+                if (!$pv) {
+                    continue;
+                }
+                $oldImg = $pv->image;
+                $pv->image = $this->storeProductImageFile($file);
+                $pv->save();
+                $this->deleteProductImageFile($oldImg);
+                $exactUpdatedVarIds[(int) $pv->id] = true;
+            }
+        }
+
+        // 2b. Newly created or dynamic variations by combo key: variation_combo_images[{sizeId}_{colorId}]
+        if ($request->hasFile('variation_combo_images')) {
+            $byCombo = [];
+            foreach ($variations as $pv) {
+                $comboKey = ($pv->size_id ?: 0) . '_' . ($pv->color_id ?: 0);
+                $byCombo[$comboKey] = $pv;
+            }
+            foreach ((array) $request->file('variation_combo_images') as $comboKey => $file) {
+                if (!$file || !$file->isValid()) {
+                    continue;
+                }
+                $pv = $byCombo[$comboKey] ?? null;
+                if (!$pv) {
+                    continue;
+                }
+                $oldImg = $pv->image;
+                $pv->image = $this->storeProductImageFile($file);
+                $pv->save();
+                $this->deleteProductImageFile($oldImg);
+                $exactUpdatedVarIds[(int) $pv->id] = true;
+            }
+        }
+
+        // 2c. Color-wise quick upload: color_images[{color_id}] applies to all variations of that color
+        if ($request->hasFile('color_images')) {
+            foreach ((array) $request->file('color_images') as $colorId => $file) {
+                if (!$file || !$file->isValid()) {
+                    continue;
+                }
+                $cid = (int) $colorId;
+                $matching = $variations->filter(function ($pv) use ($cid, $exactUpdatedVarIds) {
+                    return (int) $pv->color_id === $cid && empty($exactUpdatedVarIds[(int) $pv->id]);
+                });
+                if ($matching->isEmpty()) {
+                    continue;
+                }
+                $sharedFilename = $this->storeProductImageFile($file);
+                foreach ($matching as $pv) {
+                    $pv->image = $sharedFilename;
+                    $pv->save();
+                }
+            }
+        }
+    }
+
+    /**
+     * AJAX delete a gallery image from product_images.
+     */
+    public function deleteGalleryImage($id)
+    {
+        if (!Schema::hasTable('product_images')) {
+            return response()->json(['success' => false, 'message' => 'Gallery table not migrated yet.'], 400);
+        }
+
+        $img = ProductImage::findOrFail($id);
+        $this->deleteProductImageFile($img->image);
+        $img->delete();
+
+        return response()->json(['success' => true, 'message' => __('Gallery image deleted successfully!')]);
+    }
+
+    /**
+     * AJAX delete a variation image from product_variations.
+     */
+    public function deleteVariationImage($id)
+    {
+        if (!Schema::hasColumn('product_variations', 'image')) {
+            return response()->json(['success' => false, 'message' => 'Variation image column not migrated yet.'], 400);
+        }
+
+        $pv = ProductVariation::findOrFail($id);
+        if (!empty($pv->image)) {
+            $this->deleteProductImageFile($pv->image);
+            $pv->image = null;
+            $pv->save();
+        }
+
+        return response()->json(['success' => true, 'message' => __('Variation image removed successfully!')]);
     }
 
     public function updateRacks(Request $request, $id)
@@ -722,8 +925,19 @@ class ProductController extends Controller
         $product->load('category', 'brand');
         logActivity('Delete Product', "Product '{$product->name}' deleted", $product);
 
-        if (file_exists(public_path('uploads/products/' . $product->images)) and !empty($product->images)) {
-            unlink(public_path('uploads/products/' . $product->images));
+        if (!empty($product->images)) {
+            $this->deleteProductImageFile($product->images);
+        }
+        if (Schema::hasTable('product_images')) {
+            foreach (ProductImage::where('product_id', $product->id)->get() as $gImg) {
+                $this->deleteProductImageFile($gImg->image);
+                $gImg->delete();
+            }
+        }
+        if (Schema::hasColumn('product_variations', 'image')) {
+            foreach (ProductVariation::where('product_id', $product->id)->whereNotNull('image')->get() as $pv) {
+                $this->deleteProductImageFile($pv->image);
+            }
         }
         $product->delete();
         session()->flash('success', __('Successfully Product Delete!'));

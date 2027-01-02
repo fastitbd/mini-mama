@@ -20,6 +20,16 @@ class Product extends Model
         return $this->hasMany(ProductVariation::class);
     }
 
+    public function productImages()
+    {
+        return $this->hasMany(ProductImage::class)->orderBy('sort_order', 'asc')->orderBy('id', 'asc');
+    }
+
+    public function galleryImages()
+    {
+        return $this->productImages();
+    }
+
     public function size()
     {
         return $this->belongsTo('App\Models\ProductSize','size_id','id');
@@ -94,30 +104,55 @@ class Product extends Model
                \App\Models\DamageItem::where('product_id', $this->id)->exists();
     }
 
-    public function getImageUrlAttribute()
+    public static function resolveMediaUrl(?string $image): string
     {
-        if (!empty($this->images)) {
-            if (str_starts_with($this->images, '//')) {
-                return 'https:' . $this->images;
+        $image = trim((string) $image);
+        if ($image !== '') {
+            if (str_starts_with($image, '//')) {
+                return 'https:' . $image;
             }
-            if (str_starts_with($this->images, 'http://img.ltwebstatic.com')) {
-                return str_replace('http://', 'https://', $this->images);
+            if (str_starts_with($image, 'http://img.ltwebstatic.com')) {
+                return str_replace('http://', 'https://', $image);
             }
-            if (str_starts_with($this->images, 'https://')) {
-                return $this->images;
+            if (str_starts_with($image, 'https://') || str_starts_with($image, 'http://')) {
+                return $image;
             }
-            if (file_exists(public_path('uploads/products/' . $this->images))) {
-                return asset('uploads/products/' . $this->images);
+            if (file_exists(public_path('uploads/products/' . $image))) {
+                return asset('uploads/products/' . $image);
             }
-            if (file_exists(public_path('public/uploads/products/' . $this->images))) {
-                return asset('public/uploads/products/' . $this->images);
+            if (file_exists(public_path('public/uploads/products/' . $image))) {
+                return asset('public/uploads/products/' . $image);
             }
-            if (file_exists(base_path('uploads/products/' . $this->images))) {
-                return asset('uploads/products/' . $this->images);
+            if (file_exists(base_path('uploads/products/' . $image))) {
+                return asset('uploads/products/' . $image);
             }
-            return asset('uploads/products/' . $this->images);
+            return asset('uploads/products/' . $image);
         }
         return asset('frontend/images/product-placeholder.svg');
+    }
+
+    public function getImageUrlAttribute()
+    {
+        return static::resolveMediaUrl($this->images);
+    }
+
+    public function getGalleryImageUrlsAttribute(): array
+    {
+        $urls = [];
+        if (!empty($this->images)) {
+            $urls[] = static::resolveMediaUrl($this->images);
+        }
+        $images = $this->relationLoaded('productImages') ? $this->productImages : $this->productImages()->get();
+        foreach ($images as $img) {
+            $u = $img->image_url;
+            if (!in_array($u, $urls, true)) {
+                $urls[] = $u;
+            }
+        }
+        if (empty($urls)) {
+            $urls[] = asset('frontend/images/product-placeholder.svg');
+        }
+        return $urls;
     }
 
     public function scopeSuperDeals($query)

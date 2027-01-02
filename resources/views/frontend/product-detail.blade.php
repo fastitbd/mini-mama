@@ -16,21 +16,55 @@
     <!-- Product Details Main Layout -->
     <div style="display: grid; grid-template-columns: minmax(0, 55fr) minmax(0, 45fr); gap: 36px; margin-bottom: 50px;" class="product-detail-grid">
         <!-- Left: Image Gallery -->
+        @php
+            $galleryImages = $product['gallery_images'] ?? [];
+            if (empty($galleryImages)) {
+                $galleryImages = [
+                    ['url' => $product['image_primary'], 'label' => '', 'variation_id' => null, 'color_id' => null, 'size_id' => null],
+                ];
+            }
+        @endphp
         <div style="min-width: 0;">
             <div class="product-gallery-grid" style="display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 16px;">
                 <!-- Thumbnail Column -->
-                <div class="product-gallery-thumbs" style="display: flex; flex-direction: column; gap: 10px;">
-                    <img src="{{ $product['image_primary'] }}" alt="Thumb 1" class="p-thumb active" style="width: 84px; height: 112px; object-fit: cover; border: 2px solid #000; cursor: pointer; border-radius: 2px;" onclick="changeMainImg(this.src, this)">
-                    <img src="{{ $product['image_hover'] }}" alt="Thumb 2" class="p-thumb" style="width: 84px; height: 112px; object-fit: cover; border: 1px solid #ddd; cursor: pointer; border-radius: 2px;" onclick="changeMainImg(this.src, this)">
-                    <img src="{{ $product['image_primary'] }}" alt="Thumb 3" class="p-thumb" style="width: 84px; height: 112px; object-fit: cover; border: 1px solid #ddd; cursor: pointer; border-radius: 2px; filter: brightness(0.95);" onclick="changeMainImg(this.src, this)">
+                <div class="product-gallery-thumbs" id="detailGalleryThumbs" style="display: flex; flex-direction: column; gap: 10px; max-height: 620px; overflow-y: auto; padding-right: 2px;">
+                    @foreach($galleryImages as $gIdx => $gItem)
+                        <div class="p-thumb-wrap" style="position: relative; flex-shrink: 0;">
+                            <img src="{{ $gItem['url'] }}"
+                                 alt="{{ $gItem['label'] ? ($product['name'] . ' - ' . $gItem['label']) : ($product['name'] . ' ' . ($gIdx + 1)) }}"
+                                 data-index="{{ $gIdx }}"
+                                 data-variation-id="{{ $gItem['variation_id'] ?? '' }}"
+                                 data-color-id="{{ $gItem['color_id'] ?? '' }}"
+                                 data-size-id="{{ $gItem['size_id'] ?? '' }}"
+                                 class="p-thumb {{ $gIdx === 0 ? 'active' : '' }}"
+                                 style="width: 84px; height: 112px; object-fit: cover; border: {{ $gIdx === 0 ? '2px solid #000' : '1px solid #ddd' }}; cursor: pointer; border-radius: 4px; display: block; background: #fff;"
+                                 onclick="changeMainImg(this.src, this)">
+                            @if(!empty($gItem['label']))
+                                <span style="position: absolute; bottom: 2px; left: 2px; right: 2px; background: rgba(0,0,0,0.68); color: #fff; font-size: 9px; font-weight: 700; text-align: center; padding: 1px 2px; border-radius: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;">
+                                    {{ $gItem['label'] }}
+                                </span>
+                            @endif
+                        </div>
+                    @endforeach
                 </div>
 
-                <!-- Main Display Image with Cursor Hover Zoom-In -->
+                <!-- Main Display Image with Cursor Hover Zoom-In & Prev/Next Arrows -->
                 <div id="detailImgZoomWrap" style="position: relative; background: #f9f9f9; border-radius: 6px; overflow: hidden; cursor: zoom-in;">
-                    <img id="detailMainImg" src="{{ $product['image_primary'] }}" alt="{{ $product['name'] }}" style="width: 100%; height: 620px; object-fit: cover; display: block; transition: transform 0.14s ease-out; transform-origin: center center; will-change: transform;">
+                    <img id="detailMainImg" src="{{ $galleryImages[0]['url'] }}" alt="{{ $product['name'] }}" style="width: 100%; height: 620px; object-fit: cover; display: block; transition: transform 0.14s ease-out; transform-origin: center center; will-change: transform;">
                     @if(isset($product['discount']) && $product['discount'] > 0)
                         <span class="discount-badge" style="font-size: 13px; padding: 4px 10px; top: 12px; left: 12px; position: absolute; background: #FA2C19; color: #fff; font-weight: 800; border-radius: 2px; pointer-events: none; z-index: 2;">
                             -{{ $product['discount'] }}%
+                        </span>
+                    @endif
+                    @if(count($galleryImages) > 1)
+                        <button type="button" onclick="event.stopPropagation(); navigateGallery(-1)" aria-label="Previous image" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 50%; border: none; background: rgba(255,255,255,0.88); color: #111; box-shadow: 0 2px 8px rgba(0,0,0,0.15); cursor: pointer; z-index: 3; display: flex; align-items: center; justify-content: center;">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        <button type="button" onclick="event.stopPropagation(); navigateGallery(1)" aria-label="Next image" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 50%; border: none; background: rgba(255,255,255,0.88); color: #111; box-shadow: 0 2px 8px rgba(0,0,0,0.15); cursor: pointer; z-index: 3; display: flex; align-items: center; justify-content: center;">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                        <span id="detailGalleryCounter" style="position: absolute; bottom: 12px; left: 12px; background: rgba(15, 23, 42, 0.72); color: #ffffff; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; pointer-events: none; z-index: 2;">
+                            1 / {{ count($galleryImages) }}
                         </span>
                     @endif
                     <span id="detailZoomHint" class="detail-zoom-hint" style="position: absolute; bottom: 12px; right: 12px; background: rgba(15, 23, 42, 0.72); color: #ffffff; font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; pointer-events: none; transition: opacity 0.2s ease; z-index: 2;">
@@ -121,9 +155,22 @@
                             @php
                                 $cOut = ($cOpt['stock_qty'] ?? 0) <= 0;
                                 $cBg = $cOpt['hex'] ?? '';
+                                $cImg = $cOpt['image_url'] ?? null;
                                 $isFirstColor = $loop->first;
                             @endphp
-                            @if(!empty($cBg))
+                            @if(!empty($cImg))
+                                <button type="button"
+                                        class="color-dot color-img-swatch {{ $isFirstColor ? 'active' : '' }}"
+                                        data-color-name="{{ $cOpt['name'] }}"
+                                        data-color-id="{{ $cOpt['id'] ?? '' }}"
+                                        data-image-url="{{ $cImg }}"
+                                        data-stock="{{ (float)($cOpt['stock_qty'] ?? 0) }}"
+                                        style="width: 44px; height: 52px; padding: 0; border-radius: 6px; overflow: hidden; background: #fff; border: 2px solid {{ $isFirstColor ? '#000' : '#CBD5E1' }}; box-shadow: {{ $isFirstColor ? '0 0 0 2px #fff inset' : 'none' }}; cursor: {{ $cOut ? 'not-allowed' : 'pointer' }}; opacity: {{ $cOut ? '0.45' : '1' }}; position: relative; transition: transform 0.15s;"
+                                        onclick="selectProductColor('{{ addslashes($cOpt['name']) }}', '{{ $cOpt['id'] ?? '' }}', this)"
+                                        title="{{ $cOpt['name'] }}{{ $cOut ? ' (Out of Stock)' : '' }}">
+                                    <img src="{{ $cImg }}" alt="{{ $cOpt['name'] }}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                                </button>
+                            @elseif(!empty($cBg))
                                 <button type="button"
                                         class="color-dot {{ $isFirstColor ? 'active' : '' }}"
                                         data-color-name="{{ $cOpt['name'] }}"
@@ -518,16 +565,73 @@
     let selectedSize = (productData.size_options && productData.size_options.length > 0) ? productData.size_options[0].name : '';
     let selectedDesign = (productData.designs && productData.designs.length > 0) ? productData.designs[0] : '';
     let selectedVariationId = null;
+    let selectedVariationImage = productData.image_primary;
+    let currentGalleryIndex = 0;
     let currentMaxStock = Math.max(0, Math.floor(Number(productData.stock_qty || 0)));
     let detailQty = currentMaxStock > 0 ? 1 : 0;
 
     function changeMainImg(src, thumb) {
         const mainImg = document.getElementById('detailMainImg');
+        if (!mainImg || !src) return;
         mainImg.src = src;
         mainImg.style.transformOrigin = 'center center';
         mainImg.style.transform = 'scale(1)';
-        document.querySelectorAll('.p-thumb').forEach(t => t.style.border = '1px solid #ddd');
-        thumb.style.border = '2px solid #000';
+
+        const allThumbs = Array.from(document.querySelectorAll('.p-thumb'));
+        allThumbs.forEach(t => {
+            t.style.border = '1px solid #ddd';
+            t.classList.remove('active');
+        });
+        if (thumb) {
+            thumb.style.border = '2px solid #000';
+            thumb.classList.add('active');
+            currentGalleryIndex = allThumbs.indexOf(thumb);
+            if (typeof thumb.scrollIntoView === 'function') {
+                thumb.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+            }
+        } else {
+            const matchIdx = allThumbs.findIndex(t => t.src === src || t.getAttribute('src') === src);
+            if (matchIdx > -1) {
+                allThumbs[matchIdx].style.border = '2px solid #000';
+                allThumbs[matchIdx].classList.add('active');
+                currentGalleryIndex = matchIdx;
+            }
+        }
+
+        const counter = document.getElementById('detailGalleryCounter');
+        if (counter && allThumbs.length > 0 && currentGalleryIndex >= 0) {
+            counter.innerText = `${currentGalleryIndex + 1} / ${allThumbs.length}`;
+        }
+    }
+
+    function navigateGallery(delta) {
+        const allThumbs = Array.from(document.querySelectorAll('.p-thumb'));
+        if (allThumbs.length <= 1) return;
+        const nextIdx = (currentGalleryIndex + delta + allThumbs.length) % allThumbs.length;
+        const target = allThumbs[nextIdx];
+        changeMainImg(target.src, target);
+    }
+
+    function syncVariationImage(matched) {
+        let targetUrl = null;
+        if (matched && matched.image_url) {
+            targetUrl = matched.image_url;
+        } else if (selectedColorId && productData.color_options) {
+            const cOpt = productData.color_options.find(c => String(c.id || '') === selectedColorId);
+            if (cOpt && cOpt.image_url) targetUrl = cOpt.image_url;
+        }
+        if (!targetUrl && selectedSizeId && productData.size_options) {
+            const sOpt = productData.size_options.find(s => String(s.id || '') === selectedSizeId);
+            if (sOpt && sOpt.image_url) targetUrl = sOpt.image_url;
+        }
+        if (!targetUrl) {
+            targetUrl = productData.image_primary;
+        }
+        selectedVariationImage = targetUrl;
+
+        const allThumbs = Array.from(document.querySelectorAll('.p-thumb'));
+        const matchedThumb = allThumbs.find(t => t.getAttribute('src') === targetUrl || t.src === targetUrl);
+        changeMainImg(targetUrl, matchedThumb || null);
     }
 
     // Cursor-following Zoom-In on Main Product Image
@@ -585,6 +689,10 @@
         } else {
             selectedVariationId = null;
             currentMaxStock = productData.is_service ? 999 : Math.max(0, Math.floor(Number(productData.stock_qty || 0)));
+        }
+
+        if (arguments.length > 0 && arguments[0] === true) {
+            syncVariationImage(matched);
         }
 
         if (currentMaxStock <= 0) {
@@ -659,7 +767,7 @@
         btn.style.background = '#000';
         btn.style.color = '#fff';
         btn.style.border = '1px solid #000';
-        updateVariationStockUI();
+        updateVariationStockUI(true);
     }
 
     function selectProductColor(name, colorId, btn) {
@@ -684,7 +792,7 @@
             btn.style.color = '#fff';
             btn.style.border = '1.5px solid #000';
         }
-        updateVariationStockUI();
+        updateVariationStockUI(true);
         showToast('Color selected: ' + name);
     }
 
@@ -723,6 +831,8 @@
 
     function buildCartPayload() {
         return Object.assign({}, productData, {
+            image: selectedVariationImage || productData.image_primary,
+            image_primary: selectedVariationImage || productData.image_primary,
             variation_id: selectedVariationId,
             max_stock: currentMaxStock,
         });
